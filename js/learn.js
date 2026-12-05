@@ -1,7 +1,13 @@
 /* 재잘 · home screen and the 5-minute session. Classic script: shares globals with the other js/ files, loaded in order by index.html; call functions from later files only inside functions, never at load time. */
 "use strict";
 /* ---------- HOME ---------- */
+let homeShownDay = null;
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && homeShownDay && homeShownDay !== dayKey() &&
+      (location.hash === "#home" || !location.hash) && !document.querySelector(".sheet")) route();
+});
 function viewHome(app){
+  homeShownDay = dayKey();
   const today = S.hist[dayKey()]||0, g = goal();
   const due = dueList().length, fresh = allCards().filter(c=>!S.cards[c.id]).length;
   const newLeft = Math.min(fresh, Math.max(0, NEW_PER_DAY-(S.newDay===dayKey()?S.newCount:0)));
@@ -14,28 +20,46 @@ function viewHome(app){
   const hello = hr < 5 ? "아직 안 잤어?" : hr < 11 ? "좋은 아침!" : hr < 17 ? "반가워!" : hr < 22 ? "좋은 저녁!" : "자기 전에 딱 5분!";
   const line = today >= g ? "오늘 목표 달성! AI랑 대화로 마무리해 볼까?" : due ? `잊어버리기 직전인 표현이 ${due}개 있어. 지금 꺼내면 오래 가!` : S.sessions ? `새 표현 ${newLeft}개가 기다려. 같이 입에 붙여 보자!` : "처음이지? 5분이면 표현 6개를 입에 붙일 수 있어.";
   /* a freeze that just saved the streak is the more useful news; 앵두 still pouts while saying it */
-  const anger = today > 0 || (S.freezeNotice && S.freezeNotice.day === dayKey()) ? null : angerLine(daysAway());
-  const msg = anger ? {...anger, mood:angerMood(), risk:angerMood()!=="pout"} : homeMessage(today, g, due, newLeft);
+  const msg = today === 0 && daysAway() >= 2 && !(S.freezeNotice && S.freezeNotice.day === dayKey())
+    ? {b:"다시 만나서 반가워!", t:"쉬어도 괜찮아. 오늘 할 수 있는 만큼 함께 해 보자.", mood:"happy"}
+    : homeMessage(today, g, due, newLeft);
   const m = mascot(92, msg ? msg.mood : today >= g ? "happy" : "idle"); speaker = m;
   m.addEventListener("click", () => { setMood(m,"happy"); sfx("tap"); haptic(10); setTimeout(()=>setMood(m,"idle"), 1300); });
   app.append(h("section",{class:"greet"}, m, h("div",{class:"bubble"+(msg&&msg.risk?" risk":""),"data-msg":msg?msg.b:"default"}, h("b",{}, msg ? msg.b : hello), msg ? msg.t : line)));
   if (boostOn()) app.append(h("p",{class:"note"}, h("span",{class:"chip boostchip",html:BOLT.replace("<svg",'<svg width="14" height="14"')}, ` 2배 XP · ${Math.ceil((S.boostUntil-Date.now())/60000)}분 남음`)));
 
-  const days = [...Array(7)].map((_,i)=>{ const d=new Date(Date.now()-(6-i)*DAY); return {k:dayKey(d), d}; });
+  const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return {k:dayKey(d), d}; });
   const WD = ["일","월","화","수","목","금","토"];
+  const studiedDays = days.filter(x => (S.hist[x.k] || 0) > 0).length;
   const stamps = h("div",{class:"stamps",role:"list","aria-label":"최근 7일 출석"}, ...days.map((x,i)=>{ const on = (S.hist[x.k]||0) > 0;
     return h("div",{class:"stamp"+(on?" on":"")+(i===6?" now":""),role:"listitem","aria-label":`${WD[x.d.getDay()]}요일 ${on?"학습함":"쉼"}`}, h("i",{html:FLAME}), h("span",{}, i===6 ? "오늘" : WD[x.d.getDay()])); }));
   const ring = h("div",{class:"ring",html:ringSvg(today/g, 96, 10, today>=g?"var(--mint)":"var(--butter)")}, h("div",{class:"lbl"}, h("b",{}, String(today)), h("span",{}, "/ "+g+" XP")));
-  app.append(h("section",{class:"card-s today"}, ring, h("div",{style:"min-width:0"}, h("p",{class:"streakline",html:FLAME.replace("<svg",'<svg width="18" height="18" style="vertical-align:-3px"')}, " ", h("b",{}, streakNow()+"일"), " 연속 학습 중"), stamps)));
-
-  app.append(h("button",{class:"cta",onclick:()=>{ sfx("tap"); location.hash="#learn"; }},
-    h("div",{}, h("b",{}, S.sessions? "오늘의 5분 이어가기":"첫 5분 시작하기"), h("span",{}, `${currentUnit().lvl} · ${currentUnit().tag} 단원 · 복습 ${due}개 · 새 표현 ${newLeft}개`)),
-    h("span",{class:"arrow","aria-hidden":"true"},"→")));
+  const daily = ensureDaily();
+  const sessionDone = daily.done.includes("session");
+  const unit = currentUnit();
+  const plan = h("section",{class:"card-s daily-plan","aria-labelledby":"daily-plan-title"},
+    h("div",{class:"daily-plan-head"}, h("div",{}, h("h2",{id:"daily-plan-title",class:"sec-h"},"오늘의 학습"),
+      h("p",{class:"ctx"}, today >= g ? "오늘 목표 달성! 더 연습해도 좋아요." : sessionDone ? "오늘의 5분 완료! 목표까지 조금 더 해 볼까요?" : "오늘 할 일을 하나씩 끝내 봐요.")),
+      h("span",{class:"chip"+(today >= g ? " ok" : "")}, today >= g ? "목표 달성" : `목표 ${g} XP`)),
+    h("div",{class:"daily-overview"}, ring, h("div",{class:"daily-details"},
+      h("b",{}, `${unit.lvl} · ${unit.tag}`), h("span",{}, `복습 대기 ${due}개`), h("span",{}, `오늘 새 표현 남은 분량 ${newLeft}개`))),
+    h("button",{class:"cta",type:"button",onclick:()=>{ sfx("tap"); location.hash="#learn"; }},
+      h("div",{}, h("b",{}, sessionDone ? "한 번 더 연습하기" : today > 0 ? "학습 이어가기" : S.sessions ? "오늘 학습 시작하기" : "첫 학습 시작하기"),
+        h("span",{}, sessionDone ? "복습과 새 표현을 더 연습해요" : "듣기와 말하기를 함께 연습해요")),
+      h("span",{class:"arrow","aria-hidden":"true"},"→")),
+    missionsCard());
+  app.append(plan);
+  app.append(h("section",{class:"card-s growth", "aria-labelledby":"growth-title"},
+    h("div",{class:"growth-head"}, h("h2",{id:"growth-title",class:"sec-h"},"차곡차곡 쌓이는 실력"),
+      h("button",{class:"ghost sm",type:"button",onclick:openCalendar}, "기록 보기")),
+    h("div",{class:"growth-stats"},
+      h("div",{}, h("b",{}, `${studiedDays}일`), h("span",{}, "최근 7일 학습")),
+      h("div",{}, h("b",{}, `${knownChunks()}개`), h("span",{}, "입에 붙은 표현")),
+      h("div",{}, h("b",{}, `${streakNow()}일`), h("span",{}, "연속 학습"))), stamps));
   app.append(climbCard());
   app.append(nextPracticeCard());
   const ic = installCard(); if (ic) app.append(ic);
   const bc = backupCard(); if (bc) app.append(bc);
-  app.append(missionsCard());
 
   if (!S.placement) app.append(h("button",{class:"cta alt",onclick:()=>{ location.hash="#placement"; }},
     h("div",{}, h("b",{},"실력 진단하고 맞춤 코스 받기"), h("span",{},"3~4분이면 내 레벨에 맞는 단원부터 시작해요")), h("span",{class:"arrow","aria-hidden":"true"},"→")));

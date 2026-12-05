@@ -620,3 +620,17 @@ details.lvl-sec>.pu{margin-top:10px;width:100%}
 .env i{flex:1;border-radius:2px;min-width:2px}
 .env.nat i{background:var(--sky)}
 .env.me i{background:var(--mint)}
+
+/* Daily plan and progress */
+.daily-plan{gap:16px}
+.daily-plan-head,.growth-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.daily-plan-head .chip{flex:none}
+.daily-overview{display:flex;align-items:center;gap:16px}
+.daily-details{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--muted)}
+.daily-details b{font-size:16px;color:var(--ink)}
+.daily-plan #missions{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}
+.growth-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.growth-stats div{background:var(--sunk);border-radius:14px;padding:10px 6px;text-align:center}
+.growth-stats b,.growth-stats span{display:block}
+.growth-stats b{font-family:var(--f-display);font-weight:400;font-size:22px}
+.growth-stats span{font-size:12px;color:var(--muted)}

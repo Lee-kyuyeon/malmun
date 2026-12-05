@@ -1,15 +1,15 @@
 {
- "version": "jaejal-2026-11-28a",
+ "version": "jaejal-2026-12-05a",
  "files": {
   "./": "3b14ae60caa0",
   "index.html": "3b14ae60caa0",
-  "app.css": "eefddbe94265",
+  "app.css": "c16751b00a6b",
   "js/core.js": "ad2cad2357ee",
   "js/device.js": "5c50e2b787fd",
   "js/words.js": "bb70c0dee624",
   "js/game.js": "dfb74f0c12d6",
   "js/app.js": "311aec1dcbf0",
-  "js/learn.js": "abcccac4588d",
+  "js/learn.js": "0d22492f6b62",
   "js/talk.js": "e19122f3f880",
   "js/screens.js": "737510d2b067",
   "js/pwa.js": "754990ff6a4e",
