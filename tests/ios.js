@@ -19,16 +19,16 @@ async function open(state, dev = 'Pixel 7', path = '/') {
 const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(() => closeSheet()); await p.waitForTimeout(500); } };
 (async () => {
   b = await chromium.launch();
-  for (const [d, mood] of [[1, null], [2, 'pout'], [3, 'angry'], [6, 'fury']]) {
+  for (const d of [1, 2, 3, 6]) {
     const { p, ctx } = await open({ hist: { [ago(d)]: 30 }, lastDay: ago(d), lastSeen: ago(1) });
     await closeSheets(p);
     const cls = await p.evaluate(() => document.querySelector('.greet .mascot').getAttribute('class'));
     const txt = await p.textContent('.greet .bubble');
-    ok('anger_' + d, mood ? cls.includes(mood) : !/pout|angry|fury/.test(cls), { cls, txt });
+    ok('welcome_' + d, !/pout|angry|fury/.test(cls) && (d < 2 || txt.includes('다시 만나서 반가워')), { cls, txt });
     if (d === 6) { await p.screenshot({ path: out + '/ios-fury.png' });
       await p.evaluate(() => addXP(5)); await p.evaluate(() => { location.hash = '#course'; }); await p.waitForTimeout(300); await p.evaluate(() => { location.hash = '#home'; }); await p.waitForTimeout(900);
       const lab = await p.evaluate(() => document.querySelector('.sheet')?.getAttribute('aria-label'));
-      ok('calm_after_study', lab === '화 풀렸어!', lab); await closeSheets(p);
+      ok('no_anger_after_study', lab !== '화 풀렸어!', lab); await closeSheets(p);
       ok('calm_mood_home', !/angry|fury/.test(await p.evaluate(() => document.querySelector('.greet .mascot').getAttribute('class')))); }
     if (d === 3) { await p.screenshot({ path: out + '/ios-angry.png' }); }
     await ctx.close();

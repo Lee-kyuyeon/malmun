@@ -4,8 +4,8 @@
 const boostOn = () => (S.boostUntil||0) > Date.now();
 function addXP(n){
   if (boostOn()) n *= 2;   /* bought 2x XP boost */
-  const k = dayKey(); const wasAngry = !(S.hist[k] > 0) && angerMood(); applyFreezes();
-  if (wasAngry) S.pending = [...(S.pending||[]), {kind:"calm"}]; S.xp += n; S.hist[k] = (S.hist[k]||0) + n;
+  const k = dayKey(); applyFreezes();
+  S.xp += n; S.hist[k] = (S.hist[k]||0) + n;
   if (S.lastDay !== k) { const y = dayKey(new Date(Date.now()-DAY)); S.streak = (S.lastDay===y) ? S.streak+1 : 1; S.lastDay = k;
     S.bestStreak = Math.max(S.bestStreak||0, S.streak); milestoneCheck();
     const hr = new Date().getHours(); if (hr < 7) S.earlyBird = true; if (hr >= 23) S.nightOwl = true; }
@@ -29,11 +29,8 @@ function applyFreezes(){
     S.freezes -= missed; S.lastDay = dayKey(new Date(Date.now()-DAY)); S.freezeNotice = {days:missed, streak:S.streak, day:today}; save();
   }
 }
-/* 앵두 gets crosser the longer the learner stays away (days since the last study day); one session calms it */
+/* days since the learner last practiced */
 function daysAway(){ const ks = Object.keys(S.hist||{}).filter(k => S.hist[k] > 0).sort(); const last = ks[ks.length-1]; return last ? daysBetween(last, dayKey()) : 0; }
-function angerMood(d = daysAway()){ return d >= 5 ? "fury" : d >= 3 ? "angry" : d >= 2 ? "pout" : null; }
-function angerLine(d){ const m = angerMood(d);
-  return m === "fury" ? {b:"완전 화났어!!", t:`${d}일이나 안 오다니! 지금 5분 하면 용서해 줄게.`} : m === "angry" ? {b:"나 화났어!", t:`${d}일째 기다렸어. 5분만 하면 화 풀어 줄게.`} : m === "pout" ? {b:"흥…", t:"이틀이나 안 왔잖아. 오늘은 같이 할 거지?"} : null; }
 const MILESTONES = {3:5, 7:10, 14:15, 30:30, 50:40, 66:50, 100:80, 200:120, 365:200};
 function milestoneCheck(){ const n = S.streak, r = MILESTONES[n]; if (!r) return;
   earn(`${n}일 연속 기록`, r); S.pending = [...(S.pending||[]), {kind:"streak", n, r}]; }
@@ -267,9 +264,8 @@ function updateTabBadges(){
   set("home", d && d.done.length === d.missions.length && !d.chest ? 1 : 0, true);
 }
 function welcomeBack(days){
-  const mood = angerMood() || "happy";
-  openSheet("다시 왔구나!", inner => inner.append(h("section",{class:"celebrate"}, mascot(120, mood), h("h1",{class:"title"}, mood === "happy" ? `${days}일 만이야, 반가워!` : `${days}일 만이야! 기다렸잖아!`),
-    h("p",{class:"muted"}, mood === "happy" ? "쉬어도 괜찮아. 배운 건 사라지지 않았어. 가볍게 3분만 해서 다시 시동 걸어 볼까?" : "기다리다 화났어! 그래도 와 줘서 반가워. 3분만 같이 하면 화 풀어 줄게."),
+  openSheet("다시 왔구나!", inner => inner.append(h("section",{class:"celebrate"}, mascot(120, "happy"), h("h1",{class:"title"}, `${days}일 만이야, 반가워!`),
+    h("p",{class:"muted"}, "쉬어도 괜찮아. 배운 건 사라지지 않았어. 가볍게 3분만 해서 다시 시동 걸어 볼까?"),
     h("button",{class:"primary",onclick:()=>{ lightNext = true; closeSheet(); location.hash = "#learn"; }},"가볍게 3분 시작"),
     h("button",{class:"ghost",onclick:closeSheet},"둘러볼게"))));
 }
