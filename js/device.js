@@ -127,19 +127,41 @@ async function gpuInfo(){
 function modelIdFor(key, gpu){ const m = MODELS.find(x=>x.key===key) || MODELS[0]; return gpu && gpu.f16 ? m.f16 : m.f32; }
 async function libLoad(){ if (!llm.lib) llm.lib = await import(WEBLLM_URL); return llm.lib; }
 async function isCached(key){ try { const gpu = await gpuInfo(); if (!gpu) return false; const lib = await libLoad(); return await lib.hasModelInCache(modelIdFor(key, gpu)); } catch(e) { return false; } }
-async function loadLLM(key, onProgress){
+function loadLLM(key, onProgress){
+  if (llm.promise) return llm.promise;
+  llm.loading = true;
+  llm.promise = loadLLMImpl(key, onProgress).finally(() => { llm.loading = false; llm.promise = null; });
+  return llm.promise;
+}
+async function loadLLMImpl(key, onProgress){
   const gpu = await gpuInfo(); if (!gpu) throw new Error("nogpu");
   const id = modelIdFor(key, gpu);
   if (llm.engine && llm.modelId === id) return;
-  llm.loading = true;
-  try {
+  {
     const lib = await libLoad();
     if (llm.engine) { try { await llm.engine.unload(); } catch(e){} llm.engine = null; }
     if (llm.worker) { try { llm.worker.terminate(); } catch(e){} llm.worker = null; }
     /* prefer a Web Worker so generation never freezes the UI; fall back to the main thread */
     try {
       llm.worker = new Worker(new URL("./worker.js", location.href), { type: "module" });
-      llm.engine = await lib.CreateWebWorkerMLCEngine(llm.worker, id, { initProgressCallback: onProgress });
+      const worker = llm.worker;
+      let rejectFailure;
+      const failure = new Promise((_, reject) => { rejectFailure = reject; });
+      const onError = event => rejectFailure(new Error(event.message || "AI worker failed"));
+      worker.addEventListener("error", onError);
+      worker.addEventListener("messageerror", onError);
+      try {
+        await Promise.race([new Promise((resolve, reject) => {
+          const timer = setTimeout(() => { worker.removeEventListener("message", onReady); reject(new Error("AI worker startup timed out")); }, 20000);
+          function onReady(event){ if (event.data && event.data.kind === "worker-ready") { clearTimeout(timer); worker.removeEventListener("message", onReady); resolve(); } }
+          worker.addEventListener("message", onReady);
+          failure.catch(error => { clearTimeout(timer); worker.removeEventListener("message", onReady); reject(error); });
+        }), failure]);
+        llm.engine = await Promise.race([lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: onProgress }), failure]);
+      } finally {
+        worker.removeEventListener("error", onError);
+        worker.removeEventListener("messageerror", onError);
+      }
     } catch(e) {
       if (llm.worker) { try { llm.worker.terminate(); } catch(_){} llm.worker = null; }
       if (/memory|OOM|allocate|Device was lost/i.test(String(e && e.message || e))) throw e;
@@ -147,7 +169,7 @@ async function loadLLM(key, onProgress){
     }
     llm.modelId = id; llm.key = key;
     try { localStorage.setItem("malmun.model", key); } catch(e){}
-  } finally { llm.loading = false; }
+  }
 }
 function parseLoose(t){
   try { return JSON.parse(t); } catch(e){}
