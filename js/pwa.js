@@ -31,16 +31,71 @@ function installCard(){
   return card;
 }
 async function exportBackup(){
-  const name = `jaejal-${dayKey()}.json`, json = JSON.stringify(S); S.lastBackup = Date.now(); save();
+  const name = `jaejal-${dayKey()}.json`, json = JSON.stringify(S);
   const file = typeof File === "function" ? new File([json], name, {type:"application/json"}) : null;
   if (file && isIOS() && navigator.canShare && navigator.canShare({files:[file]})) {
-    try { await navigator.share({files:[file], title:"재잘 학습 기록"}); toast("'파일에 저장'을 고르면 보관돼요"); return; } catch(e) { if (e && e.name === "AbortError") return; } }
-  const a = h("a",{href:URL.createObjectURL(new Blob([json],{type:"application/json"})),download:name}); document.body.append(a); a.click(); a.remove(); toast("백업 파일을 저장했어요");
+    try {
+      await navigator.share({files:[file], title:"재잘 학습 기록"});
+      S.lastBackup = Date.now(); save();
+      toast("'파일에 저장'을 골랐다면 백업이 보관돼요");
+      return true;
+    } catch(e) { if (e && e.name === "AbortError") return false; }
+  }
+  const url = URL.createObjectURL(new Blob([json],{type:"application/json"}));
+  const a = h("a",{href:url,download:name}); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  S.lastBackup = Date.now(); save(); toast("백업 파일을 저장했어요");
+  return true;
+}
+function validBackup(o){
+  const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
+  if (!object(o) || !object(o.cards)) return false;
+  if (o.v != null && (!Number.isInteger(o.v) || o.v < 1 || o.v > SCHEMA)) return false;
+  const defaults = blank();
+  for (const [key, value] of Object.entries(o)) {
+    if (value == null) {
+      if (key === "settings" || key === "custom") continue;
+      if (key in defaults && defaults[key] !== null) return false;
+      continue;
+    }
+    if (["__proto__", "constructor", "prototype"].includes(key)) return false;
+    if (!(key in defaults) || defaults[key] === null) continue;
+    const expected = defaults[key];
+    if (Array.isArray(expected) ? !Array.isArray(value) : typeof expected === "object" ? !object(value) : typeof value !== typeof expected) return false;
+    if (typeof expected === "number" && !Number.isFinite(value)) return false;
+  }
+  if (o.hist && Object.values(o.hist).some(value => !Number.isFinite(value))) return false;
+  if (Object.values(o.cards).some(card => !object(card) ||
+      ["s","d","due","reps","lapses","last"].some(key => typeof card[key] !== "number" || !Number.isFinite(card[key])))) return false;
+  if (o.words != null && (!object(o.words) || Object.values(o.words).some(word => !object(word)))) return false;
+  if (o.settings && "interests" in o.settings && !Array.isArray(o.settings.interests)) return false;
+  if (o.custom && o.custom.some(card => !object(card) || typeof card.id !== "string" || typeof card.en !== "string")) return false;
+  if (o.daily != null) {
+    if (!object(o.daily) || !Array.isArray(o.daily.missions) || !object(o.daily.counts) || !Array.isArray(o.daily.done)) return false;
+    if (o.daily.missions.some(m => !object(m) || typeof m.id !== "string" || typeof m.ev !== "string" || typeof m.t !== "string" || !Number.isFinite(m.n) || m.n <= 0)) return false;
+    if (o.daily.done.some(id => typeof id !== "string") || Object.values(o.daily.counts).some(count => !Number.isFinite(count))) return false;
+  }
+  return true;
 }
 function importBackup(){
   const file = h("input",{type:"file",hidden:true, accept: isIOS() ? null : "application/json,.json"}); document.body.append(file);
   file.onchange = () => { const f = file.files && file.files[0]; file.remove(); if (!f) return; const rd = new FileReader();
-    rd.onload = () => { try { const o = JSON.parse(String(rd.result)); if (!o || typeof o.cards !== "object") throw 0; S = hydrate(o); S.onboarded = true; save(); closeSheet(); toast("학습 기록을 가져왔어요"); route(); } catch(e) { toast("재잘 백업 파일이 아니에요. 다시 골라 주세요."); } };
+    rd.onload = () => {
+      const previous = S;
+      try {
+        const data = JSON.parse(String(rd.result));
+        if (!validBackup(data)) throw new Error("invalid backup");
+        S = hydrate(data); S.onboarded = true;
+        route();
+        save(); closeSheet(); toast("학습 기록을 가져왔어요");
+      } catch(e) {
+        const replaced = S !== previous;
+        S = previous;
+        if (replaced) { try { route(); } catch(_) {} }
+        toast("재잘 백업 파일이 아니에요. 다시 골라 주세요.");
+      }
+    };
+    rd.onerror = () => toast("파일을 읽지 못했어요. 다시 골라 주세요.");
     rd.readAsText(f); };
   file.click();
 }
@@ -49,7 +104,7 @@ function backupCard(){
   if (Date.now() - (S.lastBackup||0) < 14*DAYMS || Date.now() - (S.backupSnooze||0) < 7*DAYMS) return null;
   const card = h("section",{class:"card-s",id:"backup-card"}, h("b",{},"기록을 백업해 둘까?"),
     h("p",{class:"ctx"}, isIOS() ? "기록은 이 폰 안에만 있어요. 백업하면 폰을 바꾸거나 홈 화면 앱으로 옮길 때 그대로 가져올 수 있어요." : "기록은 이 기기 안에만 있어요. 파일로 백업하면 기기를 바꿔도 이어서 할 수 있어요."),
-    h("div",{class:"row"}, h("button",{class:"primary",type:"button",onclick:async()=>{ await exportBackup(); card.remove(); }},"지금 백업"), h("button",{class:"ghost",type:"button",onclick:()=>{ S.backupSnooze = Date.now(); save(); card.remove(); }},"나중에")));
+    h("div",{class:"row"}, h("button",{class:"primary",type:"button",onclick:async()=>{ if (await exportBackup()) card.remove(); }},"지금 백업"), h("button",{class:"ghost",type:"button",onclick:()=>{ S.backupSnooze = Date.now(); save(); card.remove(); }},"나중에")));
   return card;
 }
 /* home-screen icon number (iOS 16.4+ home-screen apps with notification permission; desktop/Android Chrome) */

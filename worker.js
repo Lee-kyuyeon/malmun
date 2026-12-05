@@ -3,3 +3,5 @@ import { WebWorkerMLCEngineHandler } from "https://cdn.jsdelivr.net/npm/@mlc-ai/
 
 const handler = new WebWorkerMLCEngineHandler();
 self.onmessage = (msg) => handler.onmessage(msg);
+
+self.postMessage({kind: "worker-ready"});

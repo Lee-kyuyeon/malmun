@@ -24,6 +24,12 @@ async function renderSetup(box, onReady){
       h("p",{class:"ctx"}, "오늘의 5분과 표현함은 이 브라우저에서도 그대로 쓸 수 있어요."));
     return;
   }
+  if (llm.loading && llm.promise) {
+    box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), h("p",{class:"typing"}, "AI를 준비하고 있어요. 잠시 기다려 주세요."));
+    try { await llm.promise; } catch(e) {}
+    if (document.contains(box)) renderSetup(box, onReady);
+    return;
+  }
   if (llm.engine) {
     const m = MODELS.find(x=>x.key===llm.key);
     box.replaceChildren(h("div",{class:"row",style:"justify-content:space-between"}, h("div",{}, h("div",{style:"font-weight:700"},"AI 준비됨"), h("div",{class:"ctx"}, m ? m.nm : llm.modelId)), h("span",{class:"chip ok"},"오프라인 동작")));
@@ -32,16 +38,18 @@ async function renderSetup(box, onReady){
   const picker = h("div",{class:"models",role:"radiogroup","aria-label":"AI 모델 고르기"});
   const go = h("button",{class:"primary"}, "");
   const dl = h("div",{class:"dl",hidden:true}, h("div",{class:"bar"}, h("i",{})), h("div",{class:"txt"}));
+  const error = h("p",{class:"ctx",role:"status",hidden:true});
   const cached = {};
   const draw = () => {
-    picker.replaceChildren(...MODELS.map(m => h("button",{class:"model",type:"button",role:"radio","aria-checked":String(m.key===modelPick),onclick:()=>{ modelPick = m.key; draw(); }},
+    picker.replaceChildren(...MODELS.map(m => h("button",{class:"model",type:"button",role:"radio",disabled:go.disabled,"aria-checked":String(m.key===modelPick),onclick:()=>{ modelPick = m.key; draw(); }},
       h("span",{class:"dot","aria-hidden":"true"}), h("div",{}, h("div",{class:"nm"}, m.nm), h("div",{class:"sub"}, m.sub)), h("span",{class:"sz"}, cached[m.key] ? "저장됨" : m.sz))));
     go.textContent = cached[modelPick] ? "AI 깨우기" : "모델 받기 (" + (MODELS.find(m=>m.key===modelPick)||MODELS[0]).sz + ", 처음 한 번)";
   };
-  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), picker, h("p",{class:"ctx"}, "처음 한 번만 받으면 브라우저에 저장돼 다음부턴 몇 초면 켜져요. Wi-Fi에서 받는 걸 권해요."), dl, go);
+  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), picker, h("p",{class:"ctx"}, "처음 한 번만 받으면 브라우저에 저장돼 다음부턴 몇 초면 켜져요. Wi-Fi에서 받는 걸 권해요."), dl, error, go);
   draw();
   MODELS.forEach(async m => { cached[m.key] = await isCached(m.key); draw(); });
   go.onclick = async () => {
+    error.hidden = true; error.textContent = "";
     go.disabled = true; picker.querySelectorAll("button").forEach(b=>b.disabled=true); dl.hidden = false;
     const bar = dl.querySelector("i"), txt = dl.querySelector(".txt");
     try {
@@ -51,7 +59,9 @@ async function renderSetup(box, onReady){
     } catch(e) {
       dl.hidden = true; go.disabled = false; picker.querySelectorAll("button").forEach(b=>b.disabled=false);
       const msg = String(e && e.message || e);
-      toast(/memory|OOM|allocate|Device was lost/i.test(msg) ? "메모리가 부족해요. 더 가벼운 모델을 골라 주세요." : /fetch|network|Failed to/i.test(msg) ? "모델을 받지 못했어요. 인터넷 연결을 확인해 주세요." : "AI를 켜지 못했어요. 더 가벼운 모델로 다시 시도해 주세요.");
+      const hint = /memory|OOM|allocate|Device was lost/i.test(msg) ? "메모리가 부족해요. 더 가벼운 모델을 골라 주세요." : /quota|storage/i.test(msg) ? "저장 공간을 확인하고 다시 시도해 주세요." : /fetch|network|Failed to/i.test(msg) ? "모델을 받지 못했어요. 인터넷 연결을 확인해 주세요." : "AI를 켜지 못했어요. 다시 시도하거나 더 가벼운 모델을 골라 주세요.";
+      error.textContent = hint + " 오류: " + msg;
+      error.hidden = false;
     }
   };
 }
