@@ -16,6 +16,7 @@ const file = 'file://' + process.argv[2]; const out = process.argv[3];
     const tile = await p.$('.tiles:not(.slot) .tile:not([disabled])');
     if (tile) { while (await p.$('.tiles:not(.slot) .tile:not([disabled])')) await p.click('.tiles:not(.slot) .tile:not([disabled])'); await p.click('button.primary:has-text("확인")'); }
     const ta = await p.$('#answer:not([disabled])'); if (ta) { await ta.fill('Can I get the check please'); await p.click('button.primary:has-text("확인")'); }
+    const compare = await p.$('button:has-text("예문 다시 익히기")'); if (compare) await compare.click();
     const shadow = await p.$('button.primary:has-text("세 번 따라 했어요")'); if (shadow) await shadow.click();
     if (k === 2) await p.screenshot({ path: out + '/learn.png' });
     const next = await p.$('button.primary:has-text("다음"), button.primary:has-text("결과 보기")'); if (next) await next.click();

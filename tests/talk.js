@@ -28,13 +28,13 @@ const { chromium, devices } = require('playwright');
   await p.waitForTimeout(300);
   const send = async (txt, speechMs) => { await p.fill('#talk-input', txt); if (speechMs) await p.evaluate(ms => document.querySelector('#talk-input').dataset.speechMs = String(ms), speechMs); await p.click('button.primary:has-text("보내기")'); await p.waitForTimeout(300); };
   await send("I want a americano", 2400);                 // error → prompt, reply held
-  const held = await p.evaluate(() => ({pending: !!talk.pendingFix, aiMsgs: document.querySelectorAll('.msg.ai').length, promptShown: !!document.body.innerText.includes("조금만 고치면 완벽해요")}));
+  const held = await p.evaluate(() => ({pending: !!talk.pendingFix, aiMsgs: document.querySelectorAll('.msg.ai').length, promptShown: !!document.body.innerText.includes("AI가 다른 표현을 제안했어요")}));
   await send("I want an americano", 2000);                // self-repair
   const afterRepair = await p.evaluate(() => ({pending: !!talk.pendingFix, aiMsgs: document.querySelectorAll('.msg.ai').length, repairedNote: document.body.innerText.includes("스스로 고쳤어요")}));
   await send("Large please", 1500);                       // meaning-changing "correction" → filtered
   const filtered = await p.evaluate(() => ({pending: !!talk.pendingFix, fb: talk.feedback.length, aiMsgs: document.querySelectorAll('.msg.ai').length}));
   await send("for here");                                 // error → prompt → skip
-  await p.click('button:has-text("정답 보고 넘어가기")'); await p.waitForTimeout(300);
+  await p.click('button:has-text("제안 보고 넘어가기")'); await p.waitForTimeout(300);
   const skipped = await p.evaluate(() => ({fb: talk.feedback.map(f=>[f.type,f.selfRepaired]), recast: document.body.innerText.includes("이렇게 말하면 더 자연스러워요"), errors: S.errors}));
   await p.screenshot({ path: process.argv[3] + '/talk-chat.png', fullPage: true });
   await p.click('button:has-text("피드백 받기")'); await p.waitForTimeout(600);

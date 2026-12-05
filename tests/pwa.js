@@ -32,6 +32,8 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   ok('offline_learn', !!(await p.$('.task')));
   await ctx.setOffline(false);
   await p.goto(base + '/#words'); await p.waitForTimeout(600);
+  const startNew = p.getByRole('button', {name:'이전 학습을 그만두고 새로 시작'});
+  if (await startNew.count()) await startNew.click();
   ok('words_shortcut', await p.evaluate(() => location.hash === '#learn' && !!session && !!session.wordOnly));
   await p.goto(base + '/#me'); await p.waitForTimeout(600); await p.evaluate(() => closeSheet());
   ok('me_install_item', !!(await p.$('[data-open="install"]')));

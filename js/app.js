@@ -32,13 +32,20 @@ function asker(box, text, mood="idle", size=60){
 function actionBar(...kids){ const bar = h("div",{class:"actionbar"}, h("div",{class:"in"}, ...kids)); $("#app").append(bar); return bar; }
 
 /* ---------- ONBOARDING (goal → situations → sound & mic) ---------- */
+function chooseStartLevel(onChosen){
+  openSheet("시작 수준 고르기", inner => {
+    inner.append(h("p",{class:"ctx"},"가까운 수준을 골라요. 설정에서 언제든 바꿀 수 있어요."),
+      ...[["A1","입문 · 짧은 인사부터"],["A2","기초 · 익숙한 상황"],["B1","중급 · 일상 대화"]].map(([level,label]) =>
+        h("button",{class:"press",type:"button",onclick:()=>{ S.level=level; save(); closeSheet(); onChosen(); }},label)));
+  });
+}
 function viewOnboarding(app){
   setFocusMode(true);
   let step = 0; const picked = new Set(S.settings.interests||[]); let goalPick = S.settings.goal || 50;
   const finishOb = (toPlacement) => { killDict(); S.onboarded = true; S.settings.goal = goalPick; S.settings.interests = [...picked]; save(); sfx("tap"); location.hash = toPlacement ? "#placement" : "#home"; route(); };
   const draw = () => {
     app.replaceChildren(); speaker = null;
-    const skip = h("button",{class:"ghost",type:"button",onclick:()=>finishOb(false)},"건너뛰기");
+    const skip = h("button",{class:"ghost",type:"button",onclick:()=>chooseStartLevel(()=>finishOb(false))},"건너뛰기");
     if (step === 0 && isStandalone()) app.append(h("button",{class:"ghost",type:"button","data-act":"import-start",style:"align-self:center;margin-bottom:8px",onclick:importBackup}, isIOS() ? "Safari에서 쓰던 기록 가져오기" : "기록 파일 가져오기"));
     app.append(h("div",{class:"top"}, h("div",{class:"ob"}, h("div",{class:"dots-step","aria-label":`${step+1}/3 단계`}, ...[0,1,2].map(i=>h("i",{class:i===step?"on":""})))), skip));
     const ob = h("section",{class:"ob"}); app.append(ob);
@@ -76,6 +83,24 @@ function viewOnboarding(app){
   draw();
 }
 
+function downloadStudyReminder(){
+  const hour = {morning:8, lunch:12, commute:18, night:21}[S.settings.studyTime];
+  if (hour == null) { toast("먼저 공부할 시간을 골라 주세요."); return; }
+  const date = new Date(); date.setHours(hour,0,0,0);
+  if (date <= new Date()) date.setDate(date.getDate()+1);
+  const stamp = d => d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+"0000";
+  const end = new Date(date.getTime()+5*60000);
+  const created = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const contents = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Jaejal//Study Reminder//KO","BEGIN:VEVENT",
+    "UID:jaejal-study-"+Date.now()+"@local","DTSTAMP:"+created,"DTSTART:"+stamp(date),"DTEND:"+stamp(end),
+    "RRULE:FREQ=DAILY","SUMMARY:재잘 영어 학습","DESCRIPTION:오늘의 표현을 복습해요.",
+    "BEGIN:VALARM","TRIGGER:-PT5M","ACTION:DISPLAY","DESCRIPTION:재잘 영어 학습","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
+  const url = URL.createObjectURL(new Blob([contents],{type:"text/calendar;charset=utf-8"}));
+  const link = h("a",{href:url,download:"jaejal-study.ics"}); document.body.append(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast("일정 파일을 열어 캘린더에 추가해 주세요.");
+}
+
 /* ---------- SETTINGS (bottom sheet) ---------- */
 function openSettings(){
   openSheet("설정", inner => {
@@ -85,8 +110,12 @@ function openSettings(){
       draw(); return h("div",{style:"display:flex;flex-direction:column;gap:8px"}, h("div",{class:"lab"}, h("b",{}, label), sub ? h("small",{class:"ctx"}, sub) : ""), box); };
     const sw = (key, label, sub) => { const id = "set-"+key; const cb = h("input",{type:"checkbox",class:"switch",id,role:"switch"}); cb.checked = !!S.settings[key]; cb.onchange = () => set(key, cb.checked);
       return h("label",{class:"setrow",for:id}, h("span",{class:"lab"}, h("b",{}, label), sub ? h("small",{}, sub) : ""), cb); };
+    inner.append(h("div",{class:"lab"}, h("b",{},"시작 수준"), h("small",{class:"ctx"},"해당 수준의 코스부터 시작해요")),
+      h("div",{class:"seg",role:"group","aria-label":"시작 수준"}, ...LEVELS.map(level =>
+        h("button",{type:"button","aria-pressed":String(myLevel()===level),onclick:()=>{ S.level=level; save(); closeSheet(); route(); }},level))));
     inner.append(seg("하루 목표", "목표 링이 이만큼 차면 오늘 완료", [10,30,50,100], "goal", o=>o+" XP"));
     inner.append(seg("보통 언제 공부할래?", "그 시간에 앱을 열면 앵두가 알려 줘요 (앱 밖 알림은 없어요)", Object.keys(STUDY_TIMES), "studyTime", o=>STUDY_TIMES[o]));
+    inner.append(h("button",{class:"ghost",type:"button",onclick:downloadStudyReminder},"매일 공부할 캘린더 일정 파일 받기"));
     inner.append(seg("하루 새 단어", "단어 코스에서 하루에 만나는 새 단어 수", [5,10,15], "wordsPerDay", o=>o+"개"));
     inner.append(sw("sound","효과음","정답·오답·축하 소리"));
     if (navigator.vibrate) inner.append(sw("haptic","진동","정답·오답 때 짧게 떨림"));

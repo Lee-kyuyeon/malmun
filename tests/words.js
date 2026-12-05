@@ -13,7 +13,7 @@ const { chromium, devices } = require('playwright');
   await p.evaluate(() => { session = {steps:[{type:"recall", id:"c15"}], i:0, combo:0, xp:0, right:0, total:0, misses:{}, retried:new Set(), started:Date.now(), done:false}; location.hash = '#learn'; });
   await p.waitForTimeout(100);
   await p.evaluate(() => { session = {steps:[{type:"recall", id:"c15"}], i:0, combo:0, xp:0, right:0, total:0, misses:{}, retried:new Set(), started:Date.now(), done:false}; renderStep(); });
-  await p.fill('#answer', 'I have a booking under Kim'); await p.click('.actionbar button:has-text("확인")'); await p.waitForTimeout(300);
+  await p.fill('#answer', 'I have a booking under Kim'); await p.click('.actionbar button:has-text("확인")'); await p.click('button:has-text("예문 다시 익히기")'); await p.waitForTimeout(300);
   const chips = await p.evaluate(() => ({chips: [...document.querySelectorAll('.fb .wchip')].map(c=>c.textContent), note: [...document.querySelectorAll('.fb .ctx')].map(c=>c.textContent).find(t=>t.includes('놓친 단어')), inBook: !!(S.words && S.words.reservation)}));
   await p.screenshot({ path: out + '/word-feedback.png' });
   // 3) word card with parts

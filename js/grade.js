@@ -52,7 +52,7 @@ function gradeCheck(){
 /* the 10-dot scale, like a ruler: grades reached are filled, the current one is ringed */
 function gradeScale(cur){
   const ci = cur ? gradeIdx(cur) : -1;
-  return h("div",{class:"gscale",role:"img","aria-label": cur ? `어휘 등급 ${cur.id}, 10등급 중 ${ci+1}번째` : "어휘 등급 10단계"},
+  return h("div",{class:"gscale",role:"img","aria-label": cur ? `추정 어휘 구간 ${cur.id}, 10구간 중 ${ci+1}번째` : "추정 어휘 구간 10단계"},
     ...GRADES.map((g, i) => h("div",{class:"gs" + (i === ci ? " now" : "") + (i <= ci ? " on" : "")}, h("span",{}, g.id), h("i",{style:`--c:${g.col}`}))));
 }
 function gradeEmblem(g, size = 56){
@@ -62,17 +62,18 @@ function gradeEmblem(g, size = 56){
 /* the card on the 나 tab */
 function gradeCard(){
   const g = currentGrade(), n = vocabSize();
-  const card = h("section",{class:"card-s",id:"vgrade"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"어휘 등급"), h("span",{class:"chip"},"CEFR 기준 10등급")));
+  const card = h("section",{class:"card-s",id:"vgrade"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"추정 어휘 수준"), h("span",{class:"chip"},"어휘 추정")));
   card.append(gradeScale(g));
   if (!g) {
-    card.append(h("p",{class:"ctx"},"아는 단어 수로 내 영어가 어디쯤인지, 그 위치에서 무엇을 할 수 있는지 알려 줘요. 2분이면 돼요."),
+    card.append(h("p",{class:"ctx"},"아는 단어 수를 추정해요. 말하기와 듣기 능력은 별도로 확인해야 해요."),
       h("button",{class:"primary",type:"button",onclick:()=>{ location.hash = "#vocabtest"; }},"어휘 등급 확인하기"));
     return card;
   }
   const next = GRADES[gradeIdx(g) + 1];
-  const det = h("details",{class:"gdet",open:true}, h("summary",{}, gradeEmblem(g, 44), h("b",{}, g.id), h("span",{class:"chip now"},"현재 등급")), h("p",{}, g.can));
-  card.append(det, h("p",{class:"ctx"}, `아는 단어 약 ${n.toLocaleString()}개` + (next ? ` · ${next.id}까지 약 ${Math.max(10, next.min - n).toLocaleString()}개` : " · 최고 등급이에요!")));
-  if (next) card.append(h("details",{class:"gdet next"}, h("summary",{}, gradeEmblem(next, 32), h("b",{}, next.id), h("span",{class:"chip"},"다음 등급")), h("p",{}, next.can)));
+  const range = next ? `${g.min.toLocaleString()}~${(next.min-1).toLocaleString()}개` : `${g.min.toLocaleString()}개 이상`;
+  const det = h("details",{class:"gdet",open:true}, h("summary",{}, gradeEmblem(g, 44), h("b",{}, g.id), h("span",{class:"chip now"},"현재 등급")), h("p",{}, "어휘 추정 결과예요. 실제 듣기와 말하기 능력은 별도로 확인해요."));
+  card.append(det, h("p",{class:"ctx"}, `추정 어휘 구간 ${range} · 검사에 따라 달라질 수 있어요.`), h("p",{class:"ctx"}, `아는 단어 약 ${n.toLocaleString()}개` + (next ? ` · ${next.id}까지 약 ${Math.max(10, next.min - n).toLocaleString()}개` : " · 최고 등급이에요!")));
+  if (next) card.append(h("details",{class:"gdet next"}, h("summary",{}, gradeEmblem(next, 32), h("b",{}, next.id), h("span",{class:"chip"},"다음 등급")), h("p",{}, "다음 어휘 구간의 예상 기준이에요.")));
   card.append(h("p",{class:"ctx"}, `${S.vgrade.d} 테스트 결과에, 그 뒤로 앱에서 익힌 단어를 더한 추정치예요.`),
     h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash = "#vocabtest"; }},"다시 테스트하기"));
   return card;
@@ -87,8 +88,8 @@ function viewVocabTest(app){
   const intro = () => {
     app.replaceChildren();
     const m = mascot(110, "happy"); speaker = m;
-    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"새로운 실력 지표"), h("h1",{class:"title"},"어휘 등급"),
-      h("p",{class:"muted"},"CEFR(유럽 공통 언어 기준)을 바탕으로 내 영어가 어디쯤인지, 그 위치에서 무엇을 할 수 있는지 알려 줘요. 등급은 모두 10개예요.")),
+    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"새로운 실력 지표"), h("h1",{class:"title"},"추정 어휘 수준"),
+      h("p",{class:"muted"},"아는 단어 수를 바탕으로 어휘 수준을 추정해요. 말하기와 듣기는 별도 진단이 필요하고, 다시 검사하면 결과가 달라질 수 있어요.")),
       h("section",{class:"card-s"}, gradeScale(currentGrade()),
         h("p",{class:"ctx"},"단어 60개가 하나씩 나와요. 뜻을 대충이라도 말할 수 있으면 '알아요', 아니면 '몰라요'를 눌러요."),
         h("p",{class:"ctx"},"사실 없는 가짜 단어도 섞여 있어요. 모르는 걸 안다고 하면 등급이 오히려 내려가요. 가끔 뜻을 확인하는 문제도 나와요.")));
@@ -129,9 +130,11 @@ function viewVocabTest(app){
     const n = vocabSize(), g = gradeOf(n); S.vgrade.grade = g.id; S.vgrade.top = g.id;
     S.vgradeHist = [...(S.vgradeHist||[]), {d:dayKey(), size:n, grade:g.id, test:true}].slice(-40); save(); track("vocab_test");
     const m = mascot(110, "happy"); speaker = m; confetti(); sfx("fanfare");
-    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"내 어휘 등급"), gradeEmblem(g, 84), h("h1",{class:"big"}, g.id),
+    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"내 추정 어휘 수준"), gradeEmblem(g, 84), h("h1",{class:"big"}, g.id),
       h("p",{class:"muted"}, `아는 단어 약 ${n.toLocaleString()}개` + (prev && prev.id !== g.id ? ` · 지난번 ${prev.id}` : ""))));
-    app.append(h("section",{class:"card-s"}, gradeScale(g), h("h2",{class:"sec-h"},"지금 할 수 있는 것"), h("p",{}, g.can),
+    const nextGrade = GRADES[gradeIdx(g) + 1];
+    const range = nextGrade ? `${g.min.toLocaleString()}~${(nextGrade.min-1).toLocaleString()}개` : `${g.min.toLocaleString()}개 이상`;
+    app.append(h("section",{class:"card-s"}, gradeScale(g), h("h2",{class:"sec-h"},"결과 해석"), h("p",{class:"ctx"}, `추정 어휘 구간 ${range} · 재검사 시 달라질 수 있어요.`), h("p",{}, "어휘량을 바탕으로 한 추정치예요. 말하기와 듣기 능력은 별도로 확인해요."),
       fa >= .3 ? h("p",{class:"note"}, h("span",{class:"chip warn"}, `가짜 단어 ${Math.round(fa*N_FAKES)}개를 안다고 했어요`), " 그만큼 점수를 깎아 계산했어요. 다음엔 확실히 아는 단어만 '알아요'를 눌러 봐요.") : ""));
     const bars = h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"빈도 구간별로 아는 비율"));
     rates.forEach((r, b) => bars.append(h("div",{class:"hbar"}, h("span",{}, `${b*1000+1}~${(b+1)*1000}위`), h("span",{class:"t"}, h("i",{style:`width:${Math.round(r*100)}%`})), h("span",{class:"v"}, Math.round(r*100)+"%"))));

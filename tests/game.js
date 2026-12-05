@@ -38,6 +38,7 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
       const opt = await p.$('.opt:not([disabled])'); if (opt) await opt.click();
       if (await p.$('.tiles:not(.slot) .tile:not([disabled])')) { while (await p.$('.tiles:not(.slot) .tile:not([disabled])')) await p.click('.tiles:not(.slot) .tile:not([disabled])'); await p.click('button.primary:has-text("확인")'); }
       const ta = await p.$('#answer:not([disabled])'); if (ta) { await ta.fill('Can I get the check please'); await p.click('button.primary:has-text("확인")'); }
+      const compare = await p.$('button:has-text("예문 다시 익히기")'); if (compare) await compare.click();
       const sh = await p.$('button.primary:has-text("세 번 따라 했어요")'); if (sh) await sh.click();
       const next = await p.$('.fb button.primary'); if (next) await next.click();
       await p.waitForTimeout(100);
@@ -49,6 +50,7 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     ok('cherries_earned', st.c >= 10, st.c);           // mission +5, first badge +5
     ok('first_badge', st.badges.includes('first'), st.badges);
     ok('recap_game_section', !!(await p.$('#recap-game .mrow')));
+    ok('completed_session_cleared', await p.evaluate(() => !S.pendingSession));
     // finish all missions → chest
     await p.evaluate(() => { const d = ensureDaily(); d.missions.forEach(m => track(m.ev, m.n * 3, m.max ? 'max' : undefined)); location.hash = '#home'; });
     await p.waitForTimeout(700); await closeSheets(p);
@@ -129,11 +131,11 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
   // 6) in-app nudges
   { const { p, ctx } = await open({ lastDay: yday, streak: 4, hist: { [yday]: 50 }, lastSeen: yday }, 21);
     const t = await p.textContent('.greet .bubble'); const risk = await p.$('.greet .bubble.risk');
-    ok('risk_msg', !!risk && t.includes('4일'), t);
+    ok('risk_msg', !risk && t.includes('괜찮아'), t);
     await p.screenshot({ path: out + '/g-risk.png' });
     await ctx.close(); }
   { const { p, ctx } = await open({ lastDay: yday, streak: 4, freezes: 1, hist: { [yday]: 50 } }, 21);
-    ok('risk_msg_soft_with_freeze', (await p.textContent('.greet .bubble')).includes('보호권'));
+    ok('risk_msg_soft_with_freeze', (await p.textContent('.greet .bubble')).includes('괜찮아'));
     await ctx.close(); }
   { const { p, ctx } = await open({ lastDay: yday, streak: 1, hist: { [yday]: 50 }, settings: { studyTime: 'morning', goal: 50 } }, 8);
     ok('studytime_msg', (await p.textContent('.greet .bubble')).includes('약속'), await p.textContent('.greet .bubble'));

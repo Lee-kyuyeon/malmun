@@ -15,7 +15,8 @@ const fs = require('fs');
   await p.click('.actionbar button:has-text("다음")'); await p.screenshot({ path: out + '/ob3.png' });
   await p.click('.actionbar button:has-text("시작하기")'); await p.waitForTimeout(600);
   const toPlacement = await p.evaluate(() => location.hash);
-  await p.click('.topbar button:has-text("나중에")'); await p.waitForTimeout(400);
+  await p.click('.topbar button:has-text("나중에")');
+  await p.click('.sheet button:has-text("중급 · 일상 대화")'); await p.waitForTimeout(400);
   const afterOb = await p.evaluate(() => ({onb:S.onboarded, goal:S.settings.goal, interests:S.settings.interests, ring: document.querySelector('.ring .lbl').innerText.replace(/\n/g,' '), hash: location.hash}));
   // first new card should come from an interest
   await p.evaluate(() => { location.hash = '#learn'; }); await p.waitForTimeout(300);
