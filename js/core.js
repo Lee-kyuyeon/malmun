@@ -110,7 +110,11 @@ function openSheet(title, build){
   build(inner); document.body.append(scrim, sheet);
   const f = sheet.querySelector("button,input"); if (f) f.focus();
 }
-function closeSheet(){ document.querySelectorAll(".scrim,.sheet").forEach(x=>x.remove()); }
+function closeSheet(){
+  const sheets = document.querySelectorAll(".scrim,.sheet");
+  sheets.forEach(x=>x.remove());
+  if (sheets.length) document.dispatchEvent(new Event("sheetclosed"));
+}
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 /* keep the screen on while a session or role-play is open (iOS 16.4+, Android) */
 let wakeLock = null, wantAwake = false;

@@ -1,0 +1,90 @@
+const { chromium, devices } = require('playwright');
+const assert = require('assert');
+const base = process.argv[2];
+
+async function importFile(page, contents) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.evaluate(() => importBackup());
+  await (await chooser).setFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(contents)) });
+  await page.waitForTimeout(100);
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ ...devices['iPhone 15'] });
+    await context.addInitScript(() => {
+      localStorage.setItem('malmun.v1', JSON.stringify({ onboarded: true, sessions: 6, xp: 123 }));
+      navigator.canShare = () => true;
+      navigator.share = async () => { throw new DOMException('cancelled', 'AbortError'); };
+    });
+    const page = await context.newPage();
+    await page.goto(base);
+    await page.evaluate(() => {
+      openSheet('날짜 확인', () => {});
+      homeShownDay = '2000-01-01';
+      refreshHomeDay();
+    });
+    assert.equal(await page.evaluate(() => homeShownDay), '2000-01-01');
+    await page.evaluate(() => closeSheet());
+    await page.waitForFunction(() => homeShownDay === dayKey());
+    await page.evaluate(() => {
+      S.newDay = dayKey(); S.newCount = 6; S.cards = {}; S.words = {};
+    });
+    const newCount = await page.evaluate(() => buildSession().steps.filter(step => step.type === 'listen').length);
+    assert.equal(newCount, 0, 'completed new-expression quota should be respected');
+
+    const dailyResult = await page.evaluate(() => {
+      S.daily = null;
+      session = { wordOnly:true, steps:[], total:0, right:0, misses:{}, started:Date.now(), xp:0 };
+      renderRecap();
+      return ensureDaily().done.includes('session');
+    });
+    assert.equal(dailyResult, false, 'word-only practice must not complete the daily session mission');
+    const speakingResult = await page.evaluate(() => {
+      S.daily = null;
+      session = { speakOnly:true, steps:[], total:0, right:0, misses:{}, started:Date.now(), xp:0 };
+      renderRecap();
+      return ensureDaily().done.includes('session');
+    });
+    assert.equal(speakingResult, false, 'speaking-only practice must not complete the daily session mission');
+
+    const cancelled = await page.evaluate(async () => ({ result: await exportBackup(), lastBackup: S.lastBackup || null }));
+    assert.deepStrictEqual(cancelled, { result:false, lastBackup:null });
+
+    await page.waitForTimeout(200);
+    const before = await page.evaluate(() => JSON.stringify(S));
+    const storedBefore = await page.evaluate(() => localStorage.getItem('malmun.v1'));
+    await importFile(page, { v:999, cards:{}, xp:999 });
+    assert.equal(await page.evaluate(() => JSON.stringify(S)), before, 'unknown backup versions must preserve current state');
+    await importFile(page, { cards:null, xp:999 });
+    assert.equal(await page.evaluate(() => JSON.stringify(S)), before, 'invalid backup must preserve current state');
+    await importFile(page, { cards:{}, xp:999, daily:{missions:[null], counts:{}, done:[]} });
+    assert.equal(await page.evaluate(() => JSON.stringify(S)), before, 'invalid mission must preserve current state');
+    await importFile(page, { cards:{}, xp:999, settings:{interests:null} });
+    assert.equal(await page.evaluate(() => JSON.stringify(S)), before, 'invalid settings must preserve current state');
+    assert.equal(await page.evaluate(() => localStorage.getItem('malmun.v1')), storedBefore, 'invalid imports must preserve saved state');
+    await importFile(page, { v:1, cards:{}, xp:42, settings:null, custom:null });
+    assert.equal(await page.evaluate(() => S.xp), 42, 'older valid backups should still import');
+    const ai = await page.evaluate(async () => {
+      llm.gpu = { f16:true }; let fallback = 0, terminated = 0;
+      window.Worker = class extends EventTarget {
+        constructor(){ super(); setTimeout(() => this.dispatchEvent(new ErrorEvent("error", { message:"worker failed" })), 10); }
+        terminate(){ terminated++; }
+      };
+      llm.lib = {
+        CreateWebWorkerMLCEngine: () => new Promise(() => {}),
+        CreateMLCEngine: async () => { fallback++; return { marker:"fallback" }; }
+      };
+      const first = loadLLM("std"), second = loadLLM("std");
+      const shared = first === second;
+      await first;
+      return { shared, fallback, terminated, ready:llm.engine.marker, loading:llm.loading };
+    });
+    assert.deepStrictEqual(ai, { shared:true, fallback:1, terminated:1, ready:'fallback', loading:false });
+    await context.close();
+    console.log('daily study, backups and AI recovery: PASS');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });

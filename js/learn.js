@@ -1,25 +1,31 @@
 /* 재잘 · home screen and the 5-minute session. Classic script: shares globals with the other js/ files, loaded in order by index.html; call functions from later files only inside functions, never at load time. */
 "use strict";
 /* ---------- HOME ---------- */
-let homeShownDay = null;
-document.addEventListener("visibilitychange", () => {
+let homeShownDay = null, homeDayTimer = null;
+function refreshHomeDay(){
   if (document.visibilityState === "visible" && homeShownDay && homeShownDay !== dayKey() &&
       (location.hash === "#home" || !location.hash) && !document.querySelector(".sheet")) route();
-});
+}
+document.addEventListener("visibilitychange", refreshHomeDay);
+document.addEventListener("sheetclosed", () => queueMicrotask(refreshHomeDay));
 function viewHome(app){
   homeShownDay = dayKey();
+  clearTimeout(homeDayTimer);
+  const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
+  homeDayTimer = setTimeout(refreshHomeDay, tomorrow - Date.now() + 100);
   const today = S.hist[dayKey()]||0, g = goal();
-  const due = dueList().length, fresh = allCards().filter(c=>!S.cards[c.id]).length;
+  const curriculum = buildCurriculum();
+  const due = dueList().length, fresh = sessionNewPool(curriculum, curriculum.cur).length;
   const newLeft = Math.min(fresh, Math.max(0, NEW_PER_DAY-(S.newDay===dayKey()?S.newCount:0)));
   const gear = h("button",{class:"iconbtn press",type:"button","aria-label":"설정",onclick:()=>{ sfx("tap"); openSettings(); },html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'});
   const cher = h("button",{class:"tchip press",type:"button","aria-label":`체리 ${S.cherries||0}개, 앵두 꾸미기`,"data-chip":"cherry",onclick:openShop,html:CHERRY}, String(S.cherries||0));
   const fl = h("button",{class:"tchip press",type:"button","aria-label":`${streakNow()}일 연속, 달력 보기`,"data-chip":"streak",onclick:openCalendar,html:FLAME}, String(streakNow()));
-  app.append(h("div",{class:"top"}, h("div",{class:"logo"}, mascot(34, today > 0 ? "idle" : (angerMood() || "idle")), "재잘"), h("div",{class:"topr"}, fl, cher, gear)));
+  app.append(h("div",{class:"top"}, h("div",{class:"logo"}, mascot(34, "idle"), "재잘"), h("div",{class:"topr"}, fl, cher, gear)));
 
   const hr = new Date().getHours();
   const hello = hr < 5 ? "아직 안 잤어?" : hr < 11 ? "좋은 아침!" : hr < 17 ? "반가워!" : hr < 22 ? "좋은 저녁!" : "자기 전에 딱 5분!";
   const line = today >= g ? "오늘 목표 달성! AI랑 대화로 마무리해 볼까?" : due ? `잊어버리기 직전인 표현이 ${due}개 있어. 지금 꺼내면 오래 가!` : S.sessions ? `새 표현 ${newLeft}개가 기다려. 같이 입에 붙여 보자!` : "처음이지? 5분이면 표현 6개를 입에 붙일 수 있어.";
-  /* a freeze that just saved the streak is the more useful news; 앵두 still pouts while saying it */
+  /* a freeze that just saved the streak is the more useful news */
   const msg = today === 0 && daysAway() >= 2 && !(S.freezeNotice && S.freezeNotice.day === dayKey())
     ? {b:"다시 만나서 반가워!", t:"쉬어도 괜찮아. 오늘 할 수 있는 만큼 함께 해 보자.", mood:"happy"}
     : homeMessage(today, g, due, newLeft);
@@ -36,7 +42,7 @@ function viewHome(app){
   const ring = h("div",{class:"ring",html:ringSvg(today/g, 96, 10, today>=g?"var(--mint)":"var(--butter)")}, h("div",{class:"lbl"}, h("b",{}, String(today)), h("span",{}, "/ "+g+" XP")));
   const daily = ensureDaily();
   const sessionDone = daily.done.includes("session");
-  const unit = currentUnit();
+  const unit = curriculum.units[curriculum.cur];
   const plan = h("section",{class:"card-s daily-plan","aria-labelledby":"daily-plan-title"},
     h("div",{class:"daily-plan-head"}, h("div",{}, h("h2",{id:"daily-plan-title",class:"sec-h"},"오늘의 학습"),
       h("p",{class:"ctx"}, today >= g ? "오늘 목표 달성! 더 연습해도 좋아요." : sessionDone ? "오늘의 5분 완료! 목표까지 조금 더 해 볼까요?" : "오늘 할 일을 하나씩 끝내 봐요.")),
@@ -84,6 +90,10 @@ function nextPracticeCard(){
 }
 
 /* ---------- LEARN: build a 5-minute interleaved session ---------- */
+function sessionNewPool(curriculum, from){
+  const order = curriculum.units.slice(from).concat(curriculum.units.slice(0, from).filter(u=>u.status!=="skipped")).flatMap(u=>u.cards);
+  return order.map(cardById).concat(S.custom||[]).filter(c=>c && !S.cards[c.id]);
+}
 function buildSession(){
   const k = dayKey(); if (S.newDay !== k) { S.newDay = k; S.newCount = 0; }
   const due = dueList().slice(0, 8);
@@ -91,9 +101,8 @@ function buildSession(){
   /* new chunks come from the chosen/current unit, then the following units, then the learner's own saved chunks */
   const cur = buildCurriculum(); let from = cur.cur;
   if (S.focusUnit) { const fi = cur.units.findIndex(u=>u.id===S.focusUnit); if (fi > -1) from = fi; S.focusUnit = null; }
-  const order = cur.units.slice(from).concat(cur.units.slice(0, from).filter(u=>u.status!=="skipped")).flatMap(u=>u.cards);
-  const pool = order.map(cardById).concat((S.custom||[])).filter(c=>c && !S.cards[c.id]);
-  const fresh = pool.slice(0, Math.max(newBudget, due.length? 0 : 3)).map(c=>c.id);
+  const pool = sessionNewPool(cur, from);
+  const fresh = pool.slice(0, newBudget).map(c=>c.id);
   let extra = [];
   if (due.length + fresh.length < 5) extra = Object.entries(S.cards).filter(([id])=>!due.includes(id)&&cardById(id)).sort((a,b)=>a[1].due-b[1].due).slice(0, 5-due.length-fresh.length).map(([id])=>id);
   const steps = [];
@@ -400,7 +409,8 @@ function taskWordMake(box, card, step){
 }
 function renderRecap(){
   const s = session; S.sessions++;
-  track("session_done"); if (!s.total || s.right/s.total >= .9) track("acc90");
+  if (!s.wordOnly && !s.speakOnly) track("session_done");
+  if (!s.total || s.right/s.total >= .9) track("acc90");
   if (s.total >= 3 && s.right === s.total) S.perfectSessions = (S.perfectSessions||0) + 1;
   checkBadges(); s.done = true; save(); setFocusMode(false);
   const app = $("#app"); app.replaceChildren();
