@@ -31,10 +31,14 @@ function viewPlacement(app){
   setFocusMode(true);
   const P = {theta:0, i:0, used:new Set(), results:[], wpm:null, words:0, stage:"self"};
   const total = 1 + PLACE_ITEMS + (caps.dict ? 1 : 0);
+  const leave = () => {
+    if (LEVELS.includes(S.level)) { location.hash = "#home"; return; }
+    chooseStartLevel(()=>{ location.hash = "#home"; });
+  };
   const bar = (n) => h("div",{class:"topbar"},
-    h("button",{class:"x","aria-label":"진단 그만하기",onclick:()=>{ location.hash = "#home"; }},"×"),
+    h("button",{class:"x","aria-label":"진단 그만하기",onclick:leave},"×"),
     h("div",{class:"prog",role:"progressbar","aria-valuemin":"0","aria-valuemax":String(total),"aria-valuenow":String(n)}, h("i",{style:`width:${Math.max(4, n/total*100)}%`})),
-    h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash = "#home"; }},"나중에"));
+    h("button",{class:"ghost",type:"button",onclick:leave},"나중에"));
   const clear = (n) => { app.replaceChildren(bar(n)); stopDict(); const box = h("section",{class:"task"}); app.append(box); return box; };
 
   function self(){
@@ -86,7 +90,7 @@ function viewPlacement(app){
       const words = toks(ta.value).length, ms = Number(ta.dataset.speechMs||0);
       P.words = words; P.wpm = ms >= 3000 && words ? Math.round(words/(ms/60000)) : null;
       /* fluency nudges the estimate a quarter step: long, fluent answers up; very short ones down */
-      P.speak = words >= 35 && (P.wpm||0) >= 100 ? "strong" : words < 10 ? "weak" : null;
+      P.speak = null;
       result(); };
     actionBar(done, skip);
   }
@@ -97,11 +101,11 @@ function viewPlacement(app){
     const listen = acc("listen"), spk = acc("recall");
     let chosen = rec;
     const m = mascot(110,"happy"); speaker = m; confetti(); sfx("fanfare");
-    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"실력 진단 결과"), h("h1",{class:"title"}, "추천 시작 레벨"), h("span",{class:"lvl-badge",style:"font-size:28px"}, `${rec} ${LEVEL_KO[rec]}`), h("p",{class:"muted"}, "이 레벨의 목표: "+LEVEL_CAN[rec]+". 지금 실력에 딱 맞는 출발점이야.")));
+    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"실력 진단 결과"), h("h1",{class:"title"}, "추천 시작 레벨"), h("span",{class:"lvl-badge",style:"font-size:28px"}, `${rec} ${LEVEL_KO[rec]}`), h("p",{class:"muted"}, "이 레벨의 목표: "+LEVEL_CAN[rec]+". 시작점으로 추천해요. 아래에서 바꿀 수 있어요.")));
     const hb = (lab, pct, val) => h("div",{class:"hbar"}, h("span",{}, lab), h("span",{class:"t"}, h("i",{style:`width:${Math.round(pct*100)}%`})), h("span",{class:"v"}, val));
-    app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"영역별 결과"), hb("듣기", listen, Math.round(listen*100)+"%"), hb("말하기", spk, Math.round(spk*100)+"%"),
-      hb("유창성", P.wpm ? Math.min(1, P.wpm/140) : 0, P.wpm ? P.wpm+" WPM" : "–"),
-      h("p",{class:"ctx"}, "듣기·말하기는 진단 문제 정답률, 유창성은 자기소개의 분당 단어 수예요.")));
+    app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"영역별 결과"), hb("듣기", listen, Math.round(listen*100)+"%"), hb("표현 문제", spk, Math.round(spk*100)+"%"),
+      hb("말하기 속도", P.wpm ? Math.min(1, P.wpm/140) : 0, P.wpm ? P.wpm+" WPM" : "–"),
+      h("p",{class:"ctx"}, "듣기·표현 문제의 정답률과 자기소개의 속도예요. 말하기 속도는 참고 지표예요.")));
     const seg = h("div",{class:"seg",role:"group","aria-label":"시작 레벨 고르기"});
     const preview = h("div",{style:"display:flex;flex-direction:column;gap:8px"});
     const draw = () => {
@@ -161,8 +165,8 @@ function viewMe(app){
   if (P) {
     const bar = (lab, pct, val) => h("div",{class:"hbar"}, h("span",{}, lab), h("span",{class:"t"}, h("i",{style:`width:${Math.round(Math.max(0,Math.min(1,pct))*100)}%`})), h("span",{class:"v"}, val));
     diag.append(h("p",{class:"ctx"}, `${P.date} 진단 · 추천 ${P.level} · 선택 ${myLevel()}`),
-      bar("듣기", P.listen, Math.round(P.listen*100)+"%"), bar("말하기", P.speak, Math.round(P.speak*100)+"%"),
-      bar("유창성", P.wpm ? P.wpm/140 : 0, P.wpm ? P.wpm+" WPM" : "–"));
+      bar("듣기", P.listen, Math.round(P.listen*100)+"%"), bar("표현 문제", P.speak, Math.round(P.speak*100)+"%"),
+      bar("말하기 속도", P.wpm ? P.wpm/140 : 0, P.wpm ? P.wpm+" WPM · 참고" : "–"));
   } else diag.append(h("p",{class:"muted"},"아직 진단 전이에요. 3~4분이면 내 레벨과 맞춤 코스가 나와요."));
   diag.append(h("button",{class:"primary",onclick:()=>{ location.hash="#placement"; }}, P ? "다시 진단하기" : "진단 시작"));
   app.append(diag);
@@ -289,7 +293,7 @@ function openCoursePicker(){
 /* ---------- SCIENCE ---------- */
 function viewScience(app){
   app.append(h("div",{class:"row"}, h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#me"; }},"← 나")));
-  app.append(h("p",{class:"eyebrow"},"이 앱이 이렇게 생긴 이유"), h("h1",{class:"title"},"연구가 정한 설계"),
+  app.append(h("p",{class:"eyebrow"},"이 앱이 이렇게 생긴 이유"), h("h1",{class:"title"},"연구에서 얻은 아이디어"),
     h("p",{class:"lead muted"},"기능마다 근거가 있어요. 왼쪽은 제2언어 습득과 기억 연구에서 확인된 원리, 오른쪽은 그 원리가 화면에서 어떻게 쓰였는지예요."));
   const P = [
     ["덩어리로 배우기","Wray (2002); Boers et al. (2006), Language Teaching Research","원어민 발화의 큰 부분은 미리 조립된 표현이고, 이런 덩어리를 많이 쓰는 학습자가 더 유창하게 들립니다.","<b>적용</b> 모든 학습 단위가 단어가 아닌 문장 덩어리입니다."],
@@ -299,15 +303,15 @@ function viewScience(app){
     ["출력과 알아차리기","Swain (1985, 1995); Schmidt (1990), Applied Linguistics","직접 말해 봐야 내가 모르는 부분이 드러나고, 그 차이를 알아차려야 습득이 일어납니다.","<b>적용</b> 답을 내면 내 문장과 자연스러운 문장을 나란히 놓고, 빠진 단어를 강조합니다."],
     ["대화 속 교정: 스스로 고치기 먼저","Long (1996); Lyster & Ranta (1997); Lyster (2004); Li (2010), Language Learning","의미 중심 대화 안의 교정은 효과가 뚜렷하고, 정답을 바로 주기(리캐스트)보다 스스로 고치게 이끌 때 더 많이 흡수됩니다.","<b>적용</b> 틀린 문장이 나오면 먼저 힌트를 주고 한 번 더 말할 기회를 준 뒤, 그래도 어려우면 고친 문장을 보여 줍니다. 고친 문장은 복습 카드로 넣을 수 있어요."],
     ["과제 중심 말하기","Ellis (2003), Task-based Language Learning and Teaching","실제 목표가 있는 과제를 수행할 때 언어를 의미 있게 씁니다.","<b>적용</b> 상황극마다 미션 세 개가 있고, 미션을 달성해야 장면이 마무리됩니다."],
-    ["섀도잉","Hamada (2016), Language Teaching Research","들리는 대로 바로 따라 말하기는 소리 인식과 말하기 유창성을 함께 키웁니다.","<b>적용</b> 복습 셋 중 하나는 원어민 속도·느린 속도로 듣고 따라 말하는 문제입니다."],
+    ["섀도잉","Hamada (2016), Language Teaching Research","들리는 대로 따라 말하기는 소리 인식과 말하기 연습에 도움이 될 수 있어요.","<b>적용</b> 복습 셋 중 하나는 원어민 속도·느린 속도로 듣고 따라 말하는 문제입니다."],
     ["바람직한 어려움과 섞어 풀기","Bjork (1994); Bjork & Bjork (2011)","조금 어렵게, 여러 유형을 섞어서 연습하면 당장은 느려도 오래 남습니다.","<b>적용</b> 한 세션 안에서 듣기·조립·인출·섀도잉이 섞이고, 틀린 표현은 세 문제 뒤에 다시 나옵니다."],
-    ["복잡성·정확성·유창성 (CAF)","Housen & Kuiken (2009), Applied Linguistics; Skehan (2009)","말하기 능력은 복잡성, 정확성, 유창성 세 축으로 따로 보아야 정확합니다.","<b>적용</b> 대화가 끝나면 평균 발화 길이, 고칠 곳 없던 턴의 비율, 말한 턴 수를 따로 보여 줍니다."],
+    ["말하기 돌아보기","Housen & Kuiken (2009), Applied Linguistics; Skehan (2009)","말하기에는 여러 측면이 있어 단일 숫자로 다 설명하기 어렵습니다.","<b>적용</b> 대화에서 발화 길이와 교정 제안, 속도를 참고 지표로 보여 줍니다."],
     ["자주 쓰는 단어부터","Nation (2001, 2013); Browne, Culligan & Phillips (2013) NGSL","가장 자주 쓰는 2,000여 단어가 일상 텍스트의 대부분을 덮어요. 드문 단어보다 자주 쓰는 단어를 먼저 익히는 게 효율적이에요.","<b>적용</b> 말하다 놓친 단어 중 자주 쓰는 단어는 자동으로 단어장에 담고, 드문 단어는 골라서 담게 해요."],
     ["단어를 쪼개고 이야기로 기억하기","Bauer & Nation (1993); Wei (2015), Language Teaching Research; Boers, Demecheleer & Eyckmans (2004)","접두사·어근·접미사로 단어를 쪼개 보거나, 관용 표현이 생긴 이야기를 알면 더 오래 기억해요.","<b>적용</b> 긴 단어는 re + serv + ation 처럼 해부해서 보여 주고, devil's advocate 같은 표현은 생긴 이야기를 붙였어요."],
     ["문장 속에서 다시 꺼내기","Laufer & Hulstijn (2001); Craik & Lockhart (1972)","뜻만 보는 것보다 문장 속 빈칸에 직접 넣어 보는 깊은 처리가 기억을 더 단단하게 해요.","<b>적용</b> 단어 복습은 뜻 고르기로 시작해, 그 단어를 만났던 원래 표현의 빈칸 채우기로 이어져요."],
     ["자율성·유능감·관계","Deci & Ryan (2000), American Psychologist","스스로 고르고, 잘하고 있다고 느끼고, 연결되어 있을 때 동기가 오래갑니다.","<b>적용</b> 하루 목표는 50 XP로 작게, 연속 기록과 콤보로 성취를 보이게 하고, 상황은 직접 고릅니다."],
     ["게임 요소는 학습 행동에 묶을 때","Hamari, Koivisto & Sarsa (2014); Sailer & Homner (2020), Educational Psychology Review","게임 요소는 학습 동기와 행동에 작지만 뚜렷한 효과가 있고, 그 효과는 무엇에 보상하느냐에 달려 있어요.","<b>적용</b> 체리는 접속이 아니라 복습·말하기·스스로 고치기 같은 학습 행동에만 줘요. 상자 안 체리 수(10~20개)도 미리 알려 줘요."],
-    ["언제 할지 정하면 습관이 된다","Gollwitzer (1999), American Psychologist; Lally et al. (2010), European Journal of Social Psychology","'언제, 어디서'를 미리 정한 계획은 실천율을 높이고, 습관이 자리 잡는 데는 평균 66일이 걸렸어요.","<b>적용</b> 공부할 시간을 정하면 그 시간에 앵두가 알려 주고, 66일 연속 배지를 두었어요. 하루 빠져도 보호권이 기록을 지켜 불안을 줄여요."]
+    ["언제 할지 정하면 실천에 도움이 돼요","Gollwitzer (1999), American Psychologist; Lally et al. (2010), European Journal of Social Psychology","'언제, 어디서'를 미리 정한 계획은 실천율을 높이고, 습관이 자리 잡는 데 걸리는 시간은 사람마다 달랐어요.","<b>적용</b> 공부 시간을 정하고 캘린더 일정을 추가할 수 있어요. 하루 빠져도 보호권이 기록을 지켜 불안을 줄여요."]
   ];
   const box = h("div",{class:"prin"});
   P.forEach(([t,src,body,use]) => box.append(h("article",{}, h("h3",{}, t), h("div",{class:"src"}, src), h("p",{}, body), h("p",{class:"use",html:use}))));
@@ -316,7 +320,7 @@ function viewScience(app){
   const RE = h("div",{class:"prin"});
   [["AI 대화의 턴 구조","실시간 음성 AI 레슨은 '질문 → 내 발화 확정 → 교정 → 다음 질문' 흐름과 미션 진행도를 따로 관리합니다. 재잘의 상황극도 같은 흐름에 미션 칩을 둡니다."],
    ["막혔을 때 추천 답변","AI 영상통화 기능은 막힌 학습자에게 다음에 할 말을 추천합니다. 재잘의 '뭐라고 하지?' 버튼이 같은 역할입니다."],
-   ["CAF 기반 분석","1:1 수업 녹음을 복잡성·정확성·유창성으로 나눠 보여 주는 분석 방식을 대화 피드백 숫자에 가볍게 옮겼습니다."],
+   ["대화 돌아보기","평균 발화 길이, 교정 제안이 없던 턴, 말하기 속도를 참고 지표로 보여 줍니다."],
    ["대화에서 나온 표현을 복습으로","AI 튜터 대화에서 나온 표현을 간격 반복 복습으로 넘기는 구조를 그대로 따릅니다."],
    ["짧은 세션과 연속 기록","5분 세션, 일일 목표, 연속 기록처럼 매일 돌아오게 만드는 장치는 대부분의 인기 앱이 공통으로 씁니다."]
   ].forEach(([t,b]) => RE.append(h("article",{}, h("h3",{}, t), h("p",{class:"use"}, b))));

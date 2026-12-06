@@ -634,3 +634,5 @@ details.lvl-sec>.pu{margin-top:10px;width:100%}
 .growth-stats b,.growth-stats span{display:block}
 .growth-stats b{font-family:var(--f-display);font-weight:400;font-size:22px}
 .growth-stats span{font-size:12px;color:var(--muted)}
+
+.mission-go{border:0;background:transparent;color:var(--mint-d);font-size:13px;font-weight:700;text-decoration:underline;padding:4px 6px}
