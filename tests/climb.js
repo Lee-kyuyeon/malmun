@@ -8,6 +8,8 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   const ctx = await b.newContext({ ...devices['iPhone 13'] });
   await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('malmun.v1', JSON.stringify({ onboarded: true, settings: { autosubmit: false } })); sessionStorage.setItem('seeded', '1'); } });
   const p = await ctx.newPage();
+  // Keep time-of-day badges out of the landmark celebration queue.
+  await p.clock.install({ time: new Date(2026, 10, 18, 12, 0, 0) }); await p.clock.resume();
   p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push('console: ' + m.text()); });
   await p.goto(file); await p.waitForTimeout(500); await p.evaluate(() => closeSheet());
   ok('data', await p.evaluate(() => CLIMB_SEASONS.length === 3 && CLIMB_SEASONS.every(s => s.marks.length === 10 && s.marks[9].m === CLIMB_TOP && s.marks.every(m => m.en && m.ex.length > 10 && /[가-힣]/.test(m.ko)))));

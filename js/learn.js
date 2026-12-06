@@ -13,7 +13,7 @@ function viewHome(app){
   clearTimeout(homeDayTimer);
   const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
   homeDayTimer = setTimeout(refreshHomeDay, tomorrow - Date.now() + 100);
-  const today = S.hist[dayKey()]||0, g = goal();
+  const today = S.hist[dayKey()]||0, g = goal(), daily = ensureDaily(), sessionDone = daily.done.includes("session");
   const curriculum = buildCurriculum();
   const dueIds = dueList(), due = dueIds.length, fresh = sessionNewPool(curriculum, curriculum.cur).length;
   const dueTags = {};
@@ -27,7 +27,7 @@ function viewHome(app){
 
   const hr = new Date().getHours();
   const hello = hr < 5 ? "아직 안 잤어?" : hr < 11 ? "좋은 아침!" : hr < 17 ? "반가워!" : hr < 22 ? "좋은 저녁!" : "자기 전에 딱 5분!";
-  const line = today >= g ? "오늘 목표 달성! AI랑 대화로 마무리해 볼까?" : due ? `잊어버리기 직전인 표현이 ${due}개 있어. 지금 꺼내면 오래 가!` : S.sessions ? `새 표현 ${newLeft}개가 기다려. 같이 입에 붙여 보자!` : "처음이지? 5분이면 표현 6개를 입에 붙일 수 있어.";
+  const line = sessionDone ? "오늘의 기본 학습을 마쳤어! 더 하고 싶다면 자유롭게 골라 봐." : due ? `복습할 표현이 ${due}개 있어. 오늘 학습에서 함께 연습해 보자!` : S.sessions ? `새 표현 ${newLeft}개가 기다려. 같이 입에 붙여 보자!` : "처음이지? 오늘의 기본 학습부터 함께 시작하자.";
   /* a freeze that just saved the streak is the more useful news */
   const msg = today === 0 && daysAway() >= 2 && !(S.freezeNotice && S.freezeNotice.day === dayKey())
     ? {b:"다시 만나서 반가워!", t:"쉬어도 괜찮아. 오늘 할 수 있는 만큼 함께 해 보자.", mood:"happy"}
@@ -43,23 +43,22 @@ function viewHome(app){
   const stamps = h("div",{class:"stamps",role:"list","aria-label":"최근 7일 출석"}, ...days.map((x,i)=>{ const on = (S.hist[x.k]||0) > 0;
     return h("div",{class:"stamp"+(on?" on":"")+(i===6?" now":""),role:"listitem","aria-label":`${WD[x.d.getDay()]}요일 ${on?"학습함":"쉼"}`}, h("i",{html:FLAME}), h("span",{}, i===6 ? "오늘" : WD[x.d.getDay()])); }));
   const ring = h("div",{class:"ring",html:ringSvg(today/g, 96, 10, today>=g?"var(--mint)":"var(--butter)")}, h("div",{class:"lbl"}, h("b",{}, String(today)), h("span",{}, "/ "+g+" XP")));
-  const daily = ensureDaily();
-  const sessionDone = daily.done.includes("session");
   const pending = S.pendingSession && Array.isArray(S.pendingSession.steps) ? S.pendingSession : null;
   const unit = (pending && pending.unit && curriculum.units.find(u=>u.id===pending.unit.id)) || curriculum.units[curriculum.cur];
   const plan = h("section",{class:"card-s daily-plan","aria-labelledby":"daily-plan-title"},
-    h("div",{class:"daily-plan-head"}, h("div",{}, h("h2",{id:"daily-plan-title",class:"sec-h"},"오늘의 학습"),
-      h("p",{class:"ctx"}, today >= g ? "오늘 목표 달성! 더 연습해도 좋아요." : sessionDone ? "오늘의 5분 완료! 목표까지 조금 더 해 볼까요?" : "오늘 할 일을 하나씩 끝내 봐요.")),
-      h("span",{class:"chip"+(today >= g ? " ok" : "")}, today >= g ? "목표 달성" : `목표 ${g} XP`)),
-    h("div",{class:"daily-overview"}, ring, h("div",{class:"daily-details"},
-      h("b",{}, `${unit.lvl} · ${unit.tag}`), h("span",{}, `복습 대기 ${due}개`), dueSummary ? h("span",{}, dueSummary) : "", h("span",{}, `오늘 새 표현 남은 분량 ${newLeft}개`))),
+    h("div",{class:"daily-plan-head"}, h("div",{}, h("h2",{id:"daily-plan-title",class:"sec-h"},"오늘 할 일"),
+      h("p",{class:"ctx"}, sessionDone ? "기본 학습 1회 완료! 추가 연습은 자유롭게 골라요." : "기본 학습 1회면 오늘 할 일 완료예요.")),
+      h("span",{class:"chip"+(sessionDone ? " ok" : "")}, sessionDone ? "학습 완료" : "기본 학습 1회")),
     h("button",{class:"cta",type:"button",onclick:()=>{ sfx("tap"); resumeSessionNext = !!pending; location.hash="#learn"; }},
       h("div",{}, h("b",{}, pending ? (pending.i >= pending.steps.length ? "학습 결과 보기" : `${pending.i+1}/${pending.steps.length}부터 이어하기`) : sessionDone ? "한 번 더 연습하기" : S.sessions ? "오늘 학습 시작하기" : "첫 학습 시작하기"),
-        h("span",{}, sessionDone ? "복습과 새 표현을 더 연습해요" : "듣기와 말하기를 함께 연습해요")),
+        h("span",{}, pending ? "중단한 학습을 이어가요" : sessionDone ? "선택 · 복습과 새 표현을 더 연습해요" : "복습과 새 표현을 듣고 말해요")),
       h("span",{class:"arrow","aria-hidden":"true"},"→")),
     pending ? h("button",{class:"ghost sm",type:"button",onclick:()=>{
       S.pendingSession = null; save(); resumeSessionNext = false; location.hash = "#learn";
     }},"이전 학습을 그만두고 새로 시작") : "",
+    h("div",{class:"daily-overview"}, ring, h("div",{class:"daily-details"},
+      h("b",{}, `${unit.lvl} · ${unit.tag}`), h("span",{}, `복습 대기 ${due}개`), dueSummary ? h("span",{}, dueSummary) : "", h("span",{}, `오늘 새 표현 남은 분량 ${newLeft}개`),
+      h("span",{}, today >= g ? "XP 목표 달성 · 학습량 지표" : `XP 목표 ${g} · 학습량 지표`))),
     missionsCard());
   app.append(plan);
   app.append(h("section",{class:"card-s growth", "aria-labelledby":"growth-title"},
@@ -89,7 +88,7 @@ function nextPracticeCard(){
   const u = currentUnit(), aiOk = "gpu" in navigator && llm.gpu !== null;
   const talkFirst = aiOk && (!ep || lastListen > (S.lastTalkT||0));
   const card = (mode, b, sub, go) => h("button",{class:"cta alt next-practice","data-cta":mode,onclick:()=>{ sfx("tap"); S.practiceMode = mode; save(); go(); }},
-    h("div",{}, h("small",{class:"np-k"}, mode === "listen" ? "🎧 다음 연습 · 듣기" : "💬 다음 연습 · 말하기"), h("b",{}, b), h("span",{}, sub)), h("span",{class:"arrow","aria-hidden":"true"},"→"));
+    h("div",{}, h("small",{class:"np-k"}, mode === "listen" ? "선택 · 듣기 연습" : "선택 · 말하기 연습"), h("b",{}, b), h("span",{}, sub)), h("span",{class:"arrow","aria-hidden":"true"},"→"));
   if (!talkFirst && ep) { const i = EPISODES.indexOf(ep), er = earRate();
     return card("listen", `해외살이 Day ${i+1} · ${ep.t}`, er==null ? "자막 없이 듣고, 들은 대로 움직여 봐요" : `처음 듣기 ${er}% · 자막 없이 듣고 움직이기`, () => { location.hash = "#abroad"; }); }
   if (talkFirst && u.scen) return card("talk", `AI 상황극 · ${u.scen.t}`, `${u.tag} 단원에서 배운 표현을 말로 써 보기`, () => { location.hash = "#talk"; });

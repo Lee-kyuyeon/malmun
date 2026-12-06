@@ -23,7 +23,7 @@ const file = 'file://' + process.argv[2]; const out = process.argv[3];
     await p.waitForTimeout(120);
   }
   await p.screenshot({ path: out + '/recap.png' });
-  for (const t of ['course','talk','deck','me']) { while (await p.$('.sheet')) { await p.evaluate(()=>closeSheet()); await p.waitForTimeout(500); } await p.click(`nav a[data-tab="${t}"]`); await p.waitForTimeout(700); await p.screenshot({ path: `${out}/${t}.png` }); }
+  for (const t of ['explore','deck','me']) { while (await p.$('.sheet')) { await p.evaluate(()=>closeSheet()); await p.waitForTimeout(500); } await p.click(`nav a[data-tab="${t}"]`); await p.waitForTimeout(700); await p.screenshot({ path: `${out}/${t}.png` }); }
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   await p.waitForTimeout(600); while (await p.$('.sheet')) { await p.evaluate(()=>closeSheet()); await p.waitForTimeout(500); } await p.emulateMedia({ colorScheme: 'dark' }); await p.click('nav a[data-tab="home"]'); await p.waitForTimeout(300); await p.screenshot({ path: out + '/home-dark.png' });
   const st = await p.evaluate(() => JSON.parse(localStorage.getItem('malmun.v1')||'{}'));

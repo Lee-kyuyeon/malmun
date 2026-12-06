@@ -29,7 +29,7 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     await p.reload(); await p.waitForTimeout(500);
     const b2 = await p.evaluate(() => ensureDaily().missions.map(m => m.id));
     ok('missions_stable', JSON.stringify(a) === JSON.stringify(b2) && a.length === 3 && a[0] === 'session', { a, b2 });
-    ok('missions_card_on_home', (await p.$$('#missions .mrow')).length === 3);
+    ok('missions_card_on_home', (await p.$$('#missions .mrow')).length === 2 && !(await p.$('#missions [data-m="session"]')));
     await p.screenshot({ path: out + '/g-home.png' });
     // run one session
     await p.evaluate(() => { location.hash = '#learn'; }); await p.waitForTimeout(400);
@@ -151,12 +151,12 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     ok('light_session', steps > 0 && steps <= 6, steps);
     await ctx.close(); }
 
-  // 7) course tab badge = due reviews
+  // 7) due reviews are visible in the home plan
   { const cards = {}; ['c01', 'c02', 'c03'].forEach(id => cards[id] = { due: 0, s: 1, d: 5, reps: 2, lapses: 0, last: 0 });
     const { p, ctx } = await open({ cards });
-    const n = await p.textContent('nav a[data-tab="course"] .tbadge').catch(() => null);
+    const n = await p.textContent('.daily-details');
     const due = await p.evaluate(() => dueList().length);
-    ok('course_tab_badge', n === String(due) && due === 3, { n, due });
+    ok('home_review_count', n.includes(`복습 대기 ${due}개`) && due === 3, { n, due });
     // onboarding + settings have study time
     await p.evaluate(() => openSettings()); await p.waitForTimeout(300);
     ok('settings_studytime', (await p.textContent('.sheet')).includes('보통 언제 공부할래?'));
