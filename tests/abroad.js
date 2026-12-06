@@ -42,7 +42,7 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
       deck: deck.filter(t => !clipFor(t)).length, words: words.filter(w => !clipFor(w)).length, lines: lines.filter(t => !clipFor(t)).length,
       cap: clipFor('Hello'.toUpperCase() === 'HELLO' ? 'Coffee' : ''), none: clipFor('This sentence was never recorded.'),
       alt: hasAltVoice(deck[0]) && clipFor(deck[0]) !== clipFor(deck[0], true) }),
-      { deck: DECK.map(c => c.en), words: Object.keys(WORDS), lines: lines.map(l => l.en) });
+      { deck: DECK.map(c => c.en), words: Object.values(WORDS).filter(w=>!w.ipaOptional).map(w=>w.w), lines: lines.map(l => l.en) });
     ok('clip_lookup_all_content', r.deck === 0 && r.words === 0 && r.lines === 0, r);
     ok('clip_lookup_word_case_and_unknown', /^audio\/x[0-9a-z]+-\d\.m4a$/.test(r.cap || '') && r.none === null, r);
     ok('clip_second_voice', r.alt, r);

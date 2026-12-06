@@ -263,7 +263,7 @@ function viewWords(app){
   const renderMore = () => { list.slice(shown, shown + PAGE).forEach(row); shown += PAGE; more.hidden = shown >= list.length; more.textContent = `더 보기 (${Math.max(0, list.length - shown)}개 남음)`; };
   const row = e => { const m = mastery("w:"+e.w);
     box.append(h("button",{class:"card",style:"border-left:0;border-right:0;border-bottom:0;background:transparent;text-align:left;width:100%",onclick:()=>openWord(e.w),"aria-label":e.w+" 단어 카드"},
-      h("div",{class:"en"}, e.w, " ", e.ipa ? h("span",{class:"ipa",style:"font-size:13px;font-weight:400"}, e.ipa+" ") : "", h("span",{class:"chip band"+e.band,style:"font-weight:400"}, BAND_KO[e.band].split(" · ")[0]), (e.parts&&e.parts.length) ? h("span",{class:"chip",style:"font-weight:400;margin-left:4px"},"해부") : ""),
+      h("div",{class:"en"}, e.w, " ", e.ipa ? h("span",{class:"ipa",style:"font-size:13px;font-weight:400"}, e.ipa+" ") : "", h("span",{class:"chip band"+e.band,style:"font-weight:400"}, wordBandLabel(e).split(" · ")[0]), (e.parts&&e.parts.length) ? h("span",{class:"chip",style:"font-weight:400;margin-left:4px"},"해부") : ""),
       h("div",{class:"ko"}, e.pos+" · "+e.ko),
       hasWord(e.w) ? h("div",{class:"m"}, h("div",{class:"meter"}, ...[1,2,3,4,5].map(k=>h("i",{class:k<=wordStage(e.w)?"on":""}))), h("span",{}, STAGE_KO[wordStage(e.w)]))
         : h("div",{class:"m"}, h("div",{class:"meter"}, ...[0,1,2,3,4].map(k=>h("i",{class:k<=m-1||(k===0&&m>0)?"on":""}))), h("span",{}, MASTERY_LABEL[m])))); };

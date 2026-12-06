@@ -52,7 +52,8 @@ async function importFile(page, contents) {
     const cancelled = await page.evaluate(async () => ({ result: await exportBackup(), lastBackup: S.lastBackup || null }));
     assert.deepStrictEqual(cancelled, { result:false, lastBackup:null });
 
-    await page.waitForTimeout(200);
+    // Let any celebration queued by the synthetic recap settle before comparing state.
+    await page.waitForTimeout(800);
     const before = await page.evaluate(() => JSON.stringify(S));
     const storedBefore = await page.evaluate(() => localStorage.getItem('malmun.v1'));
     await importFile(page, { v:999, cards:{}, xp:999 });

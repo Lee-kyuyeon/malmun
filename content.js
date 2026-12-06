@@ -8,14 +8,14 @@ const DECK = [
  {id:"c03",tag:"카페·식당",lvl:"A1",en:"To go, please.",ko:"포장이요.",alts:[],note:"매장에서 먹으면 For here, please."},
  {id:"c04",tag:"카페·식당",lvl:"A2",en:"Could I get the check, please?",ko:"계산서 주시겠어요?",alts:["Can I get the check, please?","Could we get the check, please?","Can we get the check, please?"],note:"영국에서는 the bill."},
  {id:"c05",tag:"카페·식당",lvl:"A2",en:"I'll have what she's having.",ko:"저분이 드시는 걸로 할게요.",alts:[],note:"I'll have ~ 는 주문 확정 표현."},
- {id:"c06",tag:"카페·식당",lvl:"A1",en:"Is this seat taken?",ko:"여기 자리 있나요?",alts:["Is this seat free?"],note:"taken = 이미 누가 앉은."},
+ {id:"c06",tag:"카페·식당",lvl:"A1",en:"Is this seat taken?",ko:"이 자리 누가 쓰고 있나요?",alts:[],note:"taken은 이미 누가 쓰는 자리라는 뜻이에요. Is this seat free?는 빈자리인지 묻는 말이라 yes와 no의 의미가 반대예요."},
  {id:"c07",tag:"스몰토크",lvl:"A1",en:"How's it going?",ko:"잘 지내?",alts:[],note:"대답은 Pretty good, you? 처럼 짧게."},
  {id:"c08",tag:"스몰토크",lvl:"A1",en:"Long time no see.",ko:"오랜만이야.",alts:[],note:"문법보다 덩어리로 외우는 대표 표현."},
  {id:"c09",tag:"스몰토크",lvl:"A2",en:"What have you been up to?",ko:"요즘 뭐 하고 지냈어?",alts:[],note:"be up to = ~을 하며 지내다."},
  {id:"c10",tag:"스몰토크",lvl:"B1",en:"I've been swamped with work.",ko:"요즘 일 때문에 정신없었어.",alts:["I've been swamped at work."],note:"swamped = 일에 파묻힌."},
  {id:"c11",tag:"스몰토크",lvl:"A2",en:"That makes sense.",ko:"그거 말 되네.",alts:["That makes a lot of sense."],note:"상대 말을 이해했다는 신호."},
  {id:"c12",tag:"스몰토크",lvl:"A2",en:"I'm not sure what you mean.",ko:"무슨 뜻인지 잘 모르겠어요.",alts:[],note:"못 알아들어도 대화를 이어가는 생존 표현."},
- {id:"c13",tag:"스몰토크",lvl:"A1",en:"Could you say that again?",ko:"다시 한 번 말해 줄래요?",alts:["Can you say that again?","Could you say that again, please?"],note:"Pardon? 보다 자연스럽습니다."},
+ {id:"c13",tag:"스몰토크",lvl:"A1",en:"Could you say that again?",ko:"다시 한 번 말해 줄래요?",alts:["Can you say that again?","Could you say that again, please?"],note:"Pardon?도 다시 물을 때 쓸 수 있어요."},
  {id:"c14",tag:"스몰토크",lvl:"A2",en:"Let me think about it.",ko:"생각 좀 해볼게요.",alts:[],note:"바로 답하기 어려울 때 시간을 버는 말."},
  {id:"c15",tag:"여행",lvl:"A2",en:"I have a reservation under Kim.",ko:"김으로 예약했어요.",alts:["I have a reservation under the name Kim."],note:"under + 이름 = ~ 이름으로."},
  {id:"c16",tag:"여행",lvl:"A1",en:"What time is check-out?",ko:"체크아웃은 몇 시예요?",alts:["What time is checkout?"],note:""},
@@ -48,7 +48,7 @@ const DECK = [
  {id:"c42",tag:"감정·의견",lvl:"B2",en:"That's easier said than done.",ko:"말이야 쉽지.",alts:[],note:""},
  {id:"c43",tag:"감정·의견",lvl:"B2",en:"I'm on the fence about it.",ko:"아직 마음을 못 정했어.",alts:[],note:"on the fence = 어느 쪽도 아닌."},
  {id:"c44",tag:"감정·의견",lvl:"B2",en:"Let's agree to disagree.",ko:"생각이 다른 걸로 하고 넘어가자.",alts:[],note:"논쟁을 기분 좋게 마무리하는 말."},
- {id:"c45",tag:"스몰토크",lvl:"A1",en:"Nice to meet you.",ko:"만나서 반가워요.",alts:["Nice to meet you too."],note:""},
+ {id:"c45",tag:"스몰토크",lvl:"A1",en:"Nice to meet you.",ko:"만나서 반가워요.",alts:[],note:"인사를 받아 답할 때는 Nice to meet you too.라고 할 수 있어요."},
  {id:"c46",tag:"스몰토크",lvl:"B1",en:"It's been ages since we last talked.",ko:"마지막으로 얘기한 지 엄청 오래됐네.",alts:["It has been ages since we last talked."],note:"ages = 아주 오랜 시간."},
  {id:"c47",tag:"스몰토크",lvl:"B1",en:"Speaking of which, did you see the game?",ko:"말 나온 김에, 경기 봤어?",alts:["Speaking of which, did you watch the game?"],note:"Speaking of which = 말 나온 김에."},
  {id:"c48",tag:"스몰토크",lvl:"B1",en:"I've been meaning to ask you.",ko:"물어보려고 했었어.",alts:[],note:"미뤄 둔 질문을 꺼낼 때."},
@@ -79,7 +79,7 @@ const DECK = [
  {id:"c73",tag:"카페·식당",lvl:"A2",en:"Could we see the menu, please?",ko:"메뉴판 좀 볼 수 있을까요?",alts:["Can we see the menu, please?","Could we have the menu, please?"],note:""},
  {id:"c74",tag:"카페·식당",lvl:"B1",en:"What would you recommend?",ko:"뭘 추천하세요?",alts:["What do you recommend?"],note:"고민될 땐 점원에게 넘기기."},
  {id:"c75",tag:"카페·식당",lvl:"B1",en:"I'm allergic to peanuts.",ko:"땅콩 알레르기가 있어요.",alts:[],note:"allergic to + 음식."},
- {id:"c76",tag:"카페·식당",lvl:"B1",en:"Could we split the bill?",ko:"따로 계산할 수 있을까요?",alts:["Can we split the bill?","Could we split the check?"],note:""},
+ {id:"c76",tag:"카페·식당",lvl:"B1",en:"Could we split the bill?",ko:"계산서를 나눠 낼 수 있을까요?",alts:["Can we split the bill?","Could we split the check?"],note:"split the bill은 각자 낼 수도 있고 금액을 나눠 낼 수도 있어요."},
  {id:"c77",tag:"카페·식당",lvl:"B1",en:"I think there's a mistake on the bill.",ko:"계산서에 착오가 있는 것 같아요.",alts:[],note:"I think 로 시작해 부드럽게 지적."},
  {id:"c78",tag:"카페·식당",lvl:"B2",en:"This isn't quite what I ordered.",ko:"제가 주문한 거랑 좀 다른데요.",alts:[],note:"not quite = 딱 그건 아닌."},
  {id:"c79",tag:"카페·식당",lvl:"B2",en:"Could you go easy on the salt?",ko:"소금은 조금만 넣어 주실래요?",alts:["Can you go easy on the salt?"],note:"go easy on = 적게 쓰다."},
@@ -704,7 +704,7 @@ DECK.push(
  C("여행","B2","I've caught the travel bug.","여행에 푹 빠져 버렸어.",[],"travel bug = 여행병."),
  C("여행","B2","Let's travel light this time.","이번엔 짐 가볍게 다니자."),
  /* 직장·면접 */
- C("직장·면접","A1","Nice to work with you.","함께 일하게 돼서 반가워요.",["Nice working with you."]),
+ C("직장·면접","A1","Nice to work with you.","함께 일하게 돼서 반가워요.",[],"Nice working with you.는 함께 일한 뒤 즐거웠다고 말할 때 쓸 수 있어요."),
  C("직장·면접","A1","Where is the meeting room?","회의실이 어디예요?",[]),
  C("직장·면접","A1","Can I help you?","도와드릴까요?",["How can I help you?"]),
  C("직장·면접","A1","Thank you for waiting.","기다려 주셔서 감사합니다.",["Thanks for waiting."]),
@@ -854,7 +854,7 @@ DECK.push(
  C("쇼핑","A2","Can you deliver it?","배달돼요?"),
  C("쇼핑","A2","The line is so long.","줄이 너무 길다."),
  C("쇼핑","A2","I paid too much for this.","이거 너무 비싸게 샀어."),
- C("쇼핑","A2","How long is the sale?","세일은 언제까지예요?"),
+ C("쇼핑","A2","How long is the sale?","세일 기간이 얼마나 되나요?"),
  C("쇼핑","A2","It's not my style.","내 스타일이 아니야."),
  C("쇼핑","B1","Could I pay in installments?","할부로 결제할 수 있을까요?",["Can I pay in installments?"]),
  C("쇼핑","B1","I think I was overcharged.","돈이 더 결제된 것 같아요."),
@@ -1265,7 +1265,7 @@ DECK.push(
  C("카페·식당","C1","Let's book well in advance; it fills up quickly.","금방 차니까 넉넉히 미리 예약하자."),
  C("카페·식당","C1","I'll leave the wine pairing entirely up to you.","와인 페어링은 전적으로 맡길게요."),
  C("카페·식당","C1","That's not to say the food was bad, just overpriced.","음식이 별로였다는 건 아니고, 가격이 너무 비쌌다는 거야.",[],"That's not to say ~ = ~라는 뜻은 아니다."),
- C("카페·식당","C1","Could we possibly get a table that's a little more private?","혹시 좀 더 조용한 자리가 있을까요?"),
+ C("카페·식당","C1","Could we possibly get a table that's a little more private?","혹시 좀 더 프라이빗한 자리가 있을까요?"),
  C("카페·식당","C1","The atmosphere more than makes up for the prices.","분위기가 가격을 충분히 만회하고도 남아."),
  C("카페·식당","C1","I'm trying to be mindful of what I eat these days.","요즘 먹는 걸 신경 쓰려고 해."),
  C("카페·식당","C1","Shall we settle up and head somewhere for dessert?","계산하고 디저트 먹으러 다른 데 갈까?"),
@@ -1823,11 +1823,11 @@ W("carousel","명사","회전목마, (공항) 수하물 컨베이어",3,{s:"빙�
 W("cash","명사","현금",2);
 W("catch","동사","잡다 · (catch up) 근황을 나누다",1,{f:"caught"});
 W("celebrate","동사","축하하다",2,{f:"celebrating",p:"celebr=많이 모인|ate=하다",s:"사람들이 많이 모여 떠들썩하게 기리다"});
-W("change","동사","바꾸다",1);
-W("charge","동사","(요금을) 청구하다",2,{f:"charged"});
+W("change","동사·명사","바꾸다, 변화, 거스름돈",1);
+W("charge","동사·명사","(요금을) 청구하다, 충전하다, 요금",2,{f:"charged"});
 W("charger","명사","충전기",2,{p:"charge=채우다|er=~하는 것",s:"전기를 채워(charge) 주는 것"});
 W("chat","명사·동사","수다, 채팅",2);
-W("check","명사","계산서, 확인",1);
+W("check","동사·명사","확인하다, 확인, 계산서",1);
 W("circle","동사","돌다 · (circle back) 다시 다루다",2,{s:"한 바퀴 빙 돌아 원래 주제로 돌아오다"});
 W("cold","명사·형용사","감기, 추운",1);
 W("come","동사","오다 · (come up) 갑자기 생기다",1,{f:"comes coming"});
@@ -1932,7 +1932,7 @@ W("learn","동사","배우다",1,{f:"learned learning"});
 W("lease","명사","임대 계약",3);
 W("leave","동사","남기다, 떠나다",1);
 W("lecture","명사","강의",2,{p:"lect=읽다|ure=~것",s:"중세 대학에선 교수가 책을 소리 내어 읽어(lect) 주는 것이 강의였다"});
-W("light","명사","불, 전등",1);
+W("light","명사·형용사","불, 전등, 가벼운",1);
 W("link","명사","링크",2);
 W("little","형용사","조금, 작은",1);
 W("long","형용사","긴",1);
@@ -1953,7 +1953,7 @@ W("meeting","명사","회의",1);
 W("menu","명사","메뉴",2);
 W("message","명사","메시지",1);
 W("mild","형용사","가벼운, 순한",3);
-W("miss","동사","놓치다",1,{f:"missed"});
+W("miss","동사","놓치다, 그리워하다",1,{f:"missed"});
 W("mistake","명사","실수",1,{p:"mis=잘못|take=잡다",s:"잘못 집어 든 것"});
 W("mixed","형용사","섞인",2);
 W("movie","명사","영화",1,{f:"movies"});
@@ -1973,7 +1973,7 @@ W("offline","형용사·부사","오프라인으로, 직접",3,{p:"off=떨어진
 W("often","부사","자주",1);
 W("online","형용사·부사","온라인의",2,{p:"on=연결된|line=선"});
 W("opinion","명사","의견",2);
-W("order","동사","주문하다",1,{f:"ordered"});
+W("order","동사·명사","주문하다, 주문, 순서",1,{f:"ordered"});
 W("overhear","동사","우연히 듣다",3,{f:"overhearing",p:"over=넘어|hear=듣다",s:"어깨 너머로(over) 들려온 말을 듣다"});
 W("package","명사","택배, 소포",2,{p:"pack=싸다|age=~것",s:"싸서(pack) 보낸 것"});
 W("page","명사","페이지",1);
@@ -2007,7 +2007,7 @@ W("push","동사","밀다, (일정을) 미루다",1);
 W("question","명사","질문",1,{p:"quest=찾다|ion=~것",s:"답을 찾아 나서는(quest) 것"});
 W("quickly","부사","빨리",1,{p:"quick=빠른|ly=~하게"});
 W("quite","부사","꽤, 완전히",1);
-W("range","명사","범위",2);
+W("range","명사","범위, 종류",2);
 W("rather","부사","차라리",1);
 W("read","동사","읽다",1);
 W("real","형용사","진짜의",1);
@@ -2021,7 +2021,7 @@ W("reschedule","동사","일정을 다시 잡다",3,{p:"re=다시|schedule=일�
 W("reservation","명사","예약",2,{p:"re=뒤로|serv=지키다|ation=~것",s:"자리를 뒤에 남겨 지켜 두는 것"});
 W("restroom","명사","화장실",2,{p:"rest=쉬다|room=방",s:"잠깐 쉬어 가는 방"});
 W("return","동사","반품하다, 돌아오다",1,{p:"re=다시|turn=돌다"});
-W("right","형용사·부사","옳은, 바로",1);
+W("right","형용사·부사·명사","옳은, 바로, 오른쪽, 권리",1);
 W("ring","동사","울리다",1,{f:"rings"});
 W("room","명사","방, 여지",1,{f:"rooms"});
 W("run","동사","달리다 · (run late) 늦어지다 · (run out of) 떨어지다",1,{f:"running"});
@@ -2031,7 +2031,7 @@ W("salt","명사","소금",2);
 W("schedule","명사","일정",2,{s:"그리스어 schedē(종이 조각): 할 일을 적은 쪽지"});
 W("screen","명사","화면",2);
 W("seat","명사","자리",1);
-W("second","형용사","두 번째의",1);
+W("second","형용사·명사","두 번째의, 초(시간)",1);
 W("section","명사","구역, 칸",2);
 W("send","동사","보내다",1);
 W("sense","명사","감각, 말이 됨",1);
@@ -2040,7 +2040,7 @@ W("share","동사","공유하다",1);
 W("shot","명사","시도",2,{s:"give it a shot = 총 한 발 쏴 보듯 한번 해 보다",i:1});
 W("show","명사","프로그램, 드라마",1);
 W("side","명사","쪽, 옆",1);
-W("sign","동사","서명하다",1);
+W("sign","동사·명사","서명하다, 표지판, 징후",1);
 W("since","전치사","~이후로",1);
 W("sink","명사","싱크대",3);
 W("size","명사","크기",1);
@@ -2066,7 +2066,7 @@ W("sprain","명사·동사","삠, 삐다",3);
 W("start","동사","시작하다",1,{f:"started"});
 W("station","명사","역",1);
 W("stomach","명사","배, 위",2);
-W("strength","명사","강점",2,{f:"strengths",p:"streng=강한(strong)|th=~함",s:"strong에 -th를 붙여 '강함'"});
+W("strength","명사","강점, 힘, 기운",2,{f:"strengths",p:"streng=강한(strong)|th=~함",s:"strong에 -th를 붙여 '강함'"});
 W("student","명사","학생",1);
 W("study","동사","공부하다",1,{f:"studying"});
 W("sure","형용사","확실한",1);
@@ -2149,11 +2149,11 @@ W("compliment","명사","칭찬",2,{f:"compliments",p:"com=함께|pli=채우다|
 W("connect","동사","연결하다",1,{f:"connecting",p:"con=함께|nect=묶다",s:"함께 묶다 → connecting flight = 이어지는 비행편"});
 W("convinced","형용사","확신하는, 납득한",2,{p:"con=완전히|vinc=이기다|ed=~된",s:"상대 말에 완전히 져서(이겨져서) 믿게 된"});
 W("cut","동사","자르다 · (cut back on) 줄이다",1);
-W("date","명사","날짜",1);
+W("date","명사·동사","날짜, 데이트, 데이트하다",1);
 W("deadline","명사","마감",2,{p:"dead=죽은|line=선",s:"넘으면 끝장나는 선 = 마감"});
 W("delicious","형용사","맛있는",2,{p:"de=강조|lic=끌어당기다|ious=~한",s:"혀를 강하게 끌어당기는 맛"});
 W("detour","명사","돌아가는 길",3,{p:"de=벗어나|tour=돌다",s:"원래 길에서 벗어나 빙 도는 길"});
-W("direct","형용사","곧장 가는, 직행의",1,{p:"di=떨어져|rect=곧은",s:"곧게(rect) 뻗은"});
+W("direct","형용사","곧장 가는, 직행의, 직설적인",1,{p:"di=떨어져|rect=곧은",s:"곧게(rect) 뻗은"});
 W("disappointed","형용사","실망한",2,{p:"dis=반대|appoint=정하다|ed=~된",s:"기대해서 정해 둔 것이 뒤집힌 → 실망한"});
 W("disguise","명사","변장",3,{p:"dis=벗어나|guise=모습",s:"원래 모습(guise)에서 벗어나게 꾸미기"});
 W("driver","명사","운전기사",1,{p:"drive=운전하다|er=~하는 사람"});
@@ -2198,7 +2198,7 @@ W("project","명사","프로젝트",1,{p:"pro=앞으로|ject=던지다",s:"앞�
 W("propose","동사","제안하다",2,{p:"pro=앞에|pose=놓다",s:"앞에 내놓다 → 제안하다"});
 W("ready","형용사","준비된",1);
 W("refill","명사","리필",3,{p:"re=다시|fill=채우다"});
-W("reinvent","동사","새로 발명하다",3,{p:"re=다시|in=안으로|vent=오다",s:"reinvent the wheel = 이미 있는 바퀴를 다시 발명하다 → 헛수고",i:1});
+W("reinvent","동사","새로 발명하다, 스스로를 새롭게 바꾸다",3,{p:"re=다시|in=안으로|vent=오다",s:"reinvent the wheel = 이미 있는 바퀴를 다시 발명하다 → 헛수고",i:1});
 W("rip","동사","찢다 · (rip off) 바가지 씌우다",3,{f:"ripped",s:"지갑을 찢어 빼 가듯"});
 W("sad","형용사","슬픈",1);
 W("sauce","명사","소스",2);
@@ -2212,18 +2212,18 @@ W("spot","명사","장소, 곳",1);
 W("stand","동사","서다, 견디다",1);
 W("steak","명사","스테이크",2);
 W("stop","명사","정류장",1);
-W("store","동사","맡기다, 보관하다",1);
+W("store","동사·명사","맡기다, 보관하다, 가게",1);
 W("story","명사","이야기",1);
 W("stretch","동사","늘이다",2,{f:"stretched",s:"stretched thin = 반죽을 얇게 늘인 것처럼 여유가 없는",i:1});
 W("sugar","명사","설탕",1);
-W("table","명사","테이블, 자리",1);
+W("table","명사·동사","테이블, 자리, (미국) 논의를 보류하다",1);
 W("taxi","명사","택시",1);
 W("terrible","형용사","끔찍한, 아주 못하는",1,{p:"terr=겁주다|ible=~할 만한",s:"겁에 질릴 만한(terror) 정도로"});
 W("thin","형용사","얇은",1);
 W("ticket","명사","표",1);
 W("top","명사","맨 위",1);
 W("touch","동사","닿다",1);
-W("train","명사","기차",1);
+W("train","명사·동사","기차, 훈련하다",1);
 W("transfer","동사","갈아타다, 송금하다, 옮기다",2,{p:"trans=건너|fer=나르다",s:"이쪽에서 저쪽으로 건너(trans) 옮겨 가다"});
 W("vacation","명사","휴가",2,{p:"vac=비다|ation=~것",s:"일정이 텅 빈(vacant) 기간"});
 W("vegetarian","명사·형용사","채식주의자, 채식의",3,{p:"veget=자라다|arian=~하는 사람",s:"땅에서 자라는 것(vegetable)만 먹는 사람"});
@@ -2241,7 +2241,7 @@ W("account","명사","계정",1,{p:"ac=~에|count=세다",s:"숫자를 세어 �
 W("ad","명사","광고",2,{f:"ads",s:"advertisement를 줄인 말"});
 W("ambulance","명사","구급차",3,{p:"ambul=걷다·움직이다|ance=~것",s:"전쟁터를 따라 움직이던(ambulant) 이동 병원에서"});
 W("bed","명사","침대",1);
-W("book","명사","책",1,{f:"books"});
+W("book","명사·동사","책, 예약하다",1,{f:"books"});
 W("burnt","형용사","타 버린 · (burnt out) 완전히 지친",2,{s:"초가 다 타 버리듯(burn out) 기운이 바닥난"});
 W("buy","명사·동사","구매, 사다",1);
 W("camera","명사","카메라",1);
@@ -2290,7 +2290,7 @@ W("laundry","명사","빨래",2,{p:"laund=씻다(lave)|ry=~것",s:"lavatory(세�
 W("lock","동사","잠그다",1,{f:"locked",s:"locked myself out = 나를 밖에 두고 문을 잠가 버렸다"});
 W("machine","명사","기계",1);
 W("manager","명사","관리자, 매니저",1,{p:"manage=관리하다|er=~하는 사람",s:"라틴어 manus(손): 손으로 다루는 사람"});
-W("match","동사","맞추다",1);
+W("match","동사","맞추다, 어울리다",1);
 W("medicine","명사","약",1,{p:"medic=치료하다|ine=~것",s:"medic(치료)에서: 치료하는 것"});
 W("mend","동사","고치다, 회복하다",3,{s:"on the mend = 수선(mend) 중 → 회복 중",i:1});
 W("milk","명사","우유",1);
@@ -2468,7 +2468,7 @@ W("complement","동사","보완하다, 잘 어울리다",3,{f: "complements", p:
 W("crave","동사","몹시 먹고 싶다",3,{f: "craving craved"});
 W("pasta","명사","파스타",2);
 W("ever","부사","(지금까지) 한 번이라도",1);
-W("fine","형용사","괜찮은, 좋은",1);
+W("fine","형용사·명사·동사","괜찮은, 좋은, 벌금, 벌금을 부과하다",1);
 W("live","동사","살다",1,{f: "lived lives living"});
 W("seoul","고유명사","서울",1);
 W("welcome","형용사·감탄사","환영받는, 천만에요",1);
@@ -2714,7 +2714,7 @@ W("dose","명사","복용량",3);
 W("flu","명사","독감",2);
 W("affect","동사","영향을 주다",1,{f: "affecting affected"});
 W("sharp","형용사","날카로운, 찌르는 듯한",2);
-W("dull","형용사","둔한, 묵직한",2);
+W("dull","형용사","둔한, 묵직한, 무딘",2);
 W("recur","동사","재발하다",3,{f: "recurring", p: "re=다시|cur=달리다", s: "다시 달려 돌아오는 것."});
 W("problem","명사","문제",1,{f: "problems"});
 W("treatment","명사","치료",1,{p: "treat=다루다|ment=~것"});
@@ -2732,7 +2732,7 @@ W("probably","부사","아마",1,{p: "prob=증명하다|able=~할 수 있는|ly=
 W("foot","명사","발, (on one's feet) 회복한",1,{f: "feet"});
 W("lifestyle","명사","생활 방식",2,{p: "life=삶|style=방식"});
 W("rash","명사","발진",3);
-W("spread","동사","퍼지다",1);
+W("spread","동사","퍼지다, 펴 바르다",1);
 W("remote","명사","리모컨",2);
 W("anyone","대명사","누구든, 누가",1);
 W("tv","명사","텔레비전",1);
@@ -2800,8 +2800,8 @@ W("main","형용사","주요한",1);
 W("office","명사","사무실, (office hours) 면담 시간",1);
 W("cite","동사","인용하다",3);
 W("source","명사","출처",1,{f: "sources"});
-W("resource","명사","자료",1,{f: "resources", p: "re=다시|source=샘", s: "필요할 때 다시 솟아나는 샘."});
-W("fail","동사","실패하다, 떨어지다",1,{f: "failed"});
+W("resource","명사","자료, 자원",1,{f: "resources", p: "re=다시|source=샘", s: "필요할 때 다시 솟아나는 샘."});
+W("fail","동사","실패하다, 떨어지다, 고장 나다",1,{f: "failed"});
 W("scholarship","명사","장학금",2,{p: "scholar=학자|ship=~자격", s: "공부하는 사람의 자격으로 받는 돈."});
 W("presentation","명사","발표",1,{p: "present=보여 주다|ation=~것"});
 W("laptop","명사","노트북",2,{p: "lap=무릎|top=위", s: "무릎 위에 올려놓는 컴퓨터."});
@@ -2846,7 +2846,7 @@ W("marathon","명사","마라톤",2,{s: "그리스의 마라톤 전투 소식을
 W("enough","형용사","충분한",1);
 W("song","명사","노래",1);
 W("violin","명사","바이올린",2);
-W("give","동사","(give up) 그만두다",1,{f: "gave"});
+W("give","동사","주다, (give up) 그만두다",1,{f: "gave"});
 W("outdoors","부사","야외에서",2,{p: "out=밖|doors=문", s: "문밖에서."});
 W("away","부사","떨어져, (right away) 바로",1);
 W("knit","동사","뜨개질하다",3);
@@ -2863,7 +2863,7 @@ W("completely","부사","완전히",1,{p: "complete=완전한|ly=~하게"});
 W("obsessed","형용사","푹 빠진, 집착하는",2,{p: "ob=앞에|sess=앉다|ed=~된", s: "앞에 딱 붙어 앉아 떠나지 않는 상태."});
 W("series","명사","시리즈",1);
 W("memory","명사","기억, 추억",1,{f: "memories"});
-W("nature","명사","자연",1);
+W("nature","명사","자연, 본성",1);
 W("selfie","명사","셀카",3);
 W("load","동사","싣다, 불러오다(로딩)",2,{f: "loading"});
 W("download","동사","내려받다",2,{p: "down=아래로|load=싣다"});
@@ -3071,7 +3071,7 @@ W("separately","부사","따로",2,{p:"separate=분리된|ly=~하게"});
 W("argue","동사","주장하다, 말다툼하다",1,{f:"arguing"});
 W("risk","명사","위험",1,{f:"risks"});
 W("outweigh","동사","~보다 크다",3,{p:"out=넘어서|weigh=무게가 나가다"});
-W("benefit","명사","이점",1,{f:"benefits"});
+W("benefit","명사","이점, 복지 혜택",1,{f:"benefits"});
 W("success","명사","성공",1);
 W("ownership","명사","(take ownership) 책임지고 맡음, 소유",2,{p:"own=소유하다|er=~하는 사람|ship=~상태"});
 W("rollout","명사","출시, 도입",3,{p:"roll=굴리다|out=밖으로"});
@@ -3099,10 +3099,10 @@ W("jump","동사","뛰다, (jump to conclusions) 섣불리 결론 내리다",1);
 W("conclusion","명사","결론",1,{f:"conclusions",p:"con=완전히|clus=닫다|ion=~것",s:"완전히 닫아 마무리하는 것."});
 W("merit","명사","장점",3,{f:"merits"});
 W("tricky","형용사","까다로운",2);
-W("say","동사","(it goes without saying) 말할 것도 없다",1,{f:"saying"});
+W("say","동사","말하다, (it goes without saying) 말할 것도 없다",1,{f:"saying"});
 W("sting","동사","따끔하게 아프다",3,{f:"stung"});
 F("feel","felt");
-W("valid","형용사","타당한",2);
+W("valid","형용사","타당한, 유효한",2);
 W("concern","명사","걱정, 우려",1,{f:"concerning"});
 W("ideal","형용사","이상적인",2);
 W("begin","동사","시작하다",1,{f:"beginning"});
@@ -3131,10 +3131,10 @@ W("liking","명사","(for my liking) 내 취향에는",3);
 W("loyal","형용사","충성스러운, 단골의",2);
 W("customer","명사","고객",1,{p:"custom=습관|er=~하는 사람",f:"customers"});
 W("model","명사","모델, 기종",1);
-W("wish","명사","바람, (wish list) 위시리스트",1);
+W("wish","명사","바람, 소원, (wish list) 위시리스트",1);
 W("list","명사","목록",1);
 W("hype","명사","과장된 화제",3);
-W("specific","형용사","특정한",1,{p:"speci=종류|fic=만드는"});
+W("specific","형용사","특정한, 구체적인",1,{p:"speci=종류|fic=만드는"});
 W("raise","동사","(문제를) 제기하다, 올리다",1);
 W("jack","동사","(jack up) 가격을 확 올리다, (jack of all trades) 팔방미인",3,{f:"jacked"});
 F("send","sent");
@@ -3227,7 +3227,7 @@ W("broaden","동사","넓히다",3,{f:"broadened"});
 W("perspective","명사","관점",2,{p:"per=꿰뚫어|spect=보다|ive=~것"});
 W("statistics","명사","통계(학)",2,{p:"state=국가|istics=~학",s:"국가의 수치를 다루던 학문에서 왔어요."});
 W("extent","명사","정도",2);
-W("author","명사","저자",1);
+W("author","명사","저자, 작가",1);
 W("gap","명사","틈, (gap year) 1년 쉬는 기간",2);
 W("graduate","형용사","(graduate school) 대학원",2,{p:"grad=단계|uate=~하다"});
 W("school","명사","학교",1);
@@ -3253,7 +3253,7 @@ W("addictive","형용사","중독성 있는",3,{p:"addict=중독되다|ive=~한"
 W("hustle","명사","(side hustle) 부업",3);
 W("novelty","명사","새로움",3,{p:"novel=새로운|ty=~성질"});
 W("wear","동사","(wear off) 사라지다, 입다",1,{f:"wears"});
-W("regular","형용사","정기적인",1);
+W("regular","형용사·명사","정기적인, 단골",1);
 W("rediscover","동사","다시 발견하다",3,{f:"rediscovered",p:"re=다시|discover=발견하다"});
 W("achievement","명사","성취",2,{p:"achieve=이루다|ment=~것"});
 F("spend","spent");
@@ -3378,7 +3378,7 @@ W("site","명사","장소, 현장",1,{f:"sites",e:{en:"Is there parking on site?
 W("strong","형용사","강한",1,{e:{en:"This coffee is too strong.",ko:"이 커피 너무 진해."}});
 W("especially","부사","특히",1,{s:"e(밖으로) + special(특별한) + ly(~하게).",e:{en:"I love fruit, especially apples.",ko:"과일 좋아해, 특히 사과."}});
 W("parent","명사","부모",1,{f:"parents",e:{en:"My parents live in Busan.",ko:"부모님은 부산에 사셔."}});
-W("period","명사","기간, 시기",1,{f:"periods",e:{en:"It was a hard period of my life.",ko:"내 인생에서 힘든 시기였어."}});
+W("period","명사","기간, 시기, 수업 시간",1,{f:"periods",e:{en:"It was a hard period of my life.",ko:"내 인생에서 힘든 시기였어."}});
 W("position","명사","위치, 직위",1,{f:"positions",e:{en:"I applied for the position.",ko:"그 자리에 지원했어."}});
 W("similar","형용사","비슷한",1,{e:{en:"We have similar tastes.",ko:"우리는 취향이 비슷해."}});
 W("above","전치사","~위에",1,{e:{en:"Read the instructions above.",ko:"위의 안내를 읽어 봐."}});
@@ -3392,7 +3392,7 @@ W("industry","명사","산업",1,{f:"industries",e:{en:"She works in the film in
 W("british","형용사","영국의",1,{e:{en:"He has a British accent.",ko:"그는 영국 억양이 있어."}});
 W("event","명사","행사, 사건",1,{f:"events",e:{en:"The event starts at seven.",ko:"행사는 7시에 시작해."}});
 W("middle","명사·형용사","중간",1,{f:"middles",e:{en:"I'm in the middle of something.",ko:"지금 뭐 하는 중이야."}});
-W("present","형용사·명사","현재의, 선물",1,{f:"presents",e:{en:"This is a present for you.",ko:"이건 너를 위한 선물이야."}});
+W("present","형용사·명사","현재의, 참석한, 선물",1,{f:"presents",e:{en:"This is a present for you.",ko:"이건 너를 위한 선물이야."}});
 W("boy","명사","소년",1,{f:"boys",e:{en:"The boy kicked the ball.",ko:"소년이 공을 찼어."}});
 W("design","명사·동사","디자인, 설계하다",1,{f:"designs designed designing",e:{en:"I love the design of this phone.",ko:"이 폰 디자인이 정말 좋아."}});
 W("gold","명사","금",1,{f:"golds",e:{en:"She won a gold medal.",ko:"그녀는 금메달을 땄어."}});
@@ -3495,7 +3495,7 @@ W("rock","명사","바위, 록 음악",2,{f:"rocks",e:{en:"I listen to a lot of 
 W("album","명사","앨범",2,{f:"albums",e:{en:"Their new album is amazing.",ko:"그들의 새 앨범은 정말 좋아."}});
 W("century","명사","세기, 100년",2,{f:"centuries",e:{en:"This church is from the 16th century.",ko:"이 교회는 16세기에 지어졌어."}});
 W("network","명사","네트워크, 인맥",2,{f:"networks",e:{en:"Networking events help you build a network.",ko:"네트워킹 행사는 인맥을 쌓는 데 도움이 돼."}});
-W("peace","명사","평화",2,{f:"peaces",e:{en:"I just want some peace and quiet.",ko:"그냥 좀 조용히 쉬고 싶어."}});
+W("peace","명사","평화, 평온",2,{f:"peaces",e:{en:"I just want some peace and quiet.",ko:"그냥 좀 조용히 쉬고 싶어."}});
 W("recently","부사","최근에",2,{e:{en:"I recently moved to Seoul.",ko:"최근에 서울로 이사했어."}});
 W("require","동사","필요로 하다",2,{f:"requires required requiring",e:{en:"This job requires a lot of patience.",ko:"이 일은 인내심이 많이 필요해."}});
 W("addition","명사","추가, (in addition) 게다가",2,{f:"additions",e:{en:"In addition, breakfast is free.",ko:"게다가 조식은 무료예요."}});
@@ -3510,7 +3510,7 @@ W("western","형용사","서양의, 서쪽의",2,{e:{en:"I love western food.",k
 W("campaign","명사","캠페인, 운동",2,{f:"campaigns",e:{en:"The campaign raised a lot of money.",ko:"그 캠페인으로 많은 돈이 모였어."}});
 W("certainly","부사","확실히, 물론",2,{e:{en:"I'll certainly think about it.",ko:"꼭 생각해 볼게."}});
 W("content","명사","내용, 콘텐츠",2,{f:"contents",e:{en:"I like the content on this channel.",ko:"이 채널 콘텐츠가 좋아."}});
-W("credit","명사","신용, (credit card) 신용카드",2,{f:"credits",e:{en:"Can I pay by credit card?",ko:"신용카드로 결제해도 돼요?"}});
+W("credit","명사","신용, 공로, (credit card) 신용카드",2,{f:"credits",e:{en:"Can I pay by credit card?",ko:"신용카드로 결제해도 돼요?"}});
 W("describe","동사","묘사하다, 설명하다",2,{f:"describes described describing",e:{en:"Can you describe the man?",ko:"그 남자 인상착의를 설명해 줄래요?"}});
 W("female","형용사·명사","여성(의)",2,{f:"females",e:{en:"I'd prefer a female doctor.",ko:"여자 의사분이면 좋겠어요."}});
 W("husband","명사","남편",2,{f:"husbands",e:{en:"My husband does most of the cooking.",ko:"요리는 대부분 남편이 해."}});
@@ -3607,7 +3607,7 @@ W("marriage","명사","결혼",2,{f:"marriages",e:{en:"They have a happy marriag
 W("necessary","형용사","필요한",2,{e:{en:"Is it necessary to book in advance?",ko:"미리 예약해야 하나요?"}});
 W("patient","명사·형용사","환자, 참을성 있는",2,{f:"patients",e:{en:"Please be patient with me.",ko:"조금만 참아 줘."}});
 W("suppose","동사","생각하다, (be supposed to) ~하기로 되어 있다",2,{f:"supposes supposed supposing",e:{en:"We're supposed to meet at six.",ko:"우리 6시에 만나기로 했어."}});
-W("thus","부사","따라서",2,{e:{en:"The road was closed, thus the delay.",ko:"길이 막혀서 늦어졌어."}});
+W("thus","부사","따라서",2,{e:{en:"The road was closed, thus the delay.",ko:"도로가 폐쇄돼서 늦어졌어."}});
 W("directly","부사","직접",2,{e:{en:"You can contact him directly.",ko:"그에게 직접 연락해도 돼."}});
 W("disease","명사","질병",2,{f:"diseases",e:{en:"Heart disease runs in my family.",ko:"우리 집안에 심장병 내력이 있어."}});
 W("doubt","명사·동사","의심, 의심하다",2,{f:"doubts doubted doubting",e:{en:"I doubt he'll come.",ko:"걔가 올지 의문이야."}});
@@ -3617,7 +3617,7 @@ W("overall","부사·형용사","전반적으로",2,{e:{en:"Overall, it was a go
 W("record","명사·동사","기록, 녹음하다",2,{f:"records recorded recording",e:{en:"She broke the world record.",ko:"그녀는 세계 기록을 깼어."}});
 W("associate","동사","연관 짓다",2,{f:"associates associated associating",e:{en:"I associate this song with summer.",ko:"이 노래를 들으면 여름이 떠올라."}});
 W("basic","형용사","기본적인",2,{e:{en:"I only know basic Spanish.",ko:"기초 스페인어만 알아."}});
-W("captain","명사","주장, 선장",2,{f:"captains",e:{en:"He's the captain of our team.",ko:"그가 우리 팀 주장이야."}});
+W("captain","명사","주장, 선장, 기장",2,{f:"captains",e:{en:"He's the captain of our team.",ko:"그가 우리 팀 주장이야."}});
 W("carry","동사","들고 다니다, 나르다",2,{f:"carried carries carrying",e:{en:"Can you help me carry this?",ko:"이거 드는 것 좀 도와줄래?"}});
 W("crime","명사","범죄",2,{f:"crimes",e:{en:"Crime is low in this area.",ko:"이 지역은 범죄가 적어."}});
 W("effective","형용사","효과적인",2,{e:{en:"This medicine is very effective.",ko:"이 약은 효과가 좋아."}});
@@ -3638,7 +3638,7 @@ W("theory","명사","이론",2,{f:"theories",e:{en:"That's just a theory.",ko:"�
 W("agency","명사","대행사, 기관",2,{f:"agencies",e:{en:"I booked it through a travel agency.",ko:"여행사를 통해 예약했어."}});
 W("mission","명사","임무",2,{f:"missions",e:{en:"Our mission is to help small businesses.",ko:"우리 임무는 소상공인을 돕는 거야."}});
 W("politics","명사","정치",3,{f:"",e:{en:"I'm not interested in politics.",ko:"정치엔 관심 없어."}});
-W("produce","동사","생산하다",2,{f:"produces produced producing",e:{en:"This farm produces organic vegetables.",ko:"이 농장은 유기농 채소를 생산해."}});
+W("produce","동사","생산하다, 제작하다",2,{f:"produces produced producing",e:{en:"This farm produces organic vegetables.",ko:"이 농장은 유기농 채소를 생산해."}});
 W("status","명사","상태, 지위",2,{f:"statuses",e:{en:"Can I check the status of my order?",ko:"주문 상태 확인할 수 있어요?"}});
 W("therefore","부사","그러므로",2,{e:{en:"It's late; therefore, the shop is closed.",ko:"늦어서 가게가 닫았어."}});
 W("trial","명사","재판, 시험",2,{f:"trials",e:{en:"You can get a free trial for a month.",ko:"한 달 무료 체험을 할 수 있어."}});
@@ -3735,7 +3735,7 @@ W("extremely","부사","극도로",2,{e:{en:"I'm extremely tired.",ko:"극도로
 W("firm","명사·형용사","회사, 단단한",2,{f:"firms",e:{en:"She works at a law firm.",ko:"그녀는 법률 회사에서 일해."}});
 W("handle","동사","다루다, 처리하다",2,{f:"handles handled handling",e:{en:"Can you handle this?",ko:"이거 처리할 수 있어?"}});
 W("indeed","부사","정말로",2,{e:{en:"It was indeed a great day.",ko:"정말로 멋진 날이었어."}});
-W("negative","형용사","부정적인",2,{e:{en:"Don't be so negative.",ko:"너무 부정적으로 생각하지 마."}});
+W("negative","형용사","부정적인, (검사 결과가) 음성인",2,{e:{en:"Don't be so negative.",ko:"너무 부정적으로 생각하지 마."}});
 W("prevent","동사","막다, 예방하다",2,{f:"prevents prevented preventing",e:{en:"Wash your hands to prevent colds.",ko:"감기 예방하려면 손을 씻어."}});
 W("remove","동사","없애다, 제거하다",2,{f:"removes removed removing",e:{en:"Please remove your shoes.",ko:"신발을 벗어 주세요."}});
 W("television","명사","텔레비전",2,{f:"televisions",e:{en:"There's nothing good on television.",ko:"TV에 볼 게 없어."}});
@@ -3759,7 +3759,7 @@ W("host","명사·동사","주최자, 주최하다",2,{f:"hosts hosted hosting",
 W("housing","명사","주택",2,{f:"housings",e:{en:"Housing is expensive in this city.",ko:"이 도시는 집값이 비싸."}});
 W("labor","명사","노동",2,{f:"labors",e:{en:"The price includes parts and labor.",ko:"가격에 부품과 인건비가 포함돼 있어요."}});
 W("leadership","명사","리더십",2,{f:"leaderships",e:{en:"She showed great leadership.",ko:"그녀는 뛰어난 리더십을 보였어."}});
-W("length","명사","길이",2,{f:"lengths",e:{en:"What's the length of the movie?",ko:"영화 상영 시간이 얼마야?"}});
+W("length","명사","길이, 기간",2,{f:"lengths",e:{en:"What's the length of the movie?",ko:"영화 상영 시간이 얼마야?"}});
 W("lucky","형용사","운 좋은",2,{e:{en:"You're so lucky!",ko:"너 정말 운 좋다!"}});
 W("prove","동사","증명하다",2,{f:"proves proved proving",e:{en:"Can you prove it?",ko:"그거 증명할 수 있어?"}});
 W("rare","형용사","드문, 덜 익은",2,{e:{en:"It's rare to see snow here.",ko:"여기서 눈 보는 건 드물어."}});
@@ -3772,7 +3772,7 @@ W("apple","명사","사과",2,{f:"apples",e:{en:"An apple a day keeps the doctor
 W("birthday","명사","생일",2,{f:"birthdays",e:{en:"Happy birthday!",ko:"생일 축하해!"}});
 W("boss","명사","상사",2,{f:"bosses",e:{en:"My boss is on vacation.",ko:"상사가 휴가 중이야."}});
 W("dress","명사·동사","드레스, 옷을 입다",2,{f:"dresses dressed dressing",e:{en:"You don't need to dress up.",ko:"차려입을 필요 없어."}});
-W("fellow","형용사","동료의",2,{e:{en:"I met a fellow traveler on the train.",ko:"기차에서 같은 여행자를 만났어."}});
+W("fellow","형용사","동료의, 같은 처지의",2,{e:{en:"I met a fellow traveler on the train.",ko:"기차에서 같은 여행자를 만났어."}});
 W("horse","명사","말",2,{f:"horses",e:{en:"Have you ever ridden a horse?",ko:"말 타 본 적 있어?"}});
 W("magic","명사","마법, 마술",2,{f:"magics",e:{en:"The kids loved the magic show.",ko:"아이들이 마술 쇼를 좋아했어."}});
 W("net","명사","그물, 망",2,{f:"nets",e:{en:"The ball hit the net.",ko:"공이 네트에 맞았어."}});
@@ -3807,7 +3807,7 @@ W("mad","형용사","화난, 미친",2,{e:{en:"Are you mad at me?",ko:"나한테
 W("magazine","명사","잡지",2,{f:"magazines",e:{en:"I read it in a magazine.",ko:"잡지에서 읽었어."}});
 W("parliament","명사","의회",2,{f:"parliaments",e:{en:"Parliament passed the new law.",ko:"의회가 새 법을 통과시켰어."}});
 W("prepare","동사","준비하다",2,{f:"prepares prepared preparing",e:{en:"I need to prepare for the meeting.",ko:"회의 준비를 해야 해."}});
-W("reference","명사","참고, 추천서",2,{f:"references",e:{en:"Can you write me a reference?",ko:"추천서 좀 써 줄 수 있어요?"}});
+W("reference","명사","참고, 추천서, 추천인",2,{f:"references",e:{en:"Can you write me a reference?",ko:"추천서 좀 써 줄 수 있어요?"}});
 W("religion","명사","종교",2,{f:"religions",e:{en:"We never talk about religion.",ko:"우리는 종교 얘기는 안 해."}});
 W("strategy","명사","전략",2,{f:"strategies",e:{en:"What's your strategy for the exam?",ko:"시험 전략이 뭐야?"}});
 W("core","명사·형용사","핵심(의)",2,{f:"cores",e:{en:"Honesty is one of our core values.",ko:"정직은 우리의 핵심 가치 중 하나야."}});
@@ -3911,8 +3911,8 @@ W("hop","동사","깡충 뛰다, 잠깐 타다",2,{f:"hopped hops hopping",e:{en
 W("lawyer","명사","변호사",2,{f:"lawyers",e:{en:"You should talk to a lawyer.",ko:"변호사와 상의해 봐."}});
 W("measure","동사·명사","재다, 조치",2,{f:"measures measured measuring",e:{en:"Let me measure the room first.",ko:"먼저 방 크기를 재 볼게."}});
 W("pool","명사","수영장",2,{f:"pools",e:{en:"The hotel has an outdoor pool.",ko:"그 호텔엔 야외 수영장이 있어."}});
-W("regard","명사·동사","관심, 여기다",2,{f:"regards regarded regarding",e:{en:"Give my regards to your parents.",ko:"부모님께 안부 전해 줘."}});
-W("relation","명사","관계",2,{f:"relations",e:{en:"What's the relation between the two?",ko:"둘이 무슨 관계야?"}});
+W("regard","명사·동사","관심, 여기다, (regards) 안부",2,{f:"regards regarded regarding",e:{en:"Give my regards to your parents.",ko:"부모님께 안부 전해 줘."}});
+W("relation","명사","관계, 친척",2,{f:"relations",e:{en:"What's the relation between the two?",ko:"둘이 무슨 관계야?"}});
 W("scientific","형용사","과학적인",2,{e:{en:"Is there any scientific evidence?",ko:"과학적 근거가 있어?"}});
 W("testing","명사","시험, 검사",2,{f:"testings",e:{en:"The new app is still in testing.",ko:"새 앱은 아직 테스트 중이야."}});
 W("abuse","명사·동사","남용, 학대",2,{f:"abuses abused abusing",e:{en:"That's an abuse of power.",ko:"그건 권력 남용이야."}});
@@ -3936,7 +3936,7 @@ W("weak","형용사","약한",2,{e:{en:"The coffee is a bit weak.",ko:"커피가
 W("actor","명사","배우",2,{f:"actors",e:{en:"He's my favorite actor.",ko:"그가 내가 제일 좋아하는 배우야."}});
 W("chain","명사","체인, 사슬",2,{f:"chains",e:{en:"It's a famous coffee chain.",ko:"유명한 커피 체인점이야."}});
 W("chapter","명사","장(章)",2,{f:"chapters",e:{en:"I've read the first chapter.",ko:"첫 장을 읽었어."}});
-W("confidence","명사","자신감",2,{f:"confidences",e:{en:"She speaks with confidence.",ko:"그녀는 자신 있게 말해."}});
+W("confidence","명사","자신감, 신뢰",2,{f:"confidences",e:{en:"She speaks with confidence.",ko:"그녀는 자신 있게 말해."}});
 W("cute","형용사","귀여운",2,{e:{en:"Your dog is so cute!",ko:"강아지 정말 귀엽다!"}});
 W("equal","형용사","같은, 평등한",2,{e:{en:"Everyone gets an equal share.",ko:"모두가 똑같이 나눠 가져."}});
 W("finance","명사","재정, 금융",2,{f:"finances",e:{en:"She works in finance.",ko:"그녀는 금융 쪽에서 일해."}});
@@ -3976,11 +3976,11 @@ W("temperature","명사","온도",2,{f:"temperatures",e:{en:"What's the temperat
 W("troop","명사","군대, 무리",2,{f:"troops",e:{en:"The troops returned home.",ko:"군대가 귀환했어."}});
 W("truck","명사","트럭",2,{f:"trucks",e:{en:"A truck was blocking the road.",ko:"트럭이 길을 막고 있었어."}});
 W("basically","부사","기본적으로, 한마디로",2,{e:{en:"Basically, we need more time.",ko:"한마디로 시간이 더 필요해."}});
-W("besides","부사","게다가",2,{e:{en:"Besides, it's too late now.",ko:"게다가 이제 너무 늦었어."}});
+W("besides","부사·전치사","게다가, ~외에도",2,{e:{en:"Besides, it's too late now.",ko:"게다가 이제 너무 늦었어."}});
 W("bird","명사","새",2,{f:"birds",e:{en:"I woke up to birds singing.",ko:"새소리에 잠에서 깼어."}});
 W("blame","동사·명사","탓하다, 책임",2,{f:"blames blamed blaming",e:{en:"Don't blame yourself.",ko:"자책하지 마."}});
 W("chicken","명사","닭, 닭고기",2,{f:"chickens",e:{en:"I'll have the chicken salad.",ko:"치킨 샐러드로 할게요."}});
-W("coverage","명사","보도, 보장 범위",2,{f:"coverages",e:{en:"My phone has no coverage here.",ko:"여기선 폰이 안 터져."}});
+W("coverage","명사","보도, 보장 범위, 통신 가능 범위",2,{f:"coverages",e:{en:"My phone has no coverage here.",ko:"여기선 폰이 안 터져."}});
 W("display","명사·동사","진열, 보여 주다",2,{f:"displays displayed displaying",e:{en:"The shoes on display are on sale.",ko:"진열된 신발은 할인 중이에요."}});
 W("elect","동사","선출하다",2,{f:"elects elected electing",e:{en:"She was elected class president.",ko:"그녀는 반장으로 뽑혔어."}});
 W("identify","동사","확인하다, 알아보다",2,{f:"identifies identified identifying",e:{en:"Can you identify the problem?",ko:"문제를 찾아낼 수 있어?"}});
@@ -4021,7 +4021,7 @@ W("destroy","동사","파괴하다",2,{f:"destroys destroyed destroying",e:{en:"
 W("drunk","형용사","술 취한",2,{e:{en:"He was too drunk to drive.",ko:"그는 너무 취해서 운전할 수 없었어."}});
 W("hundred","숫자","백, 100",2,{f:"hundreds",e:{en:"There were hundreds of people.",ko:"사람이 수백 명 있었어."}});
 W("largely","부사","주로, 대체로",2,{e:{en:"The plan was largely successful.",ko:"계획은 대체로 성공적이었어."}});
-W("refer","동사","언급하다, 참고하다",2,{f:"referred referring refers refered refering",e:{en:"Who are you referring to?",ko:"누구 얘기하는 거야?"}});
+W("refer","동사","언급하다, 참고하다, (전문의에게) 의뢰하다",2,{f:"referred referring refers",e:{en:"Who are you referring to?",ko:"누구 얘기하는 거야?"}});
 W("relevant","형용사","관련 있는",2,{e:{en:"That's not relevant right now.",ko:"그건 지금 상관없어."}});
 W("seek","동사","찾다, 구하다",2,{f:"sought seeks seeked seeking",e:{en:"You should seek medical advice.",ko:"의사의 조언을 구해 봐."}});
 W("unable","형용사","~할 수 없는",2,{e:{en:"I'm unable to attend the meeting.",ko:"회의에 참석할 수 없어요."}});
@@ -4074,7 +4074,7 @@ W("frame","명사","틀, 액자",2,{f:"frames",e:{en:"I need a frame for this ph
 W("independence","명사","독립",2,{f:"",e:{en:"Living alone gave me independence.",ko:"혼자 살면서 독립심이 생겼어."}});
 W("institution","명사","기관",2,{f:"institutions",e:{en:"It's a respected institution.",ko:"그곳은 존경받는 기관이야."}});
 W("kiss","동사·명사","입 맞추다, 키스",2,{f:"kisses kissed kissing",e:{en:"She kissed her baby goodnight.",ko:"그녀는 아기에게 잘 자라고 입 맞췄어."}});
-W("plot","명사","줄거리",2,{f:"plots",e:{en:"The plot was hard to follow.",ko:"줄거리를 따라가기 어려웠어."}});
+W("plot","명사","줄거리, 음모",2,{f:"plots",e:{en:"The plot was hard to follow.",ko:"줄거리를 따라가기 어려웠어."}});
 W("random","형용사","무작위의, 뜬금없는",2,{e:{en:"That was so random!",ko:"그거 완전 뜬금없었어!"}});
 W("replace","동사","교체하다",2,{f:"replaces replaced replacing",e:{en:"I need to replace my phone battery.",ko:"폰 배터리를 갈아야 해."}});
 W("represent","동사","대표하다, 나타내다",2,{f:"represents represented representing",e:{en:"She represents our company.",ko:"그녀는 우리 회사를 대표해."}});
@@ -4260,7 +4260,7 @@ W("regulation","명사","규정",3,{f:"regulations",e:{en:"Safety regulations ar
 W("scientist","명사","과학자",3,{f:"scientists",e:{en:"She wants to be a scientist.",ko:"그녀는 과학자가 되고 싶어 해."}});
 W("shoulder","명사","어깨",3,{f:"shoulders",e:{en:"My shoulder hurts.",ko:"어깨가 아파."}});
 W("tradition","명사","전통",3,{f:"traditions",e:{en:"It's a family tradition.",ko:"그건 우리 집 전통이야."}});
-W("barely","부사","간신히",3,{e:{en:"I barely slept last night.",ko:"어젯밤에 거의 못 잤어."}});
+W("barely","부사","간신히, 거의 ~않다",3,{e:{en:"I barely slept last night.",ko:"어젯밤에 거의 못 잤어."}});
 W("chocolate","명사","초콜릿",3,{f:"chocolates",e:{en:"I can't resist chocolate.",ko:"초콜릿은 못 참아."}});
 W("coal","명사","석탄",3,{f:"coals",e:{en:"The plant still burns coal.",ko:"그 발전소는 아직 석탄을 때."}});
 W("effectively","부사","효과적으로",3,{e:{en:"We need to communicate more effectively.",ko:"더 효과적으로 소통해야 해."}});
@@ -4286,7 +4286,7 @@ W("universal","형용사","보편적인",3,{e:{en:"Music is a universal language
 W("vast","형용사","방대한",3,{e:{en:"The park is vast.",ko:"공원이 엄청 넓어."}});
 W("visitor","명사","방문객",3,{f:"visitors",e:{en:"The museum gets many visitors.",ko:"그 박물관엔 방문객이 많아."}});
 W("auto","형용사·명사","자동의, 자동차",3,{f:"autos",e:{en:"Turn on auto mode.",ko:"자동 모드를 켜."}});
-W("consistent","형용사","일관된",3,{e:{en:"Try to be consistent with your practice.",ko:"꾸준하게 연습해 봐."}});
+W("consistent","형용사","일관된, 꾸준한",3,{e:{en:"Try to be consistent with your practice.",ko:"꾸준하게 연습해 봐."}});
 W("meanwhile","부사","그동안에",3,{e:{en:"Meanwhile, I'll make some coffee.",ko:"그동안 커피 좀 탈게."}});
 W("naturally","부사","자연스럽게, 당연히",3,{e:{en:"Just act naturally.",ko:"그냥 자연스럽게 행동해."}});
 W("necessarily","부사","반드시",3,{e:{en:"Expensive isn't necessarily better.",ko:"비싸다고 꼭 좋은 건 아니야."}});
@@ -4300,7 +4300,7 @@ W("relative","명사·형용사","친척, 상대적인",3,{f:"relatives",e:{en:"
 W("rescue","동사·명사","구조하다, 구조",3,{f:"rescues rescued rescuing",e:{en:"The firefighters rescued the cat.",ko:"소방관들이 고양이를 구조했어."}});
 W("stable","형용사","안정된",3,{e:{en:"His condition is stable now.",ko:"그의 상태는 이제 안정적이야."}});
 W("temporary","형용사","임시의",3,{e:{en:"It's only a temporary job.",ko:"그건 임시직일 뿐이야."}});
-W("trick","명사·동사","속임수, 비결",3,{f:"tricks tricked tricking",e:{en:"What's the trick to making good rice?",ko:"밥을 맛있게 짓는 비결이 뭐야?"}});
+W("trick","명사·동사","속임수, 비결, 속이다",3,{f:"tricks tricked tricking",e:{en:"What's the trick to making good rice?",ko:"밥을 맛있게 짓는 비결이 뭐야?"}});
 W("audio","명사","음성, 오디오",3,{f:"audios",e:{en:"The audio is too quiet.",ko:"소리가 너무 작아."}});
 W("bone","명사","뼈",3,{f:"bones",e:{en:"He broke a bone in his hand.",ko:"그는 손뼈가 부러졌어."}});
 W("circuit","명사","회로, 순회",3,{f:"circuits",e:{en:"There's a problem with the circuit.",ko:"회로에 문제가 있어."}});
@@ -4308,7 +4308,7 @@ W("clothing","명사","의류",3,{f:"clothings",e:{en:"The store sells outdoor c
 W("complicated","형용사","복잡한",3,{e:{en:"It's complicated.",ko:"복잡해."}});
 W("confuse","동사","혼동하다, 헷갈리게 하다",3,{f:"confuses confused confusing",e:{en:"I always confuse those two words.",ko:"그 두 단어는 늘 헷갈려."}});
 W("consequence","명사","결과",3,{f:"consequences",e:{en:"Think about the consequences.",ko:"결과를 생각해 봐."}});
-W("defend","동사","방어하다",3,{f:"defends defended defending",e:{en:"You don't have to defend yourself.",ko:"변명할 필요 없어."}});
+W("defend","동사","방어하다, 감싸다, 변호하다",3,{f:"defends defended defending",e:{en:"You don't have to defend yourself.",ko:"변명할 필요 없어."}});
 W("everyday","형용사","일상의",3,{e:{en:"These are everyday expressions.",ko:"이건 일상 표현이야."}});
 W("format","명사","형식",3,{f:"formats",e:{en:"What format should the file be in?",ko:"파일은 어떤 형식이어야 해요?"}});
 W("harm","명사·동사","해, 해치다",3,{f:"harms harmed harming",e:{en:"There's no harm in asking.",ko:"물어봐서 손해 볼 건 없어."}});
@@ -4332,7 +4332,7 @@ W("assessment","명사","평가",3,{f:"assessments",e:{en:"We'll do a quick asse
 W("awful","형용사","끔찍한",3,{e:{en:"The weather was awful.",ko:"날씨가 끔찍했어."}});
 W("bedroom","명사","침실",3,{f:"bedrooms",e:{en:"The apartment has two bedrooms.",ko:"그 집은 방이 두 개야."}});
 W("belief","명사","믿음",3,{f:"beliefs",e:{en:"It's a common belief.",ko:"흔히들 그렇게 믿어."}});
-W("bind","동사","묶다",3,{f:"bound binds binding",e:{en:"We're bound by the contract.",ko:"우리는 계약에 묶여 있어."}});
+W("bind","동사","묶다, 제본하다",3,{f:"bound binds binding",e:{en:"We're bound by the contract.",ko:"우리는 계약에 묶여 있어."}});
 W("carefully","부사","조심스럽게",3,{e:{en:"Drive carefully.",ko:"조심해서 운전해."}});
 W("closing","명사·형용사","폐점, 마지막의",3,{f:"closings",e:{en:"What's the closing time?",ko:"문 닫는 시간이 언제예요?"}});
 W("contrast","명사","대조",3,{f:"contrasts",e:{en:"In contrast, the second room was huge.",ko:"반면 두 번째 방은 엄청 컸어."}});
@@ -4361,7 +4361,7 @@ W("voter","명사","유권자",3,{f:"voters",e:{en:"Voters are tired of promises
 W("acid","명사","산",3,{f:"acids",e:{en:"Lemon juice contains acid.",ko:"레몬즙엔 산이 들어 있어."}});
 W("actress","명사","여배우",3,{f:"actresses",e:{en:"She's a famous actress.",ko:"그녀는 유명한 배우야."}});
 W("administrative","형용사","행정의",3,{e:{en:"There's a lot of administrative work.",ko:"행정 업무가 많아."}});
-W("alongside","전치사","~와 함께",3,{e:{en:"I worked alongside great people.",ko:"훌륭한 사람들과 함께 일했어."}});
+W("alongside","전치사","~와 함께, ~옆을 따라",3,{e:{en:"I worked alongside great people.",ko:"훌륭한 사람들과 함께 일했어."}});
 W("angel","명사","천사",3,{f:"angels",e:{en:"You're an angel!",ko:"넌 천사야!"}});
 W("anxiety","명사","불안",3,{f:"anxieties",e:{en:"I get anxiety before speaking in public.",ko:"사람들 앞에서 말하기 전에 불안해져."}});
 W("bonus","명사","보너스",3,{f:"bonuses",e:{en:"We got a bonus this year.",ko:"올해 보너스를 받았어."}});
@@ -4417,7 +4417,7 @@ W("avenue","명사","대로",3,{f:"avenues",e:{en:"The store is on Fifth Avenue.
 W("clock","명사","시계",3,{f:"clocks",e:{en:"The clock is five minutes fast.",ko:"시계가 5분 빨라."}});
 W("commissioner","명사","위원, 국장",3,{f:"commissioners",e:{en:"The commissioner made a statement.",ko:"위원장이 성명을 발표했어."}});
 W("commitment","명사","헌신, 약속",3,{f:"commitments",e:{en:"It's a big commitment.",ko:"그건 큰 결심이 필요한 일이야."}});
-W("confident","형용사","자신 있는",3,{e:{en:"I feel more confident now.",ko:"이제 더 자신 있어."}});
+W("confident","형용사","자신 있는, 확신하는",3,{e:{en:"I feel more confident now.",ko:"이제 더 자신 있어."}});
 W("custom","명사·형용사","관습, 맞춤의",3,{f:"customs",e:{en:"It's a local custom.",ko:"그건 그 지역 관습이야."}});
 W("deny","동사","부인하다",3,{f:"denied denies denying",e:{en:"He denied everything.",ko:"그는 모든 걸 부인했어."}});
 W("farmer","명사","농부",3,{f:"farmers",e:{en:"My grandfather was a farmer.",ko:"할아버지는 농부셨어."}});
@@ -4431,7 +4431,7 @@ W("rear","형용사·명사","뒤쪽(의)",3,{f:"rears",e:{en:"Please use the re
 W("romantic","형용사","낭만적인",3,{e:{en:"What a romantic dinner!",ko:"정말 낭만적인 저녁이다!"}});
 W("strategic","형용사","전략적인",3,{e:{en:"It was a strategic decision.",ko:"그건 전략적인 결정이었어."}});
 W("welfare","명사","복지",3,{f:"",e:{en:"Animal welfare matters to me.",ko:"동물 복지는 나에게 중요해."}});
-W("wire","명사","전선",3,{f:"wires",e:{en:"Don't touch that wire.",ko:"저 전선 만지지 마."}});
+W("wire","명사","전선, 철사",3,{f:"wires",e:{en:"Don't touch that wire.",ko:"저 전선 만지지 마."}});
 W("afterwards","부사","나중에",3,{e:{en:"Let's grab dinner afterwards.",ko:"끝나고 저녁 먹자."}});
 W("alright","형용사·부사","괜찮은",3,{e:{en:"Is everything alright?",ko:"다 괜찮아?"}});
 W("anger","명사","분노",3,{f:"angers",e:{en:"He couldn't hide his anger.",ko:"그는 화를 숨기지 못했어."}});
@@ -4601,7 +4601,7 @@ W("threaten","동사","위협하다",3,{f:"threatens threatened threatening",e:{
 W("tube","명사","관, 튜브",3,{f:"tubes",e:{en:"I need a tube of toothpaste.",ko:"치약 하나 필요해."}});
 W("banking","명사","은행 업무",3,{f:"",e:{en:"I do all my banking online.",ko:"은행 업무는 다 온라인으로 해."}});
 W("chemistry","명사","화학, 궁합",3,{f:"chemistries",e:{en:"They have great chemistry.",ko:"그 둘은 케미가 좋아."}});
-W("conclude","동사","결론짓다",3,{f:"concludes concluded concluding",e:{en:"We concluded that it was too risky.",ko:"너무 위험하다고 결론 내렸어."}});
+W("conclude","동사","결론짓다, 끝내다, 끝나다",3,{f:"concludes concluded concluding",e:{en:"We concluded that it was too risky.",ko:"너무 위험하다고 결론 내렸어."}});
 W("consumption","명사","소비",3,{f:"consumptions",e:{en:"Energy consumption is rising.",ko:"에너지 소비가 늘고 있어."}});
 W("corruption","명사","부패",3,{f:"corruptions",e:{en:"The country has a corruption problem.",ko:"그 나라는 부패 문제가 있어."}});
 W("cotton","명사","면",3,{f:"cottons",e:{en:"This shirt is 100% cotton.",ko:"이 셔츠는 면 100%야."}});
@@ -4653,7 +4653,7 @@ W("veteran","명사","참전 용사, 베테랑",3,{f:"veterans",e:{en:"He's a ve
 W("alert","형용사·명사","경계하는, 경보",3,{f:"alerts",e:{en:"Stay alert while driving.",ko:"운전할 땐 정신 차려."}});
 W("arena","명사","경기장",3,{f:"arenas",e:{en:"The concert is at the arena.",ko:"콘서트는 경기장에서 해."}});
 W("boom","명사","호황, 쾅",3,{f:"booms",e:{en:"There was a boom in online shopping.",ko:"온라인 쇼핑이 호황이었어."}});
-W("boot","명사","부츠",3,{f:"boots",e:{en:"I need new winter boots.",ko:"새 겨울 부츠가 필요해."}});
+W("boot","명사","부츠, (영국) 자동차 트렁크",3,{f:"boots",e:{en:"I need new winter boots.",ko:"새 겨울 부츠가 필요해."}});
 W("brave","형용사","용감한",3,{e:{en:"That was very brave of you.",ko:"정말 용감했어."}});
 W("column","명사","칼럼, 기둥",3,{f:"columns",e:{en:"I read her column every week.",ko:"매주 그녀의 칼럼을 읽어."}});
 W("composition","명사","구성, 작문",3,{f:"compositions",e:{en:"The composition of the photo is great.",ko:"사진 구도가 좋아."}});
@@ -4858,3 +4858,51 @@ Object.assign(IPA, {"bookstore":"/ˈbʊkˌstɔr/","humidity":"/hjuˈmɪdəti/","
 /* phase 5 headwords (tools/ipa.py) */
 Object.assign(IPA, {"abandon":"/əˈbændən/","ability":"/əˈbɪləˌti/","above":"/əˈbʌv/","absence":"/ˈæbsəns/","absolute":"/ˈæbsəˌlut/","absolutely":"/ˌæbsəˈlutli/","abuse":"/əˈbjus/","academic":"/ˌækəˈdemɪk/","accept":"/ækˈsept/","access":"/ˈækˌses/","accident":"/ˈæksədənt/","according":"/əˈkɔrdɪŋ/","accounting":"/əˈkaʊntɪŋ/","accurate":"/ˈækjərət/","accuse":"/əˈkjuz/","achieve":"/əˈtʃiv/","acid":"/ˈæsəd/","acquire":"/əˈkwaɪər/","action":"/ˈækʃən/","active":"/ˈæktɪv/","activity":"/ækˈtɪvəti/","actor":"/ˈæktər/","actress":"/ˈæktrəs/","actual":"/ˈæktʃəwəl/","actually":"/ˈækˌtʃuəli/","addition":"/əˈdɪʃən/","additional":"/əˈdɪʃənəl/","administration":"/ædˌmɪnɪˈstreɪʃən/","administrative":"/ədˈmɪnəˌstreɪtɪv/","adopt":"/əˈdɑpt/","adult":"/əˈdʌlt/","advantage":"/ædˈvæntɪdʒ/","adventure":"/ædˈventʃər/","advice":"/ædˈvaɪs/","affair":"/əˈfer/","afford":"/əˈfɔrd/","afterwards":"/ˈæftərwərdz/","aged":"/eɪdʒd/","agency":"/ˈeɪdʒənsi/","agent":"/ˈeɪdʒənt/","aggressive":"/əˈɡresɪv/","agreement":"/əˈɡrimənt/","agricultural":"/ˌæɡrəˈkʌltʃərəl/","agriculture":"/ˈæɡrɪˌkʌltʃər/","aid":"/eɪd/","aircraft":"/ˈerˌkræft/","album":"/ˈælbəm/","alert":"/əˈlɜrt/","alive":"/əˈlaɪv/","allege":"/əˈledʒ/","alongside":"/əˈlɔŋˈsaɪd/","alright":"/ˌɔlˈraɪt/","alternative":"/ɔlˈtɜrnətɪv/","amendment":"/əˈmendmənt/","amount":"/əˈmaʊnt/","analysis":"/əˈnæləsəs/","ancient":"/ˈeɪntʃənt/","angel":"/ˈeɪndʒəl/","anger":"/ˈæŋɡər/","animal":"/ˈænəməl/","anniversary":"/ˌænəˈvɜrsəri/","announce":"/əˈnaʊns/","announcement":"/əˈnaʊnsmənt/","annoying":"/əˈnɔɪɪŋ/","annual":"/ˈænjuəl/","anxiety":"/æŋˈzaɪəti/","anymore":"/ˌeniˈmɔr/","apart":"/əˈpɑrt/","apparent":"/əˈperənt/","apparently":"/əˈperəntli/","appeal":"/əˈpil/","appear":"/əˈpɪr/","appearance":"/əˈpɪrəns/","apple":"/ˈæpəl/","application":"/ˌæpləˈkeɪʃən/","appoint":"/əˈpɔɪnt/","appropriate":"/əˈproʊpriət/","approval":"/əˈpruvəl/","approve":"/əˈpruv/","approximately":"/əˈprɑksəmətli/","architecture":"/ˈɑrkəˌtektʃər/","arena":"/əˈrinə/","army":"/ˈɑrmi/","arrange":"/əˈreɪndʒ/","arrest":"/əˈrest/","arrival":"/əˈraɪvəl/","art":"/ɑrt/","article":"/ˈɑrtəkəl/","artist":"/ˈɑrtəst/","asleep":"/əˈslip/","aspect":"/ˈæˌspekt/","assault":"/əˈsɔlt/","assessment":"/əˈsesmənt/","asset":"/ˈæˌset/","assign":"/əˈsaɪn/","assist":"/əˈsɪst/","assistance":"/əˈsɪstəns/","associate":"/əˈsoʊʃiˌeɪt/","assume":"/əˈsum/","athlete":"/ˈæθˌlit/","attach":"/əˈtætʃ/","attack":"/əˈtæk/","attempt":"/əˈtempt/","attend":"/əˈtend/","attention":"/əˈtenʃən/","attitude":"/ˈætəˌtud/","attorney":"/əˈtɜrni/","attract":"/əˈtrækt/","attractive":"/əˈtræktɪv/","audio":"/ˈɑdiˌoʊ/","australian":"/ɔˈstreɪljən/","authority":"/əˈθɔrəti/","auto":"/ˈɔtoʊ/","automatic":"/ˌɔtəˈmætɪk/","automatically":"/ˌɔtəˈmætɪkli/","avenue":"/ˈævəˌnu/","average":"/ˈævərɪdʒ/","award":"/əˈwɔrd/","aware":"/əˈwer/","awareness":"/əˈwernəs/","awesome":"/ˈɑsəm/","awful":"/ˈɑfəl/","awkward":"/ˈɑkwərd/","baby":"/ˈbeɪbi/","background":"/ˈbækˌɡraʊnd/","badly":"/ˈbædli/","ball":"/bɔl/","ban":"/bæn/","band":"/bænd/","bank":"/bæŋk/","banking":"/ˈbæŋkɪŋ/","bar":"/bɑr/","barely":"/ˈberli/","baseball":"/ˈbeɪsˈbɔl/","basic":"/ˈbeɪsɪk/","basically":"/ˈbeɪsɪkli/","basis":"/ˈbeɪsəs/","basketball":"/ˈbæskətˌbɔl/","bat":"/bæt/","bath":"/bæθ/","battle":"/ˈbætəl/","bear":"/ber/","beast":"/bist/","beautiful":"/ˈbjutəfəl/","beauty":"/ˈbjuti/","bedroom":"/ˈbeˌdrum/","beef":"/bif/","beer":"/bɪr/","behalf":"/bɪˈhæf/","behavior":"/bɪˈheɪvjər/","belief":"/bɪˈlif/","belong":"/bɪˈlɔŋ/","bench":"/bentʃ/","besides":"/bɪˈsaɪdz/","bid":"/bɪd/","bike":"/baɪk/","bind":"/baɪnd/","bird":"/bɜrd/","birth":"/bɜrθ/","birthday":"/ˈbɜrθˌdeɪ/","blame":"/bleɪm/","blast":"/blæst/","blind":"/blaɪnd/","block":"/blɑk/","body":"/ˈbɑdi/","bomb":"/bɑm/","bond":"/bɑnd/","bone":"/boʊn/","bonus":"/ˈboʊnəs/","boom":"/bum/","boost":"/bust/","boot":"/but/","border":"/ˈbɔrdər/","boss":"/bɑs/","bother":"/ˈbɑðər/","bottle":"/ˈbɑtəl/","bottom":"/ˈbɑtəm/","bow":"/baʊ/","boy":"/bɔɪ/","boyfriend":"/ˈbɔɪˌfrend/","branch":"/bræntʃ/","brave":"/breɪv/","bread":"/bred/","brief":"/brif/","british":"/ˈbrɪtɪʃ/","brother":"/ˈbrʌðər/","bull":"/bʊl/","bunch":"/bʌntʃ/","bury":"/ˈberi/","butter":"/ˈbʌtər/","cable":"/ˈkeɪbəl/","cake":"/keɪk/","calm":"/kɑm/","campaign":"/kæmˈpeɪn/","campus":"/ˈkæmpəs/","cancer":"/ˈkænsər/","candidate":"/ˈkændədeɪt/","candy":"/ˈkændi/","cap":"/kæp/","capable":"/ˈkeɪpəbəl/","cape":"/keɪp/","capital":"/ˈkæpətəl/","captain":"/ˈkæptən/","capture":"/ˈkæptʃər/","carbon":"/ˈkɑrbən/","career":"/kəˈrɪr/","carefully":"/ˈkerfəli/","carrier":"/ˈkæriər/","carry":"/ˈkæri/","cast":"/kæst/","category":"/ˈkætəˌɡɔri/","celebration":"/ˌseləˈbreɪʃən/","celebrity":"/səˈlebrɪti/","cent":"/sent/","central":"/ˈsentrəl/","century":"/ˈsentʃəri/","ceremony":"/ˈserəˌmoʊni/","certain":"/ˈsɜrtən/","certainly":"/ˈsɜrtənli/","certificate":"/sərˈtɪfɪkət/","chain":"/tʃeɪn/","chair":"/tʃer/","chairman":"/ˈtʃermən/","champion":"/ˈtʃæmpiən/","championship":"/ˈtʃæmpiənˌʃɪp/","chapter":"/ˈtʃæptər/","characteristic":"/ˌkerəktəˈrɪstɪk/","charity":"/ˈtʃerɪti/","chase":"/tʃeɪs/","chemistry":"/ˈkeməstri/","chicken":"/ˈtʃɪkən/","chief":"/tʃif/","child":"/tʃaɪld/","childhood":"/ˈtʃaɪldˌhʊd/","chip":"/tʃɪp/","chocolate":"/ˈtʃɔklət/","choice":"/tʃɔɪs/","choose":"/tʃuz/","church":"/tʃɜrtʃ/","circuit":"/ˈsɜrkət/","citizen":"/ˈsɪtəzən/","civil":"/ˈsɪvəl/","classic":"/ˈklæsɪk/","clay":"/kleɪ/","climate":"/ˈklaɪmət/","clinical":"/ˈklɪnəkəl/","clock":"/klɑk/","closely":"/ˈkloʊsli/","closing":"/ˈkloʊzɪŋ/","clothes":"/kloʊðz/","clothing":"/ˈkloʊðɪŋ/","coal":"/koʊl/","code":"/koʊd/","collaboration":"/kəˌlæbəˈreɪʃən/","colleague":"/ˈkɑliɡ/","collection":"/kəˈlekʃən/","collective":"/kəˈlektɪv/","college":"/ˈkɑlɪdʒ/","column":"/ˈkɑləm/","combat":"/kəmˈbæt/","combination":"/ˌkɑmbəˈneɪʃən/","combine":"/ˈkɑmbaɪn/","comedy":"/ˈkɑmədi/","comfortable":"/ˈkʌmfərtəbəl/","command":"/kəˈmænd/","commerce":"/ˈkɑmərs/","commercial":"/kəˈmɜrʃəl/","commissioner":"/kəˈmɪʃənər/","commitment":"/kəˈmɪtmənt/","committee":"/kəˈmɪti/","commonly":"/ˈkɑmənli/","communication":"/kəˌmjunəˈkeɪʃən/","community":"/kəˈmjunəti/","comparison":"/kəmˈperəsən/","compete":"/kəmˈpit/","competition":"/ˌkɑmpəˈtɪʃən/","complete":"/kəmˈplit/","complex":"/ˈkɑmpleks/","complicated":"/ˈkɑmpləˌkeɪtəd/","component":"/kəmˈpoʊnənt/","composition":"/ˌkɑmpəˈzɪʃən/","computer":"/kəmˈpjutər/","concept":"/ˈkɑnsept/","conclude":"/kənˈklud/","concrete":"/kənˈkrit/","conduct":"/kənˈdʌkt/","confidence":"/ˈkɑnfədəns/","confident":"/ˈkɑnfədənt/","conflict":"/ˈkɑnflɪkt/","confuse":"/kənˈfjuz/","congratulations":"/kənˌɡrætʃəˈleɪʃənz/","consent":"/kənˈsent/","consequence":"/ˈkɑnsəkwəns/","conservation":"/ˌkɑnsərˈveɪʃən/","conservative":"/kənˈsɜrvətɪv/","consideration":"/kənˌsɪdəˈreɪʃən/","consist":"/kənˈsɪst/","consistent":"/kənˈsɪstənt/","constant":"/ˈkɑnstənt/","constitution":"/ˌkɑnstəˈtuʃən/","constitutional":"/ˌkɑnstəˈtuʃənəl/","construct":"/kənˈstrʌkt/","construction":"/kənˈstrʌkʃən/","consumer":"/kənˈsumər/","consumption":"/kənˈsʌmpʃən/","contact":"/ˈkɑnˌtækt/","contain":"/kənˈteɪn/","content":"/ˈkɑntent/","contest":"/ˈkɑntest/","continue":"/kənˈtɪnju/","contract":"/ˈkɑnˌtrækt/","contrast":"/ˈkɑntræst/","contribute":"/kənˈtrɪbjut/","contribution":"/ˌkɑntrəˈbjuʃən/","control":"/kənˈtroʊl/","convention":"/kənˈvenʃən/","convince":"/kənˈvɪns/","cooperation":"/koʊˌɑpəˈreɪʃən/","cop":"/kɑp/","copy":"/ˈkɑpi/","core":"/kɔr/","corner":"/ˈkɔrnər/","corporate":"/ˈkɔrpərət/","corporation":"/ˌkɔrpəˈreɪʃən/","corruption":"/kəˈrʌpʃən/","cotton":"/ˈkɑtən/","count":"/kaʊnt/","country":"/ˈkʌntri/","courage":"/ˈkʌrədʒ/","course":"/kɔrs/","court":"/kɔrt/","coverage":"/ˈkʌvərədʒ/","craft":"/kræft/","crazy":"/ˈkreɪzi/","cream":"/krim/","create":"/kriˈeɪt/","creation":"/kriˈeɪʃən/","credit":"/ˈkredət/","creek":"/krik/","crew":"/kru/","crime":"/kraɪm/","crisis":"/ˈkraɪsəs/","critic":"/ˈkrɪtɪk/","critical":"/ˈkrɪtɪkəl/","crucial":"/ˈkruʃəl/","cry":"/kraɪ/","cultural":"/ˈkʌltʃərəl/","culture":"/ˈkʌltʃər/","curious":"/ˈkjʊriəs/","currency":"/ˈkʌrənsi/","current":"/ˈkʌrənt/","currently":"/ˈkʌrəntli/","custom":"/ˈkʌstəm/","cute":"/kjut/","cycle":"/ˈsaɪkəl/","dad":"/dæd/","daddy":"/ˈdædi/","daily":"/ˈdeɪli/","danger":"/ˈdeɪndʒər/","dangerous":"/ˈdeɪndʒərəs/","dare":"/der/","dark":"/dɑrk/","darkness":"/ˈdɑrknəs/","database":"/ˈdeɪtəˌbeɪs/","daughter":"/ˈdɔtər/","dead":"/ded/","dear":"/dɪr/","death":"/deθ/","debt":"/det/","decade":"/deˈkeɪd/","decent":"/ˈdisənt/","deck":"/dek/","declare":"/dɪˈkler/","decline":"/dɪˈklaɪn/","dedicate":"/ˈdedəˌkeɪt/","deep":"/dip/","deeply":"/ˈdipli/","default":"/dɪˈfɔlt/","defeat":"/dɪˈfit/","defend":"/dɪˈfend/","defense":"/dɪˈfens/","define":"/dɪˈfaɪn/","definitely":"/ˈdefənətli/","definition":"/ˌdefəˈnɪʃən/","degree":"/dɪˈɡri/","demand":"/dɪˈmænd/","democracy":"/dɪˈmɑkrəsi/","democratic":"/ˌdeməˈkrætɪk/","density":"/ˈdensəti/","deny":"/dɪˈnaɪ/","dependent":"/dɪˈpendənt/","depression":"/dɪˈpreʃən/","depth":"/depθ/","deputy":"/ˈdepjəti/","derive":"/dəˈraɪv/","describe":"/dɪˈskraɪb/","deserve":"/dɪˈzɜrv/","design":"/dɪˈzaɪn/","desire":"/dɪˈzaɪər/","desperate":"/ˈdesprɪt/","destroy":"/dɪˈstrɔɪ/","destruction":"/dɪˈstrʌkʃən/","determine":"/dəˈtɜrmən/","develop":"/dɪˈveləp/","development":"/dɪˈveləpmənt/","device":"/dɪˈvaɪs/","dialogue":"/ˈdaɪəˌlɔɡ/","diamond":"/ˈdaɪmənd/","difficult":"/ˈdɪfəkəlt/","difficulty":"/ˈdɪfəkəlti/","directly":"/dəˈrektli/","director":"/dəˈrektər/","disable":"/dɪˈseɪbəl/","disappoint":"/ˌdɪsəˈpɔɪnt/","disaster":"/dɪˈzæstər/","discover":"/dɪˈskʌvər/","discrimination":"/dɪˌskrɪməˈneɪʃən/","disease":"/dɪˈziz/","disorder":"/dɪˈsɔrdər/","display":"/dɪˈspleɪ/","distinct":"/dɪˈstɪŋkt/","distribute":"/dɪˈstrɪbjut/","distribution":"/ˌdɪstrəˈbjuʃən/","district":"/ˈdɪstrɪkt/","diversity":"/dɪˈvɜrsɪti/","division":"/dɪˈvɪʒən/","divorce":"/dɪˈvɔrs/","document":"/ˈdɑkjəment/","documentary":"/ˌdɑkjəˈmentəri/","dollar":"/ˈdɑlər/","domain":"/doʊˈmeɪn/","domestic":"/dəˈmestɪk/","doubt":"/daʊt/","downtown":"/ˈdaʊnˈtaʊn/","dozen":"/ˈdʌzən/","dragon":"/ˈdræɡən/","drama":"/ˈdrɑmə/","dramatic":"/drəˈmætɪk/","dream":"/drim/","dress":"/dres/","drive":"/draɪv/","drunk":"/drʌŋk/","dry":"/draɪ/","dude":"/dud/","dumb":"/dʌm/","dust":"/dʌst/","duty":"/ˈduti/","dynamic":"/daɪˈnæmɪk/","earn":"/ɜrn/","earth":"/ɜrθ/","ease":"/iz/","economic":"/ˌekəˈnɑmɪk/","edge":"/edʒ/","edit":"/ˈedət/","editor":"/ˈedətər/","educate":"/ˈedʒəˌkeɪt/","education":"/ˌedʒəˈkeɪʃən/","educational":"/ˌedʒəˈkeɪʃənəl/","effective":"/ɪˈfektɪv/","effectively":"/ɪˈfektɪvli/","efficiency":"/ɪˈfɪʃənsi/","effort":"/ˈefərt/","either":"/ˈiðər/","elect":"/ɪˈlekt/","election":"/ɪˈlekʃən/","electrical":"/ɪˈlektrɪkəl/","electronic":"/ˌɪˌlekˈtrɑnɪk/","element":"/ˈeləmənt/","eligible":"/ˈelədʒəbəl/","elite":"/ɪˈlit/","elsewhere":"/ˈelˌswer/","emergency":"/ɪˈmɜrdʒənsi/","emotion":"/ɪˈmoʊʃən/","emotional":"/ɪˈmoʊʃənəl/","empire":"/ˈempaɪər/","employ":"/emˈplɔɪ/","employee":"/emˈplɔɪi/","employment":"/emˈplɔɪmənt/","enable":"/eˈneɪbəl/","encourage":"/enˈkʌrɪdʒ/","enemy":"/ˈenəmi/","enforcement":"/enˈfɔrsmənt/","engage":"/enˈɡeɪdʒ/","engagement":"/enˈɡeɪdʒmənt/","engine":"/ˈendʒən/","engineer":"/ˈendʒəˈnɪr/","engineering":"/ˈendʒəˈnɪrɪŋ/","ensure":"/enˈʃʊr/","enter":"/ˈentər/","enterprise":"/ˈentərˌpraɪz/","entertainment":"/ˌentərˈteɪnmənt/","entire":"/ɪnˈtaɪər/","entitle":"/enˈtaɪtəl/","entrance":"/ˈentrəns/","entry":"/ˈentri/","environmental":"/ɪnˌvaɪrənˈmentəl/","epic":"/ˈepɪk/","episode":"/ˈepəˌsoʊd/","equal":"/ˈikwəl/","equally":"/ˈikwəli/","equip":"/ɪˈkwɪp/","equipment":"/ɪˈkwɪpmənt/","equity":"/ˈekwəti/","equivalent":"/ɪˈkwɪvələnt/","era":"/ˈerə/","error":"/ˈerər/","escape":"/ɪˈskeɪp/","especially":"/əˈspeʃli/","essentially":"/eˈsenʃəli/","establish":"/ɪˈstæblɪʃ/","establishment":"/ɪˈstæblɪʃmənt/","estate":"/ɪˈsteɪt/","ethnic":"/ˈeθnɪk/","event":"/ɪˈvent/","eventually":"/ɪˈventʃəwəli/","everyday":"/ˈevriˈdeɪ/","evil":"/ˈivəl/","evolution":"/ˌevəˈluʃən/","ex":"/eks/","exact":"/ɪɡˈzækt/","excellent":"/ˈeksələnt/","exception":"/ɪkˈsepʃən/","excite":"/ɪkˈsaɪt/","exclusive":"/ɪksˈklusɪv/","execution":"/ˌeksəˈkjuʃən/","exhibition":"/ˌeksəˈbɪʃən/","exist":"/ɪɡˈzɪst/","existence":"/eɡˈzɪstəns/","expand":"/ɪkˈspænd/","expansion":"/ɪkˈspænʃən/","expense":"/ɪkˈspens/","experiment":"/ɪkˈsperəmənt/","experimental":"/ɪkˌsperɪˈmentəl/","expert":"/ˈekspərt/","explanation":"/ˌekspləˈneɪʃən/","explore":"/ɪkˈsplɔr/","expose":"/ɪkˈspoʊz/","exposure":"/ɪkˈspoʊʒər/","express":"/ɪkˈspres/","expression":"/ɪkˈspreʃən/","extensive":"/ɪkˈstensɪv/","external":"/ɪkˈstɜrnəl/","extraordinary":"/ˌekstrəˈɔrdəˌneri/","extreme":"/ekˈstrim/","extremely":"/ekˈstrimli/","facility":"/fəˈsɪlɪti/","factory":"/ˈfæktəri/","faculty":"/ˈfækəlti/","failure":"/ˈfeɪljər/","faith":"/feɪθ/","famous":"/ˈfeɪməs/","fantasy":"/ˈfæntəsi/","farm":"/fɑrm/","farmer":"/ˈfɑrmər/","fashion":"/ˈfæʃən/","fat":"/fæt/","fate":"/feɪt/","favor":"/ˈfeɪvər/","fear":"/fɪr/","feature":"/ˈfitʃər/","federal":"/ˈfedərəl/","fellow":"/ˈfeloʊ/","female":"/ˈfiˌmeɪl/","fiction":"/ˈfɪkʃən/","field":"/fild/","fifth":"/fɪfθ/","fight":"/faɪt/","fighter":"/ˈfaɪtər/","film":"/fɪlm/","filter":"/ˈfɪltər/","finance":"/fəˈnæns/","financial":"/fəˈnænʃəl/","fire":"/ˈfaɪər/","firm":"/fɜrm/","fish":"/fɪʃ/","fitness":"/ˈfɪtnəs/","flash":"/flæʃ/","flat":"/flæt/","fleet":"/flit/","flood":"/flʌd/","floor":"/flɔr/","flow":"/floʊ/","flower":"/ˈflaʊər/","folk":"/foʊk/","fool":"/ful/","footage":"/ˈfʊtɪdʒ/","football":"/ˈfʊtˌbɔl/","foreign":"/ˈfɔrən/","forest":"/ˈfɔrəst/","forever":"/fəˈrevər/","format":"/ˈfɔrˌmæt/","formation":"/fɔrˈmeɪʃən/","former":"/ˈfɔrmər/","formula":"/ˈfɔrmjələ/","fort":"/fɔrt/","forth":"/fɔrθ/","fortune":"/ˈfɔrtʃən/","founder":"/ˈfaʊndər/","fourth":"/fɔrθ/","fox":"/fɑks/","frame":"/freɪm/","framework":"/ˈfreɪmˌwɜrk/","franchise":"/ˈfrænˌtʃaɪz/","fraud":"/frɔd/","freedom":"/ˈfridəm/","french":"/frentʃ/","frequency":"/ˈfrikwənsi/","frequently":"/ˈfrikwəntli/","friendly":"/ˈfrendli/","friendship":"/ˈfrendʃɪp/","frozen":"/ˈfroʊzən/","fruit":"/frut/","fuel":"/ˈfjuəl/","function":"/ˈfʌŋkʃən/","fund":"/fʌnd/","fundamental":"/ˌfʌndəˈmentəl/","future":"/ˈfjutʃər/","gain":"/ɡeɪn/","galaxy":"/ˈɡæləksi/","gang":"/ɡæŋ/","garden":"/ˈɡɑrdən/","gas":"/ɡæs/","gender":"/ˈdʒendər/","gene":"/dʒin/","general":"/ˈdʒenərəl/","generally":"/ˈdʒenərəli/","generate":"/ˈdʒenəˌreɪt/","generation":"/ˌdʒenəˈreɪʃən/","genetic":"/dʒəˈnetɪk/","genius":"/ˈdʒinjəs/","genuine":"/ˈdʒenjəwən/","german":"/ˈdʒɜrmən/","ghost":"/ɡoʊst/","giant":"/ˈdʒaɪənt/","girl":"/ɡɜrl/","girlfriend":"/ˈɡɜrlˌfrend/","glass":"/ɡlæs/","glory":"/ˈɡlɔri/","goal":"/ɡoʊl/","gold":"/ɡoʊld/","golden":"/ˈɡoʊldən/","golf":"/ɡɑlf/","goodbye":"/ˌɡʊdˈbaɪ/","gorgeous":"/ˈɡɔrdʒəs/","government":"/ˈɡʌvərmənt/","governor":"/ˈɡʌvərnər/","grace":"/ɡreɪs/","grant":"/ɡrænt/","grass":"/ɡræs/","grave":"/ɡreɪv/","gray":"/ɡreɪ/","greatly":"/ˈɡreɪtli/","gross":"/ɡroʊs/","grow":"/ɡroʊ/","growth":"/ɡroʊθ/","guarantee":"/ˌɡerənˈti/","guard":"/ɡɑrd/","guess":"/ɡes/","guidance":"/ˈɡaɪdəns/","guide":"/ɡaɪd/","gun":"/ɡʌn/","guy":"/ɡaɪ/","hair":"/her/","handle":"/ˈhændəl/","happiness":"/ˈhæpinəs/","hardly":"/ˈhɑrdli/","hardware":"/ˈhɑrˌdwer/","harm":"/hɑrm/","hat":"/hæt/","headquarters":"/ˈhedˌkwɔrtərz/","health":"/helθ/","healthy":"/ˈhelθi/","heavily":"/ˈhevəli/","heavy":"/ˈhevi/","height":"/haɪt/","hence":"/hens/","heritage":"/ˈherətədʒ/","hero":"/ˈhɪroʊ/","hide":"/haɪd/","highly":"/ˈhaɪli/","highway":"/ˈhaɪˌweɪ/","hill":"/hɪl/","hip":"/hɪp/","hire":"/ˈhaɪər/","historic":"/hɪˈstɔrɪk/","historical":"/hɪˈstɔrɪkəl/","history":"/ˈhɪstəri/","holiday":"/ˈhɑləˌdeɪ/","honey":"/ˈhʌni/","honor":"/ˈɑnər/","hook":"/hʊk/","hop":"/hɑp/","hopefully":"/ˈhoʊpfəli/","horrible":"/ˈhɔrəbəl/","horror":"/ˈhɔrər/","horse":"/hɔrs/","host":"/hoʊst/","household":"/ˈhaʊsˌhoʊld/","housing":"/ˈhaʊzɪŋ/","however":"/ˌhaʊˈevər/","human":"/ˈhjumən/","humanity":"/hjuˈmænɪti/","hundred":"/ˈhʌndrəd/","hunt":"/hʌnt/","hunter":"/ˈhʌntər/","husband":"/ˈhʌzbənd/","identify":"/aɪˈdentəˌfaɪ/","identity":"/aɪˈdentɪˌti/","idiot":"/ˈɪˌdiət/","illegal":"/ˌɪˈliɡəl/","illness":"/ˈɪlnəs/","image":"/ˈɪmədʒ/","imagine":"/ˌɪˈmædʒən/","immediate":"/ˌɪˈmiˌdiət/","immediately":"/ˌɪˈmiˌdiətli/","immigrant":"/ˈɪməɡrənt/","immigration":"/ˌɪməˈɡreɪʃən/","implementation":"/ˌɪmpləmenˈteɪʃən/","importance":"/ˌɪmˈpɔrtəns/","important":"/ˌɪmˈpɔrtənt/","impression":"/ˌɪmˈpreʃən/","impressive":"/ˌɪmˈpresɪv/","improvement":"/ˌɪmˈpruvmənt/","inch":"/ɪntʃ/","incident":"/ˈɪnsədənt/","income":"/ˈɪnˌkʌm/","increase":"/ˌɪnˈkris/","incredible":"/ˌɪnˈkredəbəl/","indeed":"/ˌɪnˈdid/","independence":"/ˌɪndɪˈpendəns/","independent":"/ˌɪndɪˈpendənt/","index":"/ˈɪndeks/","indicate":"/ˈɪndəˌkeɪt/","individual":"/ˌɪndəˈvɪdʒəwəl/","industrial":"/ˌɪnˈdʌstriəl/","industry":"/ˈɪndəstri/","infection":"/ˌɪnˈfekʃən/","influence":"/ˈɪnfluəns/","info":"/ˈɪnfoʊ/","inform":"/ˌɪnˈfɔrm/","information":"/ˌɪnfərˈmeɪʃən/","infrastructure":"/ˌɪnfrəˈstrʌktʃər/","initial":"/ˌɪˈnɪʃəl/","initially":"/ˌɪˈnɪʃəli/","initiative":"/ˌɪˈnɪʃətɪv/","injure":"/ˈɪndʒər/","injury":"/ˈɪndʒəri/","inner":"/ˈɪnər/","innocent":"/ˈɪnəsənt/","innovation":"/ˌɪnəˈveɪʃən/","input":"/ˈɪnˌpʊt/","insane":"/ˌɪnˈseɪn/","inspiration":"/ˌɪnspəˈreɪʃən/","inspire":"/ˌɪnˈspaɪr/","install":"/ˌɪnˈstɔl/","instance":"/ˈɪnstəns/","instant":"/ˈɪnstənt/","institution":"/ˌɪnstɪˈtuʃən/","instruction":"/ˌɪnˈstrʌkʃən/","instrument":"/ˈɪnstrəmənt/","integrate":"/ˈɪntəˌɡreɪt/","intellectual":"/ˌɪntəˈlektʃuəl/","intelligence":"/ˌɪnˈtelədʒəns/","intelligent":"/ˌɪnˈtelədʒənt/","intend":"/ˌɪnˈtend/","intense":"/ˌɪnˈtens/","intent":"/ˌɪnˈtent/","intention":"/ˌɪnˈtentʃən/","interaction":"/ˌɪntəˈrækʃən/","interested":"/ˈɪntrəstɪd/","interesting":"/ˈɪntrəstɪŋ/","interior":"/ˌɪnˈtɪriər/","internal":"/ˌɪnˈtɜrnəl/","interview":"/ˈɪntərˌvju/","introduction":"/ˌɪntrəˈdʌkʃən/","investigate":"/ˌɪnˈvestəˌɡeɪt/","investigation":"/ˌɪnˌvestəˈɡeɪʃən/","investment":"/ˌɪnˈvestmənt/","investor":"/ˌɪnˈvestər/","involve":"/ˌɪnˈvɑlv/","involvement":"/ˌɪnˈvɑlvmənt/","iron":"/ˈaɪərn/","island":"/ˈaɪlənd/","jail":"/dʒeɪl/","jazz":"/dʒæz/","joint":"/dʒɔɪnt/","joke":"/dʒoʊk/","journalist":"/ˈdʒɜrnələst/","journey":"/ˈdʒɜrni/","joy":"/dʒɔɪ/","judge":"/dʒʌdʒ/","judgment":"/ˈdʒʌdʒmənt/","jury":"/ˈdʒʊri/","justice":"/ˈdʒʌstəs/","kick":"/kɪk/","kill":"/kɪl/","killer":"/ˈkɪlər/","king":"/kɪŋ/","kingdom":"/ˈkɪŋdəm/","kiss":"/kɪs/","kitchen":"/ˈkɪtʃən/","knife":"/naɪf/","knight":"/naɪt/","knock":"/nɑk/","knowledge":"/ˈnɑlədʒ/","korean":"/ˌkɔˈriən/","lab":"/læb/","label":"/ˈleɪbəl/","labor":"/ˈleɪbər/","laboratory":"/ˈlæbrəˌtɔri/","lack":"/læk/","lady":"/ˈleɪdi/","land":"/lænd/","landscape":"/ˈlændˌskeɪp/","lane":"/leɪn/","language":"/ˈlæŋɡwədʒ/","largely":"/ˈlɑrdʒli/","latter":"/ˈlætər/","laugh":"/læf/","law":"/lɔ/","lawyer":"/ˈlɔjər/","layer":"/ˈleɪər/","leader":"/ˈlidər/","leadership":"/ˈlidərˌʃɪp/","least":"/list/","leather":"/ˈleðər/","legacy":"/ˈleɡəsi/","legal":"/ˈliɡəl/","legend":"/ˈledʒənd/","legislation":"/ˌledʒəˈsleɪʃən/","length":"/leŋkθ/","lesson":"/ˈlesən/","letter":"/ˈletər/","liberal":"/ˈlɪˌbʌrəl/","liberty":"/ˈlɪbərˌti/","license":"/ˈlaɪsəns/","lie":"/laɪ/","life":"/laɪf/","lift":"/lɪft/","lighting":"/ˈlaɪtɪŋ/","likely":"/ˈlaɪkli/","lip":"/lɪp/","literally":"/ˈlɪtərəli/","literary":"/ˈlɪtəˌreri/","literature":"/ˈlɪtərətʃər/","loan":"/loʊn/","locate":"/ˈloʊˌkeɪt/","logic":"/ˈlɑdʒɪk/","logo":"/ˈloʊɡoʊ/","loose":"/lus/","loss":"/lɔs/","luck":"/lʌk/","lucky":"/ˈlʌki/","luxury":"/ˈlʌɡʒəri/","lyrics":"/ˈlɪrɪks/","mad":"/mæd/","magazine":"/ˈmæɡəˌzin/","magic":"/ˈmædʒɪk/","mail":"/meɪl/","mainly":"/ˈmeɪnli/","maintain":"/meɪnˈteɪn/","maintenance":"/ˈmeɪntənəns/","majority":"/məˈdʒɔrəti/","makeup":"/ˈmeɪˌkʌp/","male":"/meɪl/","mall":"/mɔl/","man":"/mæn/","management":"/ˈmænədʒmənt/","manual":"/ˈmænjuəl/","manufacture":"/ˌmænjəˈfæktʃər/","manufacturer":"/ˌmænjəˈfæktʃərər/","market":"/ˈmɑrkət/","marriage":"/ˈmerɪdʒ/","marry":"/ˈmeri/","massive":"/ˈmæsɪv/","mate":"/meɪt/","material":"/məˈtɪriəl/","mature":"/məˈtʃʊr/","maybe":"/ˈmeɪbi/","mayor":"/ˈmeɪər/","meanwhile":"/ˈminˌwaɪl/","measure":"/ˈmeʒər/","meat":"/mit/","medical":"/ˈmedəkəl/","member":"/ˈmembər/","membership":"/ˈmembərˌʃɪp/","mental":"/ˈmentəl/","merely":"/ˈmɪrli/","metal":"/ˈmetəl/","method":"/ˈmeθəd/","middle":"/ˈmɪdəl/","midnight":"/ˈmɪdˌnaɪt/","mile":"/maɪl/","military":"/ˈmɪləˌteri/","mill":"/mɪl/","million":"/ˈmɪljən/","mining":"/ˈmaɪnɪŋ/","minister":"/ˈmɪnəstər/","ministry":"/ˈmɪnəstri/","minor":"/ˈmaɪnər/","minority":"/maɪˈnɔrəti/","mirror":"/ˈmɪrər/","mission":"/ˈmɪʃən/","mode":"/moʊd/","modern":"/ˈmɑdərn/","monitor":"/ˈmɑnətər/","monster":"/ˈmɑnstər/","monthly":"/ˈmʌnθli/","moral":"/ˈmɔrəl/","mortgage":"/ˈmɔrɡədʒ/","mostly":"/ˈmoʊstli/","mother":"/ˈmʌðər/","motion":"/ˈmoʊʃən/","mountain":"/ˈmaʊntən/","mouth":"/maʊθ/","movement":"/ˈmuvmənt/","multiple":"/ˈmʌltəpəl/","murder":"/ˈmɜrdər/","musical":"/ˈmjuzɪkəl/","mystery":"/ˈmɪstəri/","naked":"/ˈneɪkəd/","narrative":"/ˈnærətɪv/","nation":"/ˈneɪʃən/","native":"/ˈneɪtɪv/","natural":"/ˈnætʃərəl/","naturally":"/ˈnætʃərəli/","nearly":"/ˈnɪrli/","necessarily":"/ˌnesəˈserəli/","necessary":"/ˈnesəˌseri/","neck":"/nek/","negative":"/ˈneɡətɪv/","net":"/net/","network":"/ˈneˌtwɜrk/","newly":"/ˈnuli/","newspaper":"/ˈnuzˌpeɪpər/","normal":"/ˈnɔrməl/","normally":"/ˈnɔrməli/","north":"/nɔrθ/","northern":"/ˈnɔrðərn/","novel":"/ˈnɑvəl/","nuclear":"/ˈnukliər/","numerous":"/ˈnumərəs/","nurse":"/nɜrs/","nursing":"/ˈnɜrsɪŋ/","nut":"/nʌt/","object":"/əbˈdʒekt/","objective":"/əbˈdʒektɪv/","observe":"/əbˈzɜrv/","obtain":"/əbˈteɪn/","obvious":"/ˈɑbviəs/","obviously":"/ˈɑbviəsli/","occasion":"/əˈkeɪʒən/","occasionally":"/əˈkeɪʒənəli/","occupy":"/ˈɑkjəˌpaɪ/","occur":"/əˈkɜr/","odd":"/ɑd/","offensive":"/əˈfensɪv/","offering":"/ˈɔfərɪŋ/","officer":"/ˈɔfəsər/","official":"/əˈfɪʃəl/","officially":"/əˈfɪʃəli/","oil":"/ɔɪl/","old":"/oʊld/","olympic":"/oʊˈlɪmpɪk/","ongoing":"/ˈɑnˌɡoʊɪŋ/","operate":"/ˈɑpəˌreɪt/","operation":"/ˌɑpəˈreɪʃən/","operator":"/ˈɑpəˌreɪtər/","oppose":"/əˈpoʊz/","opposite":"/ˈɑpəzət/","opposition":"/ˌɑpəˈzɪʃən/","ordinary":"/ˈɔrdəˌneri/","organic":"/ɔrˈɡænɪk/","organization":"/ˌɔrɡənəˈzeɪʃən/","organize":"/ˈɔrɡəˌnaɪz/","origin":"/ˈɔrədʒən/","original":"/əˈrɪdʒənəl/","originally":"/əˈrɪdʒənəli/","outcome":"/ˈaʊtˌkʌm/","output":"/ˈaʊtˌpʊt/","outstanding":"/ˌaʊtˈstændɪŋ/","overall":"/ˈoʊvəˌrɔl/","overseas":"/ˈoʊvərˈsiz/","painful":"/ˈpeɪnfəl/","pair":"/per/","palace":"/ˈpæləs/","pan":"/pæn/","panel":"/ˈpænəl/","pants":"/pænts/","parent":"/ˈperənt/","parking":"/ˈpɑrkɪŋ/","parliament":"/ˈpɑrləmənt/","participant":"/pɑrˈtɪsəpənt/","participate":"/pɑrˈtɪsəˌpeɪt/","participation":"/pɑrˌtɪsəˈpeɪʃən/","particular":"/pərˈtɪkjələr/","particularly":"/ˌpɑrˈtɪkjələrli/","partly":"/ˈpɑrtli/","partner":"/ˈpɑrtnər/","partnership":"/ˈpɑrtnərˌʃɪp/","passenger":"/ˈpæsəndʒər/","passion":"/ˈpæʃən/","patient":"/ˈpeɪʃənt/","pattern":"/ˈpætərn/","payment":"/ˈpeɪmənt/","peace":"/pis/","peaceful":"/ˈpisfəl/","penalty":"/ˈpenəlti/","percent":"/pərˈsent/","percentage":"/pərˈsentədʒ/","perform":"/pərˈfɔrm/","performance":"/pərˈfɔrməns/","perhaps":"/pərˈhæps/","period":"/ˈpɪriəd/","permanent":"/ˈpɜrmənənt/","permission":"/pərˈmɪʃən/","personal":"/ˈpɜrsɪnəl/","personality":"/ˌpɜrsəˈnælɪti/","personnel":"/ˌpɜrsəˈnel/","petition":"/pəˈtɪʃən/","phase":"/feɪz/","philosophy":"/fəˈlɑsəfi/","photograph":"/ˈfoʊtəˌɡræf/","photographer":"/fəˈtɑɡrəfər/","phrase":"/freɪz/","physical":"/ˈfɪzɪkəl/","physically":"/ˈfɪzɪkəli/","physics":"/ˈfɪzɪks/","piece":"/pis/","pilot":"/ˈpaɪlət/","pin":"/pɪn/","pink":"/pɪŋk/","pitch":"/pɪtʃ/","plain":"/pleɪn/","plane":"/pleɪn/","planet":"/ˈplænət/","plastic":"/ˈplæstɪk/","player":"/ˈpleɪər/","plenty":"/ˈplenti/","plot":"/plɑt/","poetry":"/ˈpoʊətri/","police":"/pəˈlis/","political":"/pəˈlɪtəkəl/","politician":"/ˌpɑləˈtɪʃən/","politics":"/ˈpɑləˌtɪks/","pool":"/pul/","poor":"/pur/","population":"/ˌpɑpjəˈleɪʃən/","port":"/pɔrt/","position":"/pəˈzɪʃən/","positive":"/ˈpɑzətɪv/","possession":"/pəˈzeʃən/","pot":"/pɑt/","potentially":"/pəˈtenʃəli/","pound":"/paʊnd/","poverty":"/ˈpɑvərti/","power":"/ˈpaʊər/","powerful":"/ˈpaʊərfəl/","practical":"/ˈpræktəkəl/","praise":"/preɪz/","pray":"/preɪ/","prayer":"/prer/","precious":"/ˈpreʃəs/","pregnancy":"/ˈpreɡnənsi/","pregnant":"/ˈpreɡnənt/","premier":"/preˈmɪr/","preparation":"/ˌprepəˈreɪʃən/","prepare":"/priˈper/","presence":"/ˈprezəns/","present":"/ˈprezənt/","president":"/ˈprezəˌdent/","presidential":"/ˌprezəˈdenʃəl/","press":"/pres/","pretend":"/priˈtend/","prevent":"/prɪˈvent/","previously":"/ˈpriviəsli/","pride":"/praɪd/","primarily":"/praɪˈmerəli/","primary":"/ˈpraɪˌmeri/","princess":"/ˈprɪnses/","principal":"/ˈprɪnsəpəl/","prior":"/ˈpraɪər/","prison":"/ˈprɪzən/","prisoner":"/ˈprɪzənər/","prize":"/praɪz/","produce":"/prəˈdus/","producer":"/prəˈdusər/","product":"/ˈprɑdəkt/","production":"/prəˈdʌkʃən/","professional":"/prəˈfeʃənəl/","profile":"/ˈproʊˌfaɪl/","profit":"/ˈprɑfət/","program":"/ˈproʊˌɡræm/","programming":"/ˈproʊˌɡræmɪŋ/","progress":"/ˈprɑˌɡres/","progressive":"/prəˈɡresɪv/","promote":"/prəˈmoʊt/","promotion":"/prəˈmoʊʃən/","proof":"/pruf/","property":"/ˈprɑpərti/","proposal":"/prəˈpoʊzəl/","protect":"/prəˈtekt/","protection":"/prəˈtekʃən/","protest":"/ˈproʊˌtest/","prove":"/pruv/","provide":"/prəˈvaɪd/","psychology":"/saɪˈkɑlədʒi/","public":"/ˈpʌblɪk/","publication":"/ˌpʌblɪˈkeɪʃən/","publicly":"/ˈpʌblɪkli/","publish":"/ˈpʌblɪʃ/","pump":"/pʌmp/","punch":"/pʌntʃ/","punishment":"/ˈpʌnɪʃmənt/","purchase":"/ˈpɜrtʃəs/","pure":"/pjʊr/","purple":"/ˈpɜrpəl/","purpose":"/ˈpɜrpəs/","qualify":"/ˈkwɑləˌfaɪ/","quarter":"/ˈkwɔrtər/","quit":"/kwɪt/","race":"/reɪs/","radical":"/ˈrædəkəl/","radio":"/ˈreɪdiˌoʊ/","rail":"/reɪl/","railroad":"/ˈreɪlˌroʊd/","railway":"/ˈreɪlˌweɪ/","rally":"/ˈræli/","random":"/ˈrændəm/","rank":"/ræŋk/","rapid":"/ˈræpəd/","rapidly":"/ˈræpədli/","rare":"/rer/","rarely":"/ˈrerli/","rat":"/ræt/","rate":"/reɪt/","rating":"/ˈreɪtɪŋ/","ratio":"/ˈreɪʃiˌoʊ/","raw":"/rɑ/","reaction":"/riˈækʃən/","reader":"/ˈridər/","reality":"/ˌriˈæləˌti/","rear":"/rɪr/","reason":"/ˈrizən/","reasonable":"/ˈrizənəbəl/","recall":"/ˈriˌkɔl/","receive":"/rəˈsiv/","recent":"/ˈrisənt/","recently":"/ˈrisəntli/","recognition":"/ˌrekəɡˈnɪʃən/","recommendation":"/ˌrekəmənˈdeɪʃən/","record":"/ˈrekərd/","red":"/red/","reduce":"/rəˈdus/","reduction":"/rəˈdʌkʃən/","refer":"/rəˈfɜr/","reference":"/ˈrefərəns/","reflect":"/rɪˈflekt/","reform":"/rəˈfɔrm/","refuse":"/rəˈfjuz/","regard":"/rɪˈɡɑrd/","regardless":"/rəˈɡɑrdləs/","regime":"/rəˈʒim/","region":"/ˈridʒən/","regional":"/ˈridʒənəl/","register":"/ˈredʒɪstər/","registration":"/ˌredʒɪˈstreɪʃən/","regret":"/rəˈɡret/","regularly":"/ˈreɡjələrli/","regulation":"/ˌreɡjəˈleɪʃən/","reject":"/rɪˈdʒekt/","relate":"/rɪˈleɪt/","relation":"/riˈleɪʃən/","relative":"/ˈrelətɪv/","relatively":"/ˈrelətɪvli/","relax":"/rɪˈlæks/","release":"/riˈlis/","relevant":"/ˈreləvənt/","relief":"/rɪˈlif/","religion":"/rɪˈlɪdʒən/","religious":"/rɪˈlɪdʒəs/","rely":"/rɪˈlaɪ/","remain":"/rɪˈmeɪn/","remarkable":"/rɪˈmɑrkəbəl/","remind":"/riˈmaɪnd/","removal":"/rɪˈmuvəl/","remove":"/riˈmuv/","replace":"/ˌriˈpleɪs/","replacement":"/rɪˈpleɪsmənt/","reporter":"/rɪˈpɔrtər/","represent":"/ˌreprɪˈzent/","representation":"/ˌreprəzenˈteɪʃən/","representative":"/ˌreprəˈzentətɪv/","republic":"/riˈpʌblək/","reputation":"/ˌrepjəˈteɪʃən/","require":"/ˌriˈkwaɪər/","requirement":"/rɪˈkwaɪrmənt/","rescue":"/ˈreskju/","researcher":"/ˈrisərtʃər/","reserve":"/rɪˈzɜrv/","residence":"/ˈrezɪdəns/","resident":"/ˈrezɪdənt/","residential":"/ˌrezɪˈdenʃəl/","resistance":"/rɪˈzɪstəns/","resolution":"/ˌrezəˈluʃən/","resort":"/rɪˈzɔrt/","respectively":"/rɪˈspektɪvli/","respond":"/rɪˈspɑnd/","response":"/rɪˈspɑns/","responsibility":"/riˌspɑnsəˈbɪləti/","restriction":"/riˈstrɪkʃən/","retire":"/rɪˈtaɪr/","retirement":"/riˈtaɪərmənt/","reveal":"/rɪˈvil/","revenge":"/riˈvendʒ/","revenue":"/ˈrevəˌnu/","reverse":"/rɪˈvɜrs/","revolution":"/ˌrevəˈluʃən/","reward":"/rɪˈwɔrd/","rice":"/raɪs/","ride":"/raɪd/","ridiculous":"/rɪˈdɪkjələs/","rise":"/raɪz/","river":"/ˈrɪvər/","rock":"/rɑk/","rocket":"/ˈrɑkət/","roll":"/roʊl/","romance":"/roʊˈmæns/","romantic":"/roʊˈmæntɪk/","root":"/rut/","roughly":"/ˈrʌfli/","row":"/roʊ/","ruin":"/ˈruən/","rural":"/ˈrʊrəl/","sacrifice":"/ˈsækrəˌfaɪs/","safety":"/ˈseɪfti/","sake":"/seɪk/","sample":"/ˈsæmpəl/","sand":"/sænd/","satellite":"/ˈsætəˌlaɪt/","satisfy":"/ˈsætəsˌfaɪ/","scale":"/skeɪl/","scar":"/skɑr/","scary":"/ˈskeri/","scene":"/sin/","scheme":"/skim/","science":"/ˈsaɪəns/","scientific":"/ˌsaɪənˈtɪfɪk/","scientist":"/ˈsaɪəntɪst/","score":"/skɔr/","scream":"/skrim/","script":"/skrɪpt/","sea":"/si/","seal":"/sil/","search":"/sɜrtʃ/","secondary":"/ˈsekənˌderi/","secret":"/ˈsikrət/","secretary":"/ˈsekrəˌteri/","sector":"/ˈsektər/","secure":"/sɪˈkjʊr/","security":"/sɪˈkjʊrəti/","seed":"/sid/","seek":"/sik/","select":"/səˈlekt/","selection":"/səˈlekʃən/","self":"/self/","senior":"/ˈsinjər/","sentence":"/ˈsentəns/","separate":"/ˈsepərət/","sequence":"/ˈsikwəns/","server":"/ˈsɜrvər/","session":"/ˈseʃən/","settlement":"/ˈsetəlmənt/","several":"/ˈsevrəl/","severe":"/səˈvɪr/","shadow":"/ˈʃæˌdoʊ/","shake":"/ʃeɪk/","shape":"/ʃeɪp/","sheet":"/ʃit/","shift":"/ʃɪft/","shock":"/ʃɑk/","shoot":"/ʃut/","shore":"/ʃɔr/","shortly":"/ˈʃɔrtli/","shoulder":"/ˈʃoʊldər/","signal":"/ˈsɪɡnəl/","significant":"/səɡˈnɪfɪkənt/","significantly":"/sɪɡˈnɪfɪkəntli/","silence":"/ˈsaɪləns/","silent":"/ˈsaɪlənt/","silly":"/ˈsɪli/","silver":"/ˈsɪlvər/","similar":"/ˈsɪmələr/","similarly":"/ˈsɪmələrli/","simply":"/ˈsɪmpli/","sin":"/sɪn/","singer":"/ˈsɪŋər/","single":"/ˈsɪŋɡəl/","sir":"/sɜr/","sister":"/ˈsɪstər/","site":"/saɪt/","sixth":"/sɪksθ/","skill":"/skɪl/","sky":"/skaɪ/","slide":"/slaɪd/","slightly":"/ˈslaɪtli/","smart":"/smɑrt/","smell":"/smel/","smile":"/smaɪl/","snow":"/snoʊ/","society":"/səˈsaɪəti/","soft":"/sɑft/","software":"/ˈsɔfˌtwer/","soil":"/sɔɪl/","solar":"/ˈsoʊlər/","soldier":"/ˈsoʊldʒər/","solid":"/ˈsɑləd/","solution":"/səˈluʃən/","solve":"/sɑlv/","somehow":"/ˈsʌmˌhaʊ/","sometimes":"/səmˈtaɪmz/","somewhat":"/ˈsʌmˈwʌt/","son":"/sʌn/","soul":"/soʊl/","south":"/saʊθ/","space":"/speɪs/","spanish":"/ˈspænɪʃ/","specifically":"/spəˈsɪfɪkli/","speech":"/spitʃ/","speed":"/spid/","spin":"/spɪn/","spiritual":"/ˈspɪrɪˌtʃuəl/","spring":"/sprɪŋ/","square":"/skwer/","stability":"/stəˈbɪlɪti/","stable":"/ˈsteɪbəl/","stadium":"/ˈsteɪdiəm/","staff":"/stæf/","stage":"/steɪdʒ/","standard":"/ˈstændərd/","star":"/stɑr/","state":"/steɪt/","statement":"/ˈsteɪtmənt/","status":"/ˈstætəs/","steady":"/ˈstedi/","steam":"/stim/","steel":"/stil/","stem":"/stem/","stone":"/stoʊn/","storage":"/ˈstɔrədʒ/","storm":"/stɔrm/","straight":"/streɪt/","strange":"/streɪndʒ/","strategic":"/strəˈtidʒɪk/","strategy":"/ˈstrætədʒi/","street":"/strit/","strong":"/strɔŋ/","strongly":"/ˈstrɔŋli/","studio":"/ˈstudiˌoʊ/","stupid":"/ˈstupəd/","subsequent":"/ˈsʌbsəkwənt/","substantial":"/səbˈstænʃəl/","succeed":"/səkˈsid/","successful":"/səkˈsesfəl/","successfully":"/səkˈsesfəli/","sudden":"/ˈsʌdən/","suddenly":"/ˈsʌdənli/","suffer":"/ˈsʌfər/","sufficient":"/səˈfɪʃənt/","suit":"/sut/","suitable":"/ˈsutəbəl/","sum":"/sʌm/","summary":"/ˈsʌməri/","summit":"/ˈsʌmət/","superior":"/suˈpɪriər/","supply":"/səˈplaɪ/","support":"/səˈpɔrt/","supporter":"/səˈpɔrtər/","suppose":"/səˈpoʊz/","surely":"/ˈʃʊrli/","surface":"/ˈsɜrfəs/","surround":"/səˈraʊnd/","survey":"/ˈsɜrveɪ/","survival":"/sərˈvaɪvəl/","survive":"/sərˈvaɪv/","suspend":"/səˈspend/","swear":"/swer/","swing":"/swɪŋ/","symbol":"/ˈsɪmbəl/","system":"/ˈsɪstəm/","tail":"/teɪl/","tale":"/teɪl/","talent":"/ˈtælənt/","tall":"/tɔl/","tank":"/tæŋk/","tape":"/teɪp/","target":"/ˈtɑrɡət/","task":"/tæsk/","tax":"/tæks/","teacher":"/ˈtitʃər/","tear":"/tɪr/","technique":"/tekˈnik/","teen":"/tin/","telephone":"/ˈteləˌfoʊn/","television":"/ˈteləˌvɪʒən/","temperature":"/ˈtemprətʃər/","temporary":"/ˈtempəˌreri/","terminal":"/ˈtɜrmənəl/","territory":"/ˈterɪˌtɔri/","testing":"/ˈtestɪŋ/","theater":"/ˈθiətər/","theme":"/θim/","theory":"/ˈθɪri/","therefore":"/ˈðerˌfɔr/","thick":"/θɪk/","third":"/θɜrd/","thousand":"/ˈθaʊzənd/","threat":"/θret/","threaten":"/ˈθretən/","throughout":"/θruˈaʊt/","thus":"/ðʌs/","tie":"/taɪ/","tiger":"/ˈtaɪɡər/","tiny":"/ˈtaɪni/","tissue":"/ˈtɪsˌju/","title":"/ˈtaɪtəl/","ton":"/tʌn/","tool":"/tul/","tooth":"/tuθ/","totally":"/ˈtoʊtəli/","tough":"/tʌf/","tour":"/tʊr/","tournament":"/ˈtʊrnəmənt/","toy":"/tɔɪ/","trading":"/ˈtreɪdɪŋ/","tradition":"/trəˈdɪʃən/","traditional":"/trəˈdɪʃənəl/","trailer":"/ˈtreɪlər/","transition":"/trænˈzɪʃən/","translation":"/trænzˈleɪʃən/","transmission":"/trænˈsmɪʃən/","transport":"/trænˈspɔrt/","transportation":"/ˌtrænspərˈteɪʃən/","treaty":"/ˈtriti/","tree":"/tri/","trend":"/trend/","trial":"/ˈtraɪəl/","trick":"/trɪk/","triple":"/ˈtrɪpəl/","troop":"/trup/","truck":"/trʌk/","true":"/tru/","truly":"/ˈtruli/","trust":"/trʌst/","truth":"/truθ/","tube":"/tub/","twin":"/twɪn/","type":"/taɪp/","typical":"/ˈtɪpəkəl/","typically":"/ˈtɪpɪkli/","ugly":"/ˈʌɡli/","ultimate":"/ˈʌltəmət/","ultimately":"/ˈʌltəmətli/","unable":"/əˈneɪbəl/","uncle":"/ˈʌŋkəl/","underground":"/ˈʌndərˌɡraʊnd/","unfortunately":"/ənˈfɔrtʃənətli/","uniform":"/ˈjunəˌfɔrm/","union":"/ˈjunjən/","unique":"/juˈnik/","unit":"/ˈjunət/","universal":"/ˌjunəˈvɜrsəl/","universe":"/ˈjunəˌvɜrs/","university":"/ˌjunəˈvɜrsəti/","unknown":"/ənˈnoʊn/","unlikely":"/ənˈlaɪkli/","unusual":"/ənˈjuˌʒuəl/","upcoming":"/ˈʌpˌkʌmɪŋ/","upset":"/əpˈset/","urban":"/ˈɜrbən/","useful":"/ˈjusfəl/","user":"/ˈjuzər/","valuable":"/ˈvæljəbəl/","value":"/ˈvælju/","variety":"/vəˈraɪəti/","various":"/ˈveriəs/","vast":"/væst/","vehicle":"/ˈvihɪkəl/","version":"/ˈvɜrʒən/","versus":"/ˈvɜrsəs/","veteran":"/ˈvetərən/","vice":"/vaɪs/","victim":"/ˈvɪktəm/","victory":"/ˈvɪktəri/","village":"/ˈvɪlədʒ/","violence":"/ˈvaɪələns/","violent":"/ˈvaɪələnt/","virtual":"/ˈvɜrtʃuəl/","visible":"/ˈvɪzəbəl/","vision":"/ˈvɪʒən/","visit":"/ˈvɪzɪt/","visitor":"/ˈvɪzɪtər/","vital":"/ˈvaɪtəl/","volume":"/ˈvɑljum/","volunteer":"/ˌvɑlənˈtɪr/","vote":"/voʊt/","voter":"/ˈvoʊtər/","wage":"/weɪdʒ/","war":"/wɔr/","ward":"/wɔrd/","warn":"/wɔrn/","warrior":"/ˈwɔriər/","waste":"/weɪst/","wave":"/weɪv/","weak":"/wik/","wealth":"/welθ/","weapon":"/ˈwepən/","wedding":"/ˈwedɪŋ/","welfare":"/ˈwelˌfer/","western":"/ˈwestərn/","white":"/waɪt/","wide":"/waɪd/","widely":"/ˈwaɪdli/","wife":"/waɪf/","wild":"/waɪld/","wildlife":"/ˈwaɪldˌlaɪf/","win":"/wɪn/","wind":"/waɪnd/","wing":"/wɪŋ/","winner":"/ˈwɪnər/","wire":"/ˈwaɪər/","wisdom":"/ˈwɪzdəm/","wise":"/waɪz/","witness":"/ˈwɪtnəs/","woman":"/ˈwʊmən/","wonderful":"/ˈwʌndərfəl/","wood":"/wʊd/","wooden":"/ˈwʊdən/","worker":"/ˈwɜrkər/","worldwide":"/ˈwɜrlˈdwaɪd/","worship":"/ˈwɜrʃəp/","worst":"/wɜrst/","worthy":"/ˈwɜrði/","wound":"/wund/","writer":"/ˈraɪtər/","yard":"/jɑrd/","yellow":"/ˈjeloʊ/","young":"/jʌŋ/","youth":"/juθ/"});
 for (const [w, i] of Object.entries(IPA)) if (WORDS[w]) WORDS[w].ipa = i;
+
+/* Context-reviewed additions from the app's listening scripts and alternative answers.
+   Frequency and IPA are omitted when they have not been independently checked. */
+[
+ ["visa","명사","비자", "visas"], ["meantime","명사","그동안", ""],
+ ["mechanical","형용사","기계의", ""], ["baggage","명사","수하물", ""],
+ ["correction","명사","정정, 수정", "corrections"], ["toiletry","명사","세면도구", "toiletries"],
+ ["reimburse","동사","비용을 돌려주다", "reimbursed reimburses reimbursing"], ["quid","명사","파운드(영국 구어)", ""],
+ ["wreck","명사","사고, 잔해", "wrecks"], ["surcharge","명사","추가 요금", "surcharges"],
+ ["lockbox","명사","잠금 보관함", "lockboxes"], ["digit","명사","숫자, 자릿수", "digits"], ["backwards","부사","거꾸로", ""],
+ ["typo","명사","오타", "typos"], ["almond","명사","아몬드", "almonds"],
+ ["ounce","명사","온스", "ounces"], ["mailroom","명사","우편물 취급실", "mailrooms"],
+ ["rooftop","명사","옥상", "rooftops"], ["paperwork","명사","서류 작업", ""],
+ ["monorail","명사","모노레일", "monorails"], ["southbound","형용사","남쪽으로 향하는", ""],
+ ["northbound","형용사","북쪽으로 향하는", ""], ["buddy","명사","친구, 자네", "buddies"],
+ ["cord","명사","줄, 끈", "cords"], ["onboarding","명사","신입 적응 과정", ""],
+ ["payroll","명사","급여 지급 업무", ""], ["lobby","명사","로비", "lobbies"],
+ ["taco","명사","타코", "tacos"], ["speakerphone","명사","스피커폰", "speakerphones"],
+ ["cancellation","명사","취소", "cancellations"], ["wifi","명사","와이파이", ""],
+ ["pseudoephedrine","명사","슈도에페드린", ""], ["downstairs","부사","아래층에", ""],
+ ["skim","동사","훑어보다", "skims skimmed skimming"], ["slight","형용사","약간의", ""],
+ ["brilliant","형용사","훌륭한 · (영국 구어) 좋아요", ""], ["scan","동사","스캔하다, 살펴보다", "scans scanned scanning"],
+ ["nope","감탄사","아니", ""], ["though","접속사·부사","~이지만 · 그렇지만", ""],
+ ["hometown","명사","고향", "hometowns"], ["housemate","명사","같이 사는 사람", "housemates"],
+ ["voicemail","명사","음성 사서함 · 음성 메시지", "voicemails"], ["newcomer","명사","새로 온 사람", "newcomers"],
+ ["bedtime","명사","잠자리에 드는 시간", ""], ["iceberg","명사","빙산", "icebergs"], ["oyster","명사","굴", "oysters"],
+ ["politely","부사","정중하게", ""], ["dietary","형용사","식사의, 식단의", ""],
+ ["memorable","형용사","기억에 남는", ""], ["repetitive","형용사","반복적인", ""],
+ ["stranger","명사","낯선 사람", "strangers"], ["tourism","명사","관광", ""],
+ ["unanswered","형용사","답을 받지 못한", ""], ["ungrateful","형용사","감사할 줄 모르는", ""],
+ ["unpopular","형용사","인기가 없는", ""], ["across","전치사·부사","가로질러, 건너편에", ""],
+ ["realistically","부사","현실적으로", ""], ["fob","명사","출입용 전자 키", "fobs"],
+ ["meter","명사","미터, 계량기", "meters"], ["overdo","동사","지나치게 하다", "overdoes overdid overdone"],
+ ["unlock","동사","자물쇠를 열다, 잠금을 풀다", "unlocks unlocked unlocking"],
+ ["nip","동사","잠깐 빨리 가다", "nips nipped nipping"],
+ ["april","명사","4월", ""], ["june","명사","6월", ""], ["march","명사","3월", ""],
+ ["wednesday","명사","수요일", "wednesdays"],
+ ["till","전치사·접속사","~까지", ""], ["meds","명사","약(구어)", ""],
+ ["zero","수사","영, 0", ""], ["sixteen","수사","열여섯", ""], ["eighteen","수사","열여덟", ""],
+ ["twenty","수사","스물", ""], ["thirty","수사","서른", ""], ["forty","수사","마흔", ""],
+ ["fifty","수사","쉰", ""], ["sixty","수사","예순", ""], ["seventy","수사","일흔", ""]
+].forEach(([w,pos,ko,forms])=>{ if (!WORDS[w]) { W(w,pos,ko,3,{f:forms}); WORDS[w].ipaOptional = true; WORDS[w].frequencyUnknown = true; } });
+[["hurt","hurting"],["sprain","sprained"],["screen","screens"],["receipt","receipts"],
+ ["door","doors"],["digit","digits"],["elevator","elevators"],["show","showed"],
+ ["stand","stood"],["skip","skips"],["stop","stops"],["book","booked"],
+ ["shock","shocked"],["push","pushed"],["want","wanted"]].forEach(([w,form])=>{
+  if (WORDS[w] && !WORDS[w].forms.includes(form)) WORDS[w].forms.push(form);
+});

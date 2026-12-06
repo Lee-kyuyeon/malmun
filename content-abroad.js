@@ -158,7 +158,7 @@ const EPISODES = [
      ["$9.25", "그건 두 번째 상자의 할인된 값일 뿐이다."]],
     tip:"twenty-seven seventy-five = 27.75. 숫자 여러 개가 연달아 나올 때는 for both(둘 합쳐서) 뒤의 숫자가 답이에요."},
    {place:"계산대", ctx:"보험 카드를 내밀었다. 직원이 화면을 보며 미간을 찌푸린다.",
-    lines:[{who:"tech", en:"Hmm, so it's saying your plan isn't active till the first of the month, so today you'd be paying the cash price. You can submit the receipt afterwards, but honestly, for something this cheap, it's barely worth the paperwork.", ko:"음, 보험이 다음 달 1일부터 적용된다고 나오네요. 그래서 오늘은 일반 가격으로 내셔야 해요. 나중에 영수증으로 청구할 수는 있는데, 솔직히 이렇게 싼 건 서류 작업할 가치도 거의 없어요."}],
+    lines:[{who:"tech", en:"Hmm, so it's saying your plan isn't active till the first of the month, so today you'd be paying the cash price. You can submit the receipt afterwards, but honestly, for something this cheap, it's barely worth the paperwork.", ko:"음, 보험이 1일이 돼야 적용된다고 나오네요. 그래서 오늘은 일반 가격으로 내셔야 해요. 나중에 영수증으로 청구할 수는 있는데, 솔직히 이렇게 싼 건 서류 작업할 가치도 거의 없어요."}],
     q:"직원이 넌지시 하는 말은?", keys:["barely worth","paperwork"],
     opts:[["Claiming the money back probably isn't worth the effort", true],
      ["The insurance will cover today's purchase", "보험 적용을 우겼다가 뒤에 선 줄이 길어졌다. 아직 적용 전이다."],

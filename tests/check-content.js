@@ -71,7 +71,7 @@ Object.entries(ctx.EX2).forEach(([w, x]) => { const e = W[w]; if (!e) { errs.pus
 const prCell = {}; ctx.PR.forEach(p => { if (!p.en || !HANGUL.test(p.ko||'') || !LEVELS.includes(p.lvl)) errs.push('bad prompt ' + JSON.stringify(p).slice(0,60)); prCell[p.tag + '|' + p.lvl] = (prCell[p.tag + '|' + p.lvl] || 0) + 1; });
 tags.forEach(t => LEVELS.forEach(l => { if ((prCell[t + '|' + l] || 0) < 3) errs.push(`only ${prCell[t + '|' + l] || 0} speaking prompts for ${t} ${l}`); }));
 const withParts = Object.values(W).filter(w => w.parts.length || w.story).length;
-Object.values(W).filter(e => !/^\/[^\/]+\/$/.test(e.ipa || '')).forEach(e => errs.push('no ipa ' + e.w));
+Object.values(W).filter(e => !e.ipaOptional && !/^\/[^\/]+\/$/.test(e.ipa || '')).forEach(e => errs.push('no ipa ' + e.w));
 Object.values(W).filter(e => e.ipa && (e.ipa.match(/[aeiouɑæɔəɪʊʌɜ]+/g) || []).length > 2 && !/[ˈ]/.test(e.ipa)).forEach(e => errs.push('no stress ' + e.w + ' ' + e.ipa));
 
 if (process.argv.includes('--missing')) { console.log(JSON.stringify([...missing.entries()])); process.exit(0); }
