@@ -172,8 +172,8 @@ function openShop(){
 /* ---------- small game widgets ---------- */
 function missionsCard(compact){
   const d = ensureDaily(); const box = h("section",{class:"card-s",id:"missions"});
-  box.append(h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"오늘의 미션"), h("span",{class:"chip"+(d.done.length===d.missions.length?" ok":"")}, `${d.done.length}/${d.missions.length}`)));
-  d.missions.forEach(m => { const cur = Math.min(m.n, d.counts[m.ev]||0), ok = d.done.includes(m.id);
+  box.append(h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"추가 미션"), h("span",{class:"chip"}, "선택")));
+  d.missions.filter(m=>m.id !== "session").forEach(m => { const cur = Math.min(m.n, d.counts[m.ev]||0), ok = d.done.includes(m.id);
     const destination = ({words:"#words", talk:"#talk", repair:"#talk", speakout:"#speak", abroad:"#abroad"})[m.id] || "#learn";
     const go = !ok ? h("button",{class:"mission-go",type:"button","aria-label":missionLabel(m)+" 연습하기",onclick:()=>{ if (destination === "#learn") resumeSessionNext = !!S.pendingSession; location.hash=destination; }},"연습") : "";
     box.append(h("div",{class:"mrow"+(ok?" done":""),"data-m":m.id}, h("span",{class:"ck","aria-hidden":"true"}, ok?"✓":""), h("span",{class:"mt"}, missionLabel(m) + (m.id === "session" ? "" : " · 선택"), " ", go), h("span",{class:"mv"}, `${cur}/${m.n}`),
@@ -243,7 +243,6 @@ function updateTabBadges(){
   const set = (tab, val, dot) => { const a = document.querySelector(`nav.tabs a[data-tab="${tab}"]`); if (!a) return; a.querySelectorAll(".tbadge").forEach(x=>x.remove());
     if (val) a.append(h("span",{class:"tbadge"+(dot?" dot":""),"aria-label":dot?"새 소식":`복습 ${val}개`}, dot ? "" : String(Math.min(99,val)))); };
   if (!S.onboarded) return;
-  set("course", dueList().length);
   const d = S.daily && S.daily.day === dayKey() ? S.daily : null;
   set("me", Object.keys(S.badges||{}).some(b=>!(S.badgesSeen||[]).includes(b)) ? 1 : 0, true);
   set("home", d && d.done.includes("session") && !d.chest ? 1 : 0, true);

@@ -18,7 +18,10 @@ function route(){
   else if (cafeTalk) viewTalk(app, "카페·식당");
   else VIEWS[v](app);
   window.scrollTo(0,0); updateTabBadges(); updateAppBadge();
-  if (v === "home" || v === "me" || v === "course") setTimeout(()=>{ if (!inSession()) flushCelebration(); }, 450);
+  if (v === "home" || v === "me" || v === "course") setTimeout(()=>{
+    const current = (location.hash || "#home").slice(1);
+    if (current === v && !inSession()) flushCelebration();
+  }, 450);
 }
 window.addEventListener("hashchange", () => { stopDict(); session = null; if (talk) talk.active = false; route(); });
 const MASCOT_NAME = "앵두";

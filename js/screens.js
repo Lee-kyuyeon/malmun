@@ -127,11 +127,22 @@ function viewPlacement(app){
 }
 
 /* ---------- COURSE: the learning path ---------- */
+function viewExplore(app){
+  app.append(h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"자유롭게 골라요"), h("h1",{class:"title"},"학습 둘러보기"))));
+  app.append(h("p",{class:"muted"},"오늘의 기본 학습은 홈에서 시작해요. 여기서는 원하는 코스나 추가 연습을 골라 보세요."));
+  const links = [
+    ["course","코스 살펴보기","수준과 상황별 단원을 순서대로 학습해요", "#course"],
+    ["listen","듣기 연습","해외살이 이야기에서 듣고 이해해요", "#abroad"],
+    ["talk","말하기 연습","상황을 골라 대화하며 표현을 써 봐요", "#talk"]
+  ];
+  links.forEach(([id,title,description,url]) => app.append(h("a",{class:"cta alt explore-link",href:url,"data-explore":id},
+    h("div",{}, h("b",{},title), h("span",{},description)), h("span",{class:"arrow","aria-hidden":"true"},"→"))));
+}
 function viewCourse(app){
   const {units} = buildCurriculum();
   const head = h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"내 코스"), h("h1",{class:"title"},"한 단원씩, 입에 붙이기")), h("span",{class:"lvl-badge"}, myLevel()));
   app.append(head);
-  app.append(h("p",{class:"muted"}, S.placement ? `진단 결과 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작했어요. 아래 단원은 건너뛰었지만 언제든 복습할 수 있어요.` : "아직 실력 진단 전이라 B1(중급)부터 시작해요. 진단하면 내 레벨에 맞는 단원부터 열려요."),
+  app.append(h("p",{class:"muted"}, S.placement ? `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 아래 단원도 언제든 복습할 수 있어요.` : `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 실력 진단으로 시작 수준을 추천받을 수도 있어요.`),
     h("div",{class:"row"}, h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#placement"; }}, S.placement ? "실력 다시 진단" : "실력 진단하기")));
   { const cu = currentUnit(), ready = speakReady(cu);
     app.append(h("button",{class:"cta alt","data-open":"speak",type:"button",onclick:()=>{ speakUnitNext = cu.id; location.hash = "#speak"; }},
