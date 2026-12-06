@@ -69,13 +69,14 @@ async function renderSetup(box, onReady){
   };
 }
 /* A short guided exchange works on devices that cannot load an AI model. */
-function viewGuidedTalk(app){
-  setFocusMode(true);
-  const turns = [
+const GUIDED_TURNS = [
     {prompt:"Hi! What would you like?", ko:"무엇을 주문하시겠어요?", options:[["Can I have a coffee, please?",true],["Where is the station?",false],["I have a reservation.",false]], reply:"Sure! What size?"},
     {prompt:"What size would you like?", ko:"어떤 크기로 드릴까요?", options:[["A small one, please.",true],["It's next to the bank.",false],["At seven o'clock.",false]], reply:"A small coffee. For here or to go?"},
     {prompt:"For here or to go?", ko:"매장에서 드시나요, 포장하시나요?", options:[["To go, please.",true],["I'm from Seoul.",false],["It is Monday.",false]], reply:"To go. Here you are!"}
-  ];
+];
+function viewGuidedTalk(app){
+  setFocusMode(true);
+  const turns = GUIDED_TURNS;
   let i = 0;
   function draw(){
     app.replaceChildren(h("div",{class:"topbar"}, h("button",{class:"x","aria-label":"연습 그만하기",onclick:()=>{ location.hash="#talk"; }},"×"),

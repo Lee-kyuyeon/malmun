@@ -34,7 +34,10 @@ const FUNC_WORDS = new Set("i me my mine you your yours we our us he him his she
  ["schedule","schedules"],["subject","subjects"],["relationship","relationships"],
  ["ask","asked"],["buy","bought"],["teach","taught"],["watch","watched"],
  ["plan","planned"],["skip","skipped"],["cancel","cancelled"],["drink","drinking"],
- ["eat","eating"],["include","including"],["sound","sounding"],["wear","wearing"]].forEach(([w,form])=>{
+ ["eat","eating"],["include","including"],["sound","sounding"],["wear","wearing"],
+ ["affect","affects"],["algorithm","algorithms"],["team","teams"],["tip","tips"],
+ ["phone","phones"],["store","stores"],["fine","fined"],["flag","flagged"],
+ ["cover","covers"],["switch","switching"],["post","posting"]].forEach(([w,form])=>{
   if (WORDS[w] && !WORDS[w].forms.includes(form)) WORDS[w].forms.push(form);
 });
 const WORD_FORM = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => WORD_FORM.set(f, w)));

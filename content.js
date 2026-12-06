@@ -8,7 +8,7 @@ const DECK = [
  {id:"c03",tag:"카페·식당",lvl:"A1",en:"To go, please.",ko:"포장이요.",alts:[],note:"매장에서 먹으면 For here, please."},
  {id:"c04",tag:"카페·식당",lvl:"A2",en:"Could I get the check, please?",ko:"계산서 주시겠어요?",alts:["Can I get the check, please?","Could we get the check, please?","Can we get the check, please?"],note:"영국에서는 the bill."},
  {id:"c05",tag:"카페·식당",lvl:"A2",en:"I'll have what she's having.",ko:"저분이 드시는 걸로 할게요.",alts:[],note:"I'll have ~ 는 주문 확정 표현."},
- {id:"c06",tag:"카페·식당",lvl:"A1",en:"Is this seat taken?",ko:"여기 자리 있나요?",alts:["Is this seat free?"],note:"taken = 이미 누가 앉은."},
+ {id:"c06",tag:"카페·식당",lvl:"A1",en:"Is this seat taken?",ko:"이 자리 누가 쓰고 있나요?",alts:[],note:"taken은 이미 누가 쓰는 자리라는 뜻이에요. Is this seat free?는 빈자리인지 묻는 말이라 yes와 no의 의미가 반대예요."},
  {id:"c07",tag:"스몰토크",lvl:"A1",en:"How's it going?",ko:"잘 지내?",alts:[],note:"대답은 Pretty good, you? 처럼 짧게."},
  {id:"c08",tag:"스몰토크",lvl:"A1",en:"Long time no see.",ko:"오랜만이야.",alts:[],note:"문법보다 덩어리로 외우는 대표 표현."},
  {id:"c09",tag:"스몰토크",lvl:"A2",en:"What have you been up to?",ko:"요즘 뭐 하고 지냈어?",alts:[],note:"be up to = ~을 하며 지내다."},
@@ -79,7 +79,7 @@ const DECK = [
  {id:"c73",tag:"카페·식당",lvl:"A2",en:"Could we see the menu, please?",ko:"메뉴판 좀 볼 수 있을까요?",alts:["Can we see the menu, please?","Could we have the menu, please?"],note:""},
  {id:"c74",tag:"카페·식당",lvl:"B1",en:"What would you recommend?",ko:"뭘 추천하세요?",alts:["What do you recommend?"],note:"고민될 땐 점원에게 넘기기."},
  {id:"c75",tag:"카페·식당",lvl:"B1",en:"I'm allergic to peanuts.",ko:"땅콩 알레르기가 있어요.",alts:[],note:"allergic to + 음식."},
- {id:"c76",tag:"카페·식당",lvl:"B1",en:"Could we split the bill?",ko:"따로 계산할 수 있을까요?",alts:["Can we split the bill?","Could we split the check?"],note:""},
+ {id:"c76",tag:"카페·식당",lvl:"B1",en:"Could we split the bill?",ko:"계산서를 나눠 낼 수 있을까요?",alts:["Can we split the bill?","Could we split the check?"],note:"split the bill은 각자 낼 수도 있고 금액을 나눠 낼 수도 있어요."},
  {id:"c77",tag:"카페·식당",lvl:"B1",en:"I think there's a mistake on the bill.",ko:"계산서에 착오가 있는 것 같아요.",alts:[],note:"I think 로 시작해 부드럽게 지적."},
  {id:"c78",tag:"카페·식당",lvl:"B2",en:"This isn't quite what I ordered.",ko:"제가 주문한 거랑 좀 다른데요.",alts:[],note:"not quite = 딱 그건 아닌."},
  {id:"c79",tag:"카페·식당",lvl:"B2",en:"Could you go easy on the salt?",ko:"소금은 조금만 넣어 주실래요?",alts:["Can you go easy on the salt?"],note:"go easy on = 적게 쓰다."},
@@ -704,7 +704,7 @@ DECK.push(
  C("여행","B2","I've caught the travel bug.","여행에 푹 빠져 버렸어.",[],"travel bug = 여행병."),
  C("여행","B2","Let's travel light this time.","이번엔 짐 가볍게 다니자."),
  /* 직장·면접 */
- C("직장·면접","A1","Nice to work with you.","함께 일하게 돼서 반가워요.",["Nice working with you."]),
+ C("직장·면접","A1","Nice to work with you.","함께 일하게 돼서 반가워요.",[],"Nice working with you.는 함께 일한 뒤 즐거웠다고 말할 때 쓸 수 있어요."),
  C("직장·면접","A1","Where is the meeting room?","회의실이 어디예요?",[]),
  C("직장·면접","A1","Can I help you?","도와드릴까요?",["How can I help you?"]),
  C("직장·면접","A1","Thank you for waiting.","기다려 주셔서 감사합니다.",["Thanks for waiting."]),
@@ -854,7 +854,7 @@ DECK.push(
  C("쇼핑","A2","Can you deliver it?","배달돼요?"),
  C("쇼핑","A2","The line is so long.","줄이 너무 길다."),
  C("쇼핑","A2","I paid too much for this.","이거 너무 비싸게 샀어."),
- C("쇼핑","A2","How long is the sale?","세일은 언제까지예요?"),
+ C("쇼핑","A2","How long is the sale?","세일 기간이 얼마나 되나요?"),
  C("쇼핑","A2","It's not my style.","내 스타일이 아니야."),
  C("쇼핑","B1","Could I pay in installments?","할부로 결제할 수 있을까요?",["Can I pay in installments?"]),
  C("쇼핑","B1","I think I was overcharged.","돈이 더 결제된 것 같아요."),
@@ -1265,7 +1265,7 @@ DECK.push(
  C("카페·식당","C1","Let's book well in advance; it fills up quickly.","금방 차니까 넉넉히 미리 예약하자."),
  C("카페·식당","C1","I'll leave the wine pairing entirely up to you.","와인 페어링은 전적으로 맡길게요."),
  C("카페·식당","C1","That's not to say the food was bad, just overpriced.","음식이 별로였다는 건 아니고, 가격이 너무 비쌌다는 거야.",[],"That's not to say ~ = ~라는 뜻은 아니다."),
- C("카페·식당","C1","Could we possibly get a table that's a little more private?","혹시 좀 더 조용한 자리가 있을까요?"),
+ C("카페·식당","C1","Could we possibly get a table that's a little more private?","혹시 좀 더 프라이빗한 자리가 있을까요?"),
  C("카페·식당","C1","The atmosphere more than makes up for the prices.","분위기가 가격을 충분히 만회하고도 남아."),
  C("카페·식당","C1","I'm trying to be mindful of what I eat these days.","요즘 먹는 걸 신경 쓰려고 해."),
  C("카페·식당","C1","Shall we settle up and head somewhere for dessert?","계산하고 디저트 먹으러 다른 데 갈까?"),
@@ -1823,11 +1823,11 @@ W("carousel","명사","회전목마, (공항) 수하물 컨베이어",3,{s:"빙�
 W("cash","명사","현금",2);
 W("catch","동사","잡다 · (catch up) 근황을 나누다",1,{f:"caught"});
 W("celebrate","동사","축하하다",2,{f:"celebrating",p:"celebr=많이 모인|ate=하다",s:"사람들이 많이 모여 떠들썩하게 기리다"});
-W("change","동사","바꾸다",1);
-W("charge","동사","(요금을) 청구하다",2,{f:"charged"});
+W("change","동사·명사","바꾸다, 변화, 거스름돈",1);
+W("charge","동사·명사","(요금을) 청구하다, 충전하다, 요금",2,{f:"charged"});
 W("charger","명사","충전기",2,{p:"charge=채우다|er=~하는 것",s:"전기를 채워(charge) 주는 것"});
 W("chat","명사·동사","수다, 채팅",2);
-W("check","명사","계산서, 확인",1);
+W("check","동사·명사","확인하다, 확인, 계산서",1);
 W("circle","동사","돌다 · (circle back) 다시 다루다",2,{s:"한 바퀴 빙 돌아 원래 주제로 돌아오다"});
 W("cold","명사·형용사","감기, 추운",1);
 W("come","동사","오다 · (come up) 갑자기 생기다",1,{f:"comes coming"});
@@ -1932,7 +1932,7 @@ W("learn","동사","배우다",1,{f:"learned learning"});
 W("lease","명사","임대 계약",3);
 W("leave","동사","남기다, 떠나다",1);
 W("lecture","명사","강의",2,{p:"lect=읽다|ure=~것",s:"중세 대학에선 교수가 책을 소리 내어 읽어(lect) 주는 것이 강의였다"});
-W("light","명사","불, 전등",1);
+W("light","명사·형용사","불, 전등, 가벼운",1);
 W("link","명사","링크",2);
 W("little","형용사","조금, 작은",1);
 W("long","형용사","긴",1);
@@ -1953,7 +1953,7 @@ W("meeting","명사","회의",1);
 W("menu","명사","메뉴",2);
 W("message","명사","메시지",1);
 W("mild","형용사","가벼운, 순한",3);
-W("miss","동사","놓치다",1,{f:"missed"});
+W("miss","동사","놓치다, 그리워하다",1,{f:"missed"});
 W("mistake","명사","실수",1,{p:"mis=잘못|take=잡다",s:"잘못 집어 든 것"});
 W("mixed","형용사","섞인",2);
 W("movie","명사","영화",1,{f:"movies"});
@@ -1973,7 +1973,7 @@ W("offline","형용사·부사","오프라인으로, 직접",3,{p:"off=떨어진
 W("often","부사","자주",1);
 W("online","형용사·부사","온라인의",2,{p:"on=연결된|line=선"});
 W("opinion","명사","의견",2);
-W("order","동사","주문하다",1,{f:"ordered"});
+W("order","동사·명사","주문하다, 주문, 순서",1,{f:"ordered"});
 W("overhear","동사","우연히 듣다",3,{f:"overhearing",p:"over=넘어|hear=듣다",s:"어깨 너머로(over) 들려온 말을 듣다"});
 W("package","명사","택배, 소포",2,{p:"pack=싸다|age=~것",s:"싸서(pack) 보낸 것"});
 W("page","명사","페이지",1);
@@ -2007,7 +2007,7 @@ W("push","동사","밀다, (일정을) 미루다",1);
 W("question","명사","질문",1,{p:"quest=찾다|ion=~것",s:"답을 찾아 나서는(quest) 것"});
 W("quickly","부사","빨리",1,{p:"quick=빠른|ly=~하게"});
 W("quite","부사","꽤, 완전히",1);
-W("range","명사","범위",2);
+W("range","명사","범위, 종류",2);
 W("rather","부사","차라리",1);
 W("read","동사","읽다",1);
 W("real","형용사","진짜의",1);
@@ -2021,7 +2021,7 @@ W("reschedule","동사","일정을 다시 잡다",3,{p:"re=다시|schedule=일�
 W("reservation","명사","예약",2,{p:"re=뒤로|serv=지키다|ation=~것",s:"자리를 뒤에 남겨 지켜 두는 것"});
 W("restroom","명사","화장실",2,{p:"rest=쉬다|room=방",s:"잠깐 쉬어 가는 방"});
 W("return","동사","반품하다, 돌아오다",1,{p:"re=다시|turn=돌다"});
-W("right","형용사·부사","옳은, 바로",1);
+W("right","형용사·부사·명사","옳은, 바로, 오른쪽, 권리",1);
 W("ring","동사","울리다",1,{f:"rings"});
 W("room","명사","방, 여지",1,{f:"rooms"});
 W("run","동사","달리다 · (run late) 늦어지다 · (run out of) 떨어지다",1,{f:"running"});
@@ -2031,7 +2031,7 @@ W("salt","명사","소금",2);
 W("schedule","명사","일정",2,{s:"그리스어 schedē(종이 조각): 할 일을 적은 쪽지"});
 W("screen","명사","화면",2);
 W("seat","명사","자리",1);
-W("second","형용사","두 번째의",1);
+W("second","형용사·명사","두 번째의, 초(시간)",1);
 W("section","명사","구역, 칸",2);
 W("send","동사","보내다",1);
 W("sense","명사","감각, 말이 됨",1);
@@ -2040,7 +2040,7 @@ W("share","동사","공유하다",1);
 W("shot","명사","시도",2,{s:"give it a shot = 총 한 발 쏴 보듯 한번 해 보다",i:1});
 W("show","명사","프로그램, 드라마",1);
 W("side","명사","쪽, 옆",1);
-W("sign","동사","서명하다",1);
+W("sign","동사·명사","서명하다, 표지판, 징후",1);
 W("since","전치사","~이후로",1);
 W("sink","명사","싱크대",3);
 W("size","명사","크기",1);
@@ -2066,7 +2066,7 @@ W("sprain","명사·동사","삠, 삐다",3);
 W("start","동사","시작하다",1,{f:"started"});
 W("station","명사","역",1);
 W("stomach","명사","배, 위",2);
-W("strength","명사","강점",2,{f:"strengths",p:"streng=강한(strong)|th=~함",s:"strong에 -th를 붙여 '강함'"});
+W("strength","명사","강점, 힘, 기운",2,{f:"strengths",p:"streng=강한(strong)|th=~함",s:"strong에 -th를 붙여 '강함'"});
 W("student","명사","학생",1);
 W("study","동사","공부하다",1,{f:"studying"});
 W("sure","형용사","확실한",1);
@@ -2149,11 +2149,11 @@ W("compliment","명사","칭찬",2,{f:"compliments",p:"com=함께|pli=채우다|
 W("connect","동사","연결하다",1,{f:"connecting",p:"con=함께|nect=묶다",s:"함께 묶다 → connecting flight = 이어지는 비행편"});
 W("convinced","형용사","확신하는, 납득한",2,{p:"con=완전히|vinc=이기다|ed=~된",s:"상대 말에 완전히 져서(이겨져서) 믿게 된"});
 W("cut","동사","자르다 · (cut back on) 줄이다",1);
-W("date","명사","날짜",1);
+W("date","명사·동사","날짜, 데이트, 데이트하다",1);
 W("deadline","명사","마감",2,{p:"dead=죽은|line=선",s:"넘으면 끝장나는 선 = 마감"});
 W("delicious","형용사","맛있는",2,{p:"de=강조|lic=끌어당기다|ious=~한",s:"혀를 강하게 끌어당기는 맛"});
 W("detour","명사","돌아가는 길",3,{p:"de=벗어나|tour=돌다",s:"원래 길에서 벗어나 빙 도는 길"});
-W("direct","형용사","곧장 가는, 직행의",1,{p:"di=떨어져|rect=곧은",s:"곧게(rect) 뻗은"});
+W("direct","형용사","곧장 가는, 직행의, 직설적인",1,{p:"di=떨어져|rect=곧은",s:"곧게(rect) 뻗은"});
 W("disappointed","형용사","실망한",2,{p:"dis=반대|appoint=정하다|ed=~된",s:"기대해서 정해 둔 것이 뒤집힌 → 실망한"});
 W("disguise","명사","변장",3,{p:"dis=벗어나|guise=모습",s:"원래 모습(guise)에서 벗어나게 꾸미기"});
 W("driver","명사","운전기사",1,{p:"drive=운전하다|er=~하는 사람"});
@@ -2198,7 +2198,7 @@ W("project","명사","프로젝트",1,{p:"pro=앞으로|ject=던지다",s:"앞�
 W("propose","동사","제안하다",2,{p:"pro=앞에|pose=놓다",s:"앞에 내놓다 → 제안하다"});
 W("ready","형용사","준비된",1);
 W("refill","명사","리필",3,{p:"re=다시|fill=채우다"});
-W("reinvent","동사","새로 발명하다",3,{p:"re=다시|in=안으로|vent=오다",s:"reinvent the wheel = 이미 있는 바퀴를 다시 발명하다 → 헛수고",i:1});
+W("reinvent","동사","새로 발명하다, 스스로를 새롭게 바꾸다",3,{p:"re=다시|in=안으로|vent=오다",s:"reinvent the wheel = 이미 있는 바퀴를 다시 발명하다 → 헛수고",i:1});
 W("rip","동사","찢다 · (rip off) 바가지 씌우다",3,{f:"ripped",s:"지갑을 찢어 빼 가듯"});
 W("sad","형용사","슬픈",1);
 W("sauce","명사","소스",2);
@@ -2212,18 +2212,18 @@ W("spot","명사","장소, 곳",1);
 W("stand","동사","서다, 견디다",1);
 W("steak","명사","스테이크",2);
 W("stop","명사","정류장",1);
-W("store","동사","맡기다, 보관하다",1);
+W("store","동사·명사","맡기다, 보관하다, 가게",1);
 W("story","명사","이야기",1);
 W("stretch","동사","늘이다",2,{f:"stretched",s:"stretched thin = 반죽을 얇게 늘인 것처럼 여유가 없는",i:1});
 W("sugar","명사","설탕",1);
-W("table","명사","테이블, 자리",1);
+W("table","명사·동사","테이블, 자리, (미국) 논의를 보류하다",1);
 W("taxi","명사","택시",1);
 W("terrible","형용사","끔찍한, 아주 못하는",1,{p:"terr=겁주다|ible=~할 만한",s:"겁에 질릴 만한(terror) 정도로"});
 W("thin","형용사","얇은",1);
 W("ticket","명사","표",1);
 W("top","명사","맨 위",1);
 W("touch","동사","닿다",1);
-W("train","명사","기차",1);
+W("train","명사·동사","기차, 훈련하다",1);
 W("transfer","동사","갈아타다, 송금하다, 옮기다",2,{p:"trans=건너|fer=나르다",s:"이쪽에서 저쪽으로 건너(trans) 옮겨 가다"});
 W("vacation","명사","휴가",2,{p:"vac=비다|ation=~것",s:"일정이 텅 빈(vacant) 기간"});
 W("vegetarian","명사·형용사","채식주의자, 채식의",3,{p:"veget=자라다|arian=~하는 사람",s:"땅에서 자라는 것(vegetable)만 먹는 사람"});
@@ -2241,7 +2241,7 @@ W("account","명사","계정",1,{p:"ac=~에|count=세다",s:"숫자를 세어 �
 W("ad","명사","광고",2,{f:"ads",s:"advertisement를 줄인 말"});
 W("ambulance","명사","구급차",3,{p:"ambul=걷다·움직이다|ance=~것",s:"전쟁터를 따라 움직이던(ambulant) 이동 병원에서"});
 W("bed","명사","침대",1);
-W("book","명사","책",1,{f:"books"});
+W("book","명사·동사","책, 예약하다",1,{f:"books"});
 W("burnt","형용사","타 버린 · (burnt out) 완전히 지친",2,{s:"초가 다 타 버리듯(burn out) 기운이 바닥난"});
 W("buy","명사·동사","구매, 사다",1);
 W("camera","명사","카메라",1);
@@ -2290,7 +2290,7 @@ W("laundry","명사","빨래",2,{p:"laund=씻다(lave)|ry=~것",s:"lavatory(세�
 W("lock","동사","잠그다",1,{f:"locked",s:"locked myself out = 나를 밖에 두고 문을 잠가 버렸다"});
 W("machine","명사","기계",1);
 W("manager","명사","관리자, 매니저",1,{p:"manage=관리하다|er=~하는 사람",s:"라틴어 manus(손): 손으로 다루는 사람"});
-W("match","동사","맞추다",1);
+W("match","동사","맞추다, 어울리다",1);
 W("medicine","명사","약",1,{p:"medic=치료하다|ine=~것",s:"medic(치료)에서: 치료하는 것"});
 W("mend","동사","고치다, 회복하다",3,{s:"on the mend = 수선(mend) 중 → 회복 중",i:1});
 W("milk","명사","우유",1);
@@ -2468,7 +2468,7 @@ W("complement","동사","보완하다, 잘 어울리다",3,{f: "complements", p:
 W("crave","동사","몹시 먹고 싶다",3,{f: "craving craved"});
 W("pasta","명사","파스타",2);
 W("ever","부사","(지금까지) 한 번이라도",1);
-W("fine","형용사","괜찮은, 좋은",1);
+W("fine","형용사·명사·동사","괜찮은, 좋은, 벌금, 벌금을 부과하다",1);
 W("live","동사","살다",1,{f: "lived lives living"});
 W("seoul","고유명사","서울",1);
 W("welcome","형용사·감탄사","환영받는, 천만에요",1);
@@ -2714,7 +2714,7 @@ W("dose","명사","복용량",3);
 W("flu","명사","독감",2);
 W("affect","동사","영향을 주다",1,{f: "affecting affected"});
 W("sharp","형용사","날카로운, 찌르는 듯한",2);
-W("dull","형용사","둔한, 묵직한",2);
+W("dull","형용사","둔한, 묵직한, 무딘",2);
 W("recur","동사","재발하다",3,{f: "recurring", p: "re=다시|cur=달리다", s: "다시 달려 돌아오는 것."});
 W("problem","명사","문제",1,{f: "problems"});
 W("treatment","명사","치료",1,{p: "treat=다루다|ment=~것"});
@@ -2732,7 +2732,7 @@ W("probably","부사","아마",1,{p: "prob=증명하다|able=~할 수 있는|ly=
 W("foot","명사","발, (on one's feet) 회복한",1,{f: "feet"});
 W("lifestyle","명사","생활 방식",2,{p: "life=삶|style=방식"});
 W("rash","명사","발진",3);
-W("spread","동사","퍼지다",1);
+W("spread","동사","퍼지다, 펴 바르다",1);
 W("remote","명사","리모컨",2);
 W("anyone","대명사","누구든, 누가",1);
 W("tv","명사","텔레비전",1);
@@ -2800,8 +2800,8 @@ W("main","형용사","주요한",1);
 W("office","명사","사무실, (office hours) 면담 시간",1);
 W("cite","동사","인용하다",3);
 W("source","명사","출처",1,{f: "sources"});
-W("resource","명사","자료",1,{f: "resources", p: "re=다시|source=샘", s: "필요할 때 다시 솟아나는 샘."});
-W("fail","동사","실패하다, 떨어지다",1,{f: "failed"});
+W("resource","명사","자료, 자원",1,{f: "resources", p: "re=다시|source=샘", s: "필요할 때 다시 솟아나는 샘."});
+W("fail","동사","실패하다, 떨어지다, 고장 나다",1,{f: "failed"});
 W("scholarship","명사","장학금",2,{p: "scholar=학자|ship=~자격", s: "공부하는 사람의 자격으로 받는 돈."});
 W("presentation","명사","발표",1,{p: "present=보여 주다|ation=~것"});
 W("laptop","명사","노트북",2,{p: "lap=무릎|top=위", s: "무릎 위에 올려놓는 컴퓨터."});
@@ -2863,7 +2863,7 @@ W("completely","부사","완전히",1,{p: "complete=완전한|ly=~하게"});
 W("obsessed","형용사","푹 빠진, 집착하는",2,{p: "ob=앞에|sess=앉다|ed=~된", s: "앞에 딱 붙어 앉아 떠나지 않는 상태."});
 W("series","명사","시리즈",1);
 W("memory","명사","기억, 추억",1,{f: "memories"});
-W("nature","명사","자연",1);
+W("nature","명사","자연, 본성",1);
 W("selfie","명사","셀카",3);
 W("load","동사","싣다, 불러오다(로딩)",2,{f: "loading"});
 W("download","동사","내려받다",2,{p: "down=아래로|load=싣다"});
@@ -3071,7 +3071,7 @@ W("separately","부사","따로",2,{p:"separate=분리된|ly=~하게"});
 W("argue","동사","주장하다, 말다툼하다",1,{f:"arguing"});
 W("risk","명사","위험",1,{f:"risks"});
 W("outweigh","동사","~보다 크다",3,{p:"out=넘어서|weigh=무게가 나가다"});
-W("benefit","명사","이점",1,{f:"benefits"});
+W("benefit","명사","이점, 복지 혜택",1,{f:"benefits"});
 W("success","명사","성공",1);
 W("ownership","명사","(take ownership) 책임지고 맡음, 소유",2,{p:"own=소유하다|er=~하는 사람|ship=~상태"});
 W("rollout","명사","출시, 도입",3,{p:"roll=굴리다|out=밖으로"});
@@ -3102,7 +3102,7 @@ W("tricky","형용사","까다로운",2);
 W("say","동사","(it goes without saying) 말할 것도 없다",1,{f:"saying"});
 W("sting","동사","따끔하게 아프다",3,{f:"stung"});
 F("feel","felt");
-W("valid","형용사","타당한",2);
+W("valid","형용사","타당한, 유효한",2);
 W("concern","명사","걱정, 우려",1,{f:"concerning"});
 W("ideal","형용사","이상적인",2);
 W("begin","동사","시작하다",1,{f:"beginning"});
@@ -3131,10 +3131,10 @@ W("liking","명사","(for my liking) 내 취향에는",3);
 W("loyal","형용사","충성스러운, 단골의",2);
 W("customer","명사","고객",1,{p:"custom=습관|er=~하는 사람",f:"customers"});
 W("model","명사","모델, 기종",1);
-W("wish","명사","바람, (wish list) 위시리스트",1);
+W("wish","명사","바람, 소원, (wish list) 위시리스트",1);
 W("list","명사","목록",1);
 W("hype","명사","과장된 화제",3);
-W("specific","형용사","특정한",1,{p:"speci=종류|fic=만드는"});
+W("specific","형용사","특정한, 구체적인",1,{p:"speci=종류|fic=만드는"});
 W("raise","동사","(문제를) 제기하다, 올리다",1);
 W("jack","동사","(jack up) 가격을 확 올리다, (jack of all trades) 팔방미인",3,{f:"jacked"});
 F("send","sent");
@@ -3227,7 +3227,7 @@ W("broaden","동사","넓히다",3,{f:"broadened"});
 W("perspective","명사","관점",2,{p:"per=꿰뚫어|spect=보다|ive=~것"});
 W("statistics","명사","통계(학)",2,{p:"state=국가|istics=~학",s:"국가의 수치를 다루던 학문에서 왔어요."});
 W("extent","명사","정도",2);
-W("author","명사","저자",1);
+W("author","명사","저자, 작가",1);
 W("gap","명사","틈, (gap year) 1년 쉬는 기간",2);
 W("graduate","형용사","(graduate school) 대학원",2,{p:"grad=단계|uate=~하다"});
 W("school","명사","학교",1);
@@ -3253,7 +3253,7 @@ W("addictive","형용사","중독성 있는",3,{p:"addict=중독되다|ive=~한"
 W("hustle","명사","(side hustle) 부업",3);
 W("novelty","명사","새로움",3,{p:"novel=새로운|ty=~성질"});
 W("wear","동사","(wear off) 사라지다, 입다",1,{f:"wears"});
-W("regular","형용사","정기적인",1);
+W("regular","형용사·명사","정기적인, 단골",1);
 W("rediscover","동사","다시 발견하다",3,{f:"rediscovered",p:"re=다시|discover=발견하다"});
 W("achievement","명사","성취",2,{p:"achieve=이루다|ment=~것"});
 F("spend","spent");
@@ -3378,7 +3378,7 @@ W("site","명사","장소, 현장",1,{f:"sites",e:{en:"Is there parking on site?
 W("strong","형용사","강한",1,{e:{en:"This coffee is too strong.",ko:"이 커피 너무 진해."}});
 W("especially","부사","특히",1,{s:"e(밖으로) + special(특별한) + ly(~하게).",e:{en:"I love fruit, especially apples.",ko:"과일 좋아해, 특히 사과."}});
 W("parent","명사","부모",1,{f:"parents",e:{en:"My parents live in Busan.",ko:"부모님은 부산에 사셔."}});
-W("period","명사","기간, 시기",1,{f:"periods",e:{en:"It was a hard period of my life.",ko:"내 인생에서 힘든 시기였어."}});
+W("period","명사","기간, 시기, 수업 시간",1,{f:"periods",e:{en:"It was a hard period of my life.",ko:"내 인생에서 힘든 시기였어."}});
 W("position","명사","위치, 직위",1,{f:"positions",e:{en:"I applied for the position.",ko:"그 자리에 지원했어."}});
 W("similar","형용사","비슷한",1,{e:{en:"We have similar tastes.",ko:"우리는 취향이 비슷해."}});
 W("above","전치사","~위에",1,{e:{en:"Read the instructions above.",ko:"위의 안내를 읽어 봐."}});
@@ -3392,7 +3392,7 @@ W("industry","명사","산업",1,{f:"industries",e:{en:"She works in the film in
 W("british","형용사","영국의",1,{e:{en:"He has a British accent.",ko:"그는 영국 억양이 있어."}});
 W("event","명사","행사, 사건",1,{f:"events",e:{en:"The event starts at seven.",ko:"행사는 7시에 시작해."}});
 W("middle","명사·형용사","중간",1,{f:"middles",e:{en:"I'm in the middle of something.",ko:"지금 뭐 하는 중이야."}});
-W("present","형용사·명사","현재의, 선물",1,{f:"presents",e:{en:"This is a present for you.",ko:"이건 너를 위한 선물이야."}});
+W("present","형용사·명사","현재의, 참석한, 선물",1,{f:"presents",e:{en:"This is a present for you.",ko:"이건 너를 위한 선물이야."}});
 W("boy","명사","소년",1,{f:"boys",e:{en:"The boy kicked the ball.",ko:"소년이 공을 찼어."}});
 W("design","명사·동사","디자인, 설계하다",1,{f:"designs designed designing",e:{en:"I love the design of this phone.",ko:"이 폰 디자인이 정말 좋아."}});
 W("gold","명사","금",1,{f:"golds",e:{en:"She won a gold medal.",ko:"그녀는 금메달을 땄어."}});
@@ -3495,7 +3495,7 @@ W("rock","명사","바위, 록 음악",2,{f:"rocks",e:{en:"I listen to a lot of 
 W("album","명사","앨범",2,{f:"albums",e:{en:"Their new album is amazing.",ko:"그들의 새 앨범은 정말 좋아."}});
 W("century","명사","세기, 100년",2,{f:"centuries",e:{en:"This church is from the 16th century.",ko:"이 교회는 16세기에 지어졌어."}});
 W("network","명사","네트워크, 인맥",2,{f:"networks",e:{en:"Networking events help you build a network.",ko:"네트워킹 행사는 인맥을 쌓는 데 도움이 돼."}});
-W("peace","명사","평화",2,{f:"peaces",e:{en:"I just want some peace and quiet.",ko:"그냥 좀 조용히 쉬고 싶어."}});
+W("peace","명사","평화, 평온",2,{f:"peaces",e:{en:"I just want some peace and quiet.",ko:"그냥 좀 조용히 쉬고 싶어."}});
 W("recently","부사","최근에",2,{e:{en:"I recently moved to Seoul.",ko:"최근에 서울로 이사했어."}});
 W("require","동사","필요로 하다",2,{f:"requires required requiring",e:{en:"This job requires a lot of patience.",ko:"이 일은 인내심이 많이 필요해."}});
 W("addition","명사","추가, (in addition) 게다가",2,{f:"additions",e:{en:"In addition, breakfast is free.",ko:"게다가 조식은 무료예요."}});
@@ -3510,7 +3510,7 @@ W("western","형용사","서양의, 서쪽의",2,{e:{en:"I love western food.",k
 W("campaign","명사","캠페인, 운동",2,{f:"campaigns",e:{en:"The campaign raised a lot of money.",ko:"그 캠페인으로 많은 돈이 모였어."}});
 W("certainly","부사","확실히, 물론",2,{e:{en:"I'll certainly think about it.",ko:"꼭 생각해 볼게."}});
 W("content","명사","내용, 콘텐츠",2,{f:"contents",e:{en:"I like the content on this channel.",ko:"이 채널 콘텐츠가 좋아."}});
-W("credit","명사","신용, (credit card) 신용카드",2,{f:"credits",e:{en:"Can I pay by credit card?",ko:"신용카드로 결제해도 돼요?"}});
+W("credit","명사","신용, 공로, (credit card) 신용카드",2,{f:"credits",e:{en:"Can I pay by credit card?",ko:"신용카드로 결제해도 돼요?"}});
 W("describe","동사","묘사하다, 설명하다",2,{f:"describes described describing",e:{en:"Can you describe the man?",ko:"그 남자 인상착의를 설명해 줄래요?"}});
 W("female","형용사·명사","여성(의)",2,{f:"females",e:{en:"I'd prefer a female doctor.",ko:"여자 의사분이면 좋겠어요."}});
 W("husband","명사","남편",2,{f:"husbands",e:{en:"My husband does most of the cooking.",ko:"요리는 대부분 남편이 해."}});
@@ -3617,7 +3617,7 @@ W("overall","부사·형용사","전반적으로",2,{e:{en:"Overall, it was a go
 W("record","명사·동사","기록, 녹음하다",2,{f:"records recorded recording",e:{en:"She broke the world record.",ko:"그녀는 세계 기록을 깼어."}});
 W("associate","동사","연관 짓다",2,{f:"associates associated associating",e:{en:"I associate this song with summer.",ko:"이 노래를 들으면 여름이 떠올라."}});
 W("basic","형용사","기본적인",2,{e:{en:"I only know basic Spanish.",ko:"기초 스페인어만 알아."}});
-W("captain","명사","주장, 선장",2,{f:"captains",e:{en:"He's the captain of our team.",ko:"그가 우리 팀 주장이야."}});
+W("captain","명사","주장, 선장, 기장",2,{f:"captains",e:{en:"He's the captain of our team.",ko:"그가 우리 팀 주장이야."}});
 W("carry","동사","들고 다니다, 나르다",2,{f:"carried carries carrying",e:{en:"Can you help me carry this?",ko:"이거 드는 것 좀 도와줄래?"}});
 W("crime","명사","범죄",2,{f:"crimes",e:{en:"Crime is low in this area.",ko:"이 지역은 범죄가 적어."}});
 W("effective","형용사","효과적인",2,{e:{en:"This medicine is very effective.",ko:"이 약은 효과가 좋아."}});
@@ -3638,7 +3638,7 @@ W("theory","명사","이론",2,{f:"theories",e:{en:"That's just a theory.",ko:"�
 W("agency","명사","대행사, 기관",2,{f:"agencies",e:{en:"I booked it through a travel agency.",ko:"여행사를 통해 예약했어."}});
 W("mission","명사","임무",2,{f:"missions",e:{en:"Our mission is to help small businesses.",ko:"우리 임무는 소상공인을 돕는 거야."}});
 W("politics","명사","정치",3,{f:"",e:{en:"I'm not interested in politics.",ko:"정치엔 관심 없어."}});
-W("produce","동사","생산하다",2,{f:"produces produced producing",e:{en:"This farm produces organic vegetables.",ko:"이 농장은 유기농 채소를 생산해."}});
+W("produce","동사","생산하다, 제작하다",2,{f:"produces produced producing",e:{en:"This farm produces organic vegetables.",ko:"이 농장은 유기농 채소를 생산해."}});
 W("status","명사","상태, 지위",2,{f:"statuses",e:{en:"Can I check the status of my order?",ko:"주문 상태 확인할 수 있어요?"}});
 W("therefore","부사","그러므로",2,{e:{en:"It's late; therefore, the shop is closed.",ko:"늦어서 가게가 닫았어."}});
 W("trial","명사","재판, 시험",2,{f:"trials",e:{en:"You can get a free trial for a month.",ko:"한 달 무료 체험을 할 수 있어."}});
@@ -3735,7 +3735,7 @@ W("extremely","부사","극도로",2,{e:{en:"I'm extremely tired.",ko:"극도로
 W("firm","명사·형용사","회사, 단단한",2,{f:"firms",e:{en:"She works at a law firm.",ko:"그녀는 법률 회사에서 일해."}});
 W("handle","동사","다루다, 처리하다",2,{f:"handles handled handling",e:{en:"Can you handle this?",ko:"이거 처리할 수 있어?"}});
 W("indeed","부사","정말로",2,{e:{en:"It was indeed a great day.",ko:"정말로 멋진 날이었어."}});
-W("negative","형용사","부정적인",2,{e:{en:"Don't be so negative.",ko:"너무 부정적으로 생각하지 마."}});
+W("negative","형용사","부정적인, (검사 결과가) 음성인",2,{e:{en:"Don't be so negative.",ko:"너무 부정적으로 생각하지 마."}});
 W("prevent","동사","막다, 예방하다",2,{f:"prevents prevented preventing",e:{en:"Wash your hands to prevent colds.",ko:"감기 예방하려면 손을 씻어."}});
 W("remove","동사","없애다, 제거하다",2,{f:"removes removed removing",e:{en:"Please remove your shoes.",ko:"신발을 벗어 주세요."}});
 W("television","명사","텔레비전",2,{f:"televisions",e:{en:"There's nothing good on television.",ko:"TV에 볼 게 없어."}});
@@ -4884,6 +4884,17 @@ for (const [w, i] of Object.entries(IPA)) if (WORDS[w]) WORDS[w].ipa = i;
  ["hometown","명사","고향", "hometowns"], ["housemate","명사","같이 사는 사람", "housemates"],
  ["voicemail","명사","음성 사서함 · 음성 메시지", "voicemails"], ["newcomer","명사","새로 온 사람", "newcomers"],
  ["bedtime","명사","잠자리에 드는 시간", ""], ["iceberg","명사","빙산", "icebergs"], ["oyster","명사","굴", "oysters"],
+ ["politely","부사","정중하게", ""], ["dietary","형용사","식사의, 식단의", ""],
+ ["memorable","형용사","기억에 남는", ""], ["repetitive","형용사","반복적인", ""],
+ ["stranger","명사","낯선 사람", "strangers"], ["tourism","명사","관광", ""],
+ ["unanswered","형용사","답을 받지 못한", ""], ["ungrateful","형용사","감사할 줄 모르는", ""],
+ ["unpopular","형용사","인기가 없는", ""], ["across","전치사·부사","가로질러, 건너편에", ""],
+ ["realistically","부사","현실적으로", ""], ["fob","명사","출입용 전자 키", "fobs"],
+ ["meter","명사","미터, 계량기", "meters"], ["overdo","동사","지나치게 하다", "overdoes overdid overdone"],
+ ["unlock","동사","자물쇠를 열다, 잠금을 풀다", "unlocks unlocked unlocking"],
+ ["nip","동사","잠깐 빨리 가다", "nips nipped nipping"],
+ ["april","명사","4월", ""], ["june","명사","6월", ""], ["march","명사","3월", ""],
+ ["wednesday","명사","수요일", "wednesdays"],
  ["till","전치사·접속사","~까지", ""], ["meds","명사","약(구어)", ""],
  ["zero","수사","영, 0", ""], ["sixteen","수사","열여섯", ""], ["eighteen","수사","열여덟", ""],
  ["twenty","수사","스물", ""], ["thirty","수사","서른", ""], ["forty","수사","마흔", ""],
