@@ -28,5 +28,6 @@ assert.strictEqual(EX2.pitch.en, 'She has perfect pitch.', 'perfect pitch is an 
 assert(EX2.destroy.ko.includes('파괴'), 'destroy must not be narrowed to a collapse');
 assert(WORDS.certify.e.ko.includes('인증'), 'certified does not necessarily mean notarized');
 assert(WORDS.electronically.e.ko.includes('전자'), 'electronic submission is not necessarily online');
+assert(EX2.headline.en.includes('front-page headline'), 'headline example should use natural phrasing');
 console.log(JSON.stringify({chunks:DECK.length,prompts:PROMPTS.length,dialogueLines:EPISODES.flatMap(e=>e.scenes.flatMap(s=>s.lines)).length,
   examples:Object.values(WORDS).filter(w=>w.e).length + Object.keys(EX2).length, guidedTurns:GUIDED_TURNS.length}));
