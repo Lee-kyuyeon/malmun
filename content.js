@@ -2846,7 +2846,7 @@ W("marathon","명사","마라톤",2,{s: "그리스의 마라톤 전투 소식을
 W("enough","형용사","충분한",1);
 W("song","명사","노래",1);
 W("violin","명사","바이올린",2);
-W("give","동사","(give up) 그만두다",1,{f: "gave"});
+W("give","동사","주다, (give up) 그만두다",1,{f: "gave"});
 W("outdoors","부사","야외에서",2,{p: "out=밖|doors=문", s: "문밖에서."});
 W("away","부사","떨어져, (right away) 바로",1);
 W("knit","동사","뜨개질하다",3);
@@ -3099,7 +3099,7 @@ W("jump","동사","뛰다, (jump to conclusions) 섣불리 결론 내리다",1);
 W("conclusion","명사","결론",1,{f:"conclusions",p:"con=완전히|clus=닫다|ion=~것",s:"완전히 닫아 마무리하는 것."});
 W("merit","명사","장점",3,{f:"merits"});
 W("tricky","형용사","까다로운",2);
-W("say","동사","(it goes without saying) 말할 것도 없다",1,{f:"saying"});
+W("say","동사","말하다, (it goes without saying) 말할 것도 없다",1,{f:"saying"});
 W("sting","동사","따끔하게 아프다",3,{f:"stung"});
 F("feel","felt");
 W("valid","형용사","타당한, 유효한",2);
@@ -3607,7 +3607,7 @@ W("marriage","명사","결혼",2,{f:"marriages",e:{en:"They have a happy marriag
 W("necessary","형용사","필요한",2,{e:{en:"Is it necessary to book in advance?",ko:"미리 예약해야 하나요?"}});
 W("patient","명사·형용사","환자, 참을성 있는",2,{f:"patients",e:{en:"Please be patient with me.",ko:"조금만 참아 줘."}});
 W("suppose","동사","생각하다, (be supposed to) ~하기로 되어 있다",2,{f:"supposes supposed supposing",e:{en:"We're supposed to meet at six.",ko:"우리 6시에 만나기로 했어."}});
-W("thus","부사","따라서",2,{e:{en:"The road was closed, thus the delay.",ko:"길이 막혀서 늦어졌어."}});
+W("thus","부사","따라서",2,{e:{en:"The road was closed, thus the delay.",ko:"도로가 폐쇄돼서 늦어졌어."}});
 W("directly","부사","직접",2,{e:{en:"You can contact him directly.",ko:"그에게 직접 연락해도 돼."}});
 W("disease","명사","질병",2,{f:"diseases",e:{en:"Heart disease runs in my family.",ko:"우리 집안에 심장병 내력이 있어."}});
 W("doubt","명사·동사","의심, 의심하다",2,{f:"doubts doubted doubting",e:{en:"I doubt he'll come.",ko:"걔가 올지 의문이야."}});
@@ -3936,7 +3936,7 @@ W("weak","형용사","약한",2,{e:{en:"The coffee is a bit weak.",ko:"커피가
 W("actor","명사","배우",2,{f:"actors",e:{en:"He's my favorite actor.",ko:"그가 내가 제일 좋아하는 배우야."}});
 W("chain","명사","체인, 사슬",2,{f:"chains",e:{en:"It's a famous coffee chain.",ko:"유명한 커피 체인점이야."}});
 W("chapter","명사","장(章)",2,{f:"chapters",e:{en:"I've read the first chapter.",ko:"첫 장을 읽었어."}});
-W("confidence","명사","자신감",2,{f:"confidences",e:{en:"She speaks with confidence.",ko:"그녀는 자신 있게 말해."}});
+W("confidence","명사","자신감, 신뢰",2,{f:"confidences",e:{en:"She speaks with confidence.",ko:"그녀는 자신 있게 말해."}});
 W("cute","형용사","귀여운",2,{e:{en:"Your dog is so cute!",ko:"강아지 정말 귀엽다!"}});
 W("equal","형용사","같은, 평등한",2,{e:{en:"Everyone gets an equal share.",ko:"모두가 똑같이 나눠 가져."}});
 W("finance","명사","재정, 금융",2,{f:"finances",e:{en:"She works in finance.",ko:"그녀는 금융 쪽에서 일해."}});
@@ -3976,11 +3976,11 @@ W("temperature","명사","온도",2,{f:"temperatures",e:{en:"What's the temperat
 W("troop","명사","군대, 무리",2,{f:"troops",e:{en:"The troops returned home.",ko:"군대가 귀환했어."}});
 W("truck","명사","트럭",2,{f:"trucks",e:{en:"A truck was blocking the road.",ko:"트럭이 길을 막고 있었어."}});
 W("basically","부사","기본적으로, 한마디로",2,{e:{en:"Basically, we need more time.",ko:"한마디로 시간이 더 필요해."}});
-W("besides","부사","게다가",2,{e:{en:"Besides, it's too late now.",ko:"게다가 이제 너무 늦었어."}});
+W("besides","부사·전치사","게다가, ~외에도",2,{e:{en:"Besides, it's too late now.",ko:"게다가 이제 너무 늦었어."}});
 W("bird","명사","새",2,{f:"birds",e:{en:"I woke up to birds singing.",ko:"새소리에 잠에서 깼어."}});
 W("blame","동사·명사","탓하다, 책임",2,{f:"blames blamed blaming",e:{en:"Don't blame yourself.",ko:"자책하지 마."}});
 W("chicken","명사","닭, 닭고기",2,{f:"chickens",e:{en:"I'll have the chicken salad.",ko:"치킨 샐러드로 할게요."}});
-W("coverage","명사","보도, 보장 범위",2,{f:"coverages",e:{en:"My phone has no coverage here.",ko:"여기선 폰이 안 터져."}});
+W("coverage","명사","보도, 보장 범위, 통신 가능 범위",2,{f:"coverages",e:{en:"My phone has no coverage here.",ko:"여기선 폰이 안 터져."}});
 W("display","명사·동사","진열, 보여 주다",2,{f:"displays displayed displaying",e:{en:"The shoes on display are on sale.",ko:"진열된 신발은 할인 중이에요."}});
 W("elect","동사","선출하다",2,{f:"elects elected electing",e:{en:"She was elected class president.",ko:"그녀는 반장으로 뽑혔어."}});
 W("identify","동사","확인하다, 알아보다",2,{f:"identifies identified identifying",e:{en:"Can you identify the problem?",ko:"문제를 찾아낼 수 있어?"}});
@@ -4021,7 +4021,7 @@ W("destroy","동사","파괴하다",2,{f:"destroys destroyed destroying",e:{en:"
 W("drunk","형용사","술 취한",2,{e:{en:"He was too drunk to drive.",ko:"그는 너무 취해서 운전할 수 없었어."}});
 W("hundred","숫자","백, 100",2,{f:"hundreds",e:{en:"There were hundreds of people.",ko:"사람이 수백 명 있었어."}});
 W("largely","부사","주로, 대체로",2,{e:{en:"The plan was largely successful.",ko:"계획은 대체로 성공적이었어."}});
-W("refer","동사","언급하다, 참고하다",2,{f:"referred referring refers refered refering",e:{en:"Who are you referring to?",ko:"누구 얘기하는 거야?"}});
+W("refer","동사","언급하다, 참고하다, (전문의에게) 의뢰하다",2,{f:"referred referring refers",e:{en:"Who are you referring to?",ko:"누구 얘기하는 거야?"}});
 W("relevant","형용사","관련 있는",2,{e:{en:"That's not relevant right now.",ko:"그건 지금 상관없어."}});
 W("seek","동사","찾다, 구하다",2,{f:"sought seeks seeked seeking",e:{en:"You should seek medical advice.",ko:"의사의 조언을 구해 봐."}});
 W("unable","형용사","~할 수 없는",2,{e:{en:"I'm unable to attend the meeting.",ko:"회의에 참석할 수 없어요."}});
@@ -4074,7 +4074,7 @@ W("frame","명사","틀, 액자",2,{f:"frames",e:{en:"I need a frame for this ph
 W("independence","명사","독립",2,{f:"",e:{en:"Living alone gave me independence.",ko:"혼자 살면서 독립심이 생겼어."}});
 W("institution","명사","기관",2,{f:"institutions",e:{en:"It's a respected institution.",ko:"그곳은 존경받는 기관이야."}});
 W("kiss","동사·명사","입 맞추다, 키스",2,{f:"kisses kissed kissing",e:{en:"She kissed her baby goodnight.",ko:"그녀는 아기에게 잘 자라고 입 맞췄어."}});
-W("plot","명사","줄거리",2,{f:"plots",e:{en:"The plot was hard to follow.",ko:"줄거리를 따라가기 어려웠어."}});
+W("plot","명사","줄거리, 음모",2,{f:"plots",e:{en:"The plot was hard to follow.",ko:"줄거리를 따라가기 어려웠어."}});
 W("random","형용사","무작위의, 뜬금없는",2,{e:{en:"That was so random!",ko:"그거 완전 뜬금없었어!"}});
 W("replace","동사","교체하다",2,{f:"replaces replaced replacing",e:{en:"I need to replace my phone battery.",ko:"폰 배터리를 갈아야 해."}});
 W("represent","동사","대표하다, 나타내다",2,{f:"represents represented representing",e:{en:"She represents our company.",ko:"그녀는 우리 회사를 대표해."}});
@@ -4260,7 +4260,7 @@ W("regulation","명사","규정",3,{f:"regulations",e:{en:"Safety regulations ar
 W("scientist","명사","과학자",3,{f:"scientists",e:{en:"She wants to be a scientist.",ko:"그녀는 과학자가 되고 싶어 해."}});
 W("shoulder","명사","어깨",3,{f:"shoulders",e:{en:"My shoulder hurts.",ko:"어깨가 아파."}});
 W("tradition","명사","전통",3,{f:"traditions",e:{en:"It's a family tradition.",ko:"그건 우리 집 전통이야."}});
-W("barely","부사","간신히",3,{e:{en:"I barely slept last night.",ko:"어젯밤에 거의 못 잤어."}});
+W("barely","부사","간신히, 거의 ~않다",3,{e:{en:"I barely slept last night.",ko:"어젯밤에 거의 못 잤어."}});
 W("chocolate","명사","초콜릿",3,{f:"chocolates",e:{en:"I can't resist chocolate.",ko:"초콜릿은 못 참아."}});
 W("coal","명사","석탄",3,{f:"coals",e:{en:"The plant still burns coal.",ko:"그 발전소는 아직 석탄을 때."}});
 W("effectively","부사","효과적으로",3,{e:{en:"We need to communicate more effectively.",ko:"더 효과적으로 소통해야 해."}});
@@ -4286,7 +4286,7 @@ W("universal","형용사","보편적인",3,{e:{en:"Music is a universal language
 W("vast","형용사","방대한",3,{e:{en:"The park is vast.",ko:"공원이 엄청 넓어."}});
 W("visitor","명사","방문객",3,{f:"visitors",e:{en:"The museum gets many visitors.",ko:"그 박물관엔 방문객이 많아."}});
 W("auto","형용사·명사","자동의, 자동차",3,{f:"autos",e:{en:"Turn on auto mode.",ko:"자동 모드를 켜."}});
-W("consistent","형용사","일관된",3,{e:{en:"Try to be consistent with your practice.",ko:"꾸준하게 연습해 봐."}});
+W("consistent","형용사","일관된, 꾸준한",3,{e:{en:"Try to be consistent with your practice.",ko:"꾸준하게 연습해 봐."}});
 W("meanwhile","부사","그동안에",3,{e:{en:"Meanwhile, I'll make some coffee.",ko:"그동안 커피 좀 탈게."}});
 W("naturally","부사","자연스럽게, 당연히",3,{e:{en:"Just act naturally.",ko:"그냥 자연스럽게 행동해."}});
 W("necessarily","부사","반드시",3,{e:{en:"Expensive isn't necessarily better.",ko:"비싸다고 꼭 좋은 건 아니야."}});
@@ -4300,7 +4300,7 @@ W("relative","명사·형용사","친척, 상대적인",3,{f:"relatives",e:{en:"
 W("rescue","동사·명사","구조하다, 구조",3,{f:"rescues rescued rescuing",e:{en:"The firefighters rescued the cat.",ko:"소방관들이 고양이를 구조했어."}});
 W("stable","형용사","안정된",3,{e:{en:"His condition is stable now.",ko:"그의 상태는 이제 안정적이야."}});
 W("temporary","형용사","임시의",3,{e:{en:"It's only a temporary job.",ko:"그건 임시직일 뿐이야."}});
-W("trick","명사·동사","속임수, 비결",3,{f:"tricks tricked tricking",e:{en:"What's the trick to making good rice?",ko:"밥을 맛있게 짓는 비결이 뭐야?"}});
+W("trick","명사·동사","속임수, 비결, 속이다",3,{f:"tricks tricked tricking",e:{en:"What's the trick to making good rice?",ko:"밥을 맛있게 짓는 비결이 뭐야?"}});
 W("audio","명사","음성, 오디오",3,{f:"audios",e:{en:"The audio is too quiet.",ko:"소리가 너무 작아."}});
 W("bone","명사","뼈",3,{f:"bones",e:{en:"He broke a bone in his hand.",ko:"그는 손뼈가 부러졌어."}});
 W("circuit","명사","회로, 순회",3,{f:"circuits",e:{en:"There's a problem with the circuit.",ko:"회로에 문제가 있어."}});
@@ -4308,7 +4308,7 @@ W("clothing","명사","의류",3,{f:"clothings",e:{en:"The store sells outdoor c
 W("complicated","형용사","복잡한",3,{e:{en:"It's complicated.",ko:"복잡해."}});
 W("confuse","동사","혼동하다, 헷갈리게 하다",3,{f:"confuses confused confusing",e:{en:"I always confuse those two words.",ko:"그 두 단어는 늘 헷갈려."}});
 W("consequence","명사","결과",3,{f:"consequences",e:{en:"Think about the consequences.",ko:"결과를 생각해 봐."}});
-W("defend","동사","방어하다",3,{f:"defends defended defending",e:{en:"You don't have to defend yourself.",ko:"변명할 필요 없어."}});
+W("defend","동사","방어하다, 감싸다, 변호하다",3,{f:"defends defended defending",e:{en:"You don't have to defend yourself.",ko:"변명할 필요 없어."}});
 W("everyday","형용사","일상의",3,{e:{en:"These are everyday expressions.",ko:"이건 일상 표현이야."}});
 W("format","명사","형식",3,{f:"formats",e:{en:"What format should the file be in?",ko:"파일은 어떤 형식이어야 해요?"}});
 W("harm","명사·동사","해, 해치다",3,{f:"harms harmed harming",e:{en:"There's no harm in asking.",ko:"물어봐서 손해 볼 건 없어."}});
@@ -4332,7 +4332,7 @@ W("assessment","명사","평가",3,{f:"assessments",e:{en:"We'll do a quick asse
 W("awful","형용사","끔찍한",3,{e:{en:"The weather was awful.",ko:"날씨가 끔찍했어."}});
 W("bedroom","명사","침실",3,{f:"bedrooms",e:{en:"The apartment has two bedrooms.",ko:"그 집은 방이 두 개야."}});
 W("belief","명사","믿음",3,{f:"beliefs",e:{en:"It's a common belief.",ko:"흔히들 그렇게 믿어."}});
-W("bind","동사","묶다",3,{f:"bound binds binding",e:{en:"We're bound by the contract.",ko:"우리는 계약에 묶여 있어."}});
+W("bind","동사","묶다, 제본하다",3,{f:"bound binds binding",e:{en:"We're bound by the contract.",ko:"우리는 계약에 묶여 있어."}});
 W("carefully","부사","조심스럽게",3,{e:{en:"Drive carefully.",ko:"조심해서 운전해."}});
 W("closing","명사·형용사","폐점, 마지막의",3,{f:"closings",e:{en:"What's the closing time?",ko:"문 닫는 시간이 언제예요?"}});
 W("contrast","명사","대조",3,{f:"contrasts",e:{en:"In contrast, the second room was huge.",ko:"반면 두 번째 방은 엄청 컸어."}});
@@ -4361,7 +4361,7 @@ W("voter","명사","유권자",3,{f:"voters",e:{en:"Voters are tired of promises
 W("acid","명사","산",3,{f:"acids",e:{en:"Lemon juice contains acid.",ko:"레몬즙엔 산이 들어 있어."}});
 W("actress","명사","여배우",3,{f:"actresses",e:{en:"She's a famous actress.",ko:"그녀는 유명한 배우야."}});
 W("administrative","형용사","행정의",3,{e:{en:"There's a lot of administrative work.",ko:"행정 업무가 많아."}});
-W("alongside","전치사","~와 함께",3,{e:{en:"I worked alongside great people.",ko:"훌륭한 사람들과 함께 일했어."}});
+W("alongside","전치사","~와 함께, ~옆을 따라",3,{e:{en:"I worked alongside great people.",ko:"훌륭한 사람들과 함께 일했어."}});
 W("angel","명사","천사",3,{f:"angels",e:{en:"You're an angel!",ko:"넌 천사야!"}});
 W("anxiety","명사","불안",3,{f:"anxieties",e:{en:"I get anxiety before speaking in public.",ko:"사람들 앞에서 말하기 전에 불안해져."}});
 W("bonus","명사","보너스",3,{f:"bonuses",e:{en:"We got a bonus this year.",ko:"올해 보너스를 받았어."}});
@@ -4417,7 +4417,7 @@ W("avenue","명사","대로",3,{f:"avenues",e:{en:"The store is on Fifth Avenue.
 W("clock","명사","시계",3,{f:"clocks",e:{en:"The clock is five minutes fast.",ko:"시계가 5분 빨라."}});
 W("commissioner","명사","위원, 국장",3,{f:"commissioners",e:{en:"The commissioner made a statement.",ko:"위원장이 성명을 발표했어."}});
 W("commitment","명사","헌신, 약속",3,{f:"commitments",e:{en:"It's a big commitment.",ko:"그건 큰 결심이 필요한 일이야."}});
-W("confident","형용사","자신 있는",3,{e:{en:"I feel more confident now.",ko:"이제 더 자신 있어."}});
+W("confident","형용사","자신 있는, 확신하는",3,{e:{en:"I feel more confident now.",ko:"이제 더 자신 있어."}});
 W("custom","명사·형용사","관습, 맞춤의",3,{f:"customs",e:{en:"It's a local custom.",ko:"그건 그 지역 관습이야."}});
 W("deny","동사","부인하다",3,{f:"denied denies denying",e:{en:"He denied everything.",ko:"그는 모든 걸 부인했어."}});
 W("farmer","명사","농부",3,{f:"farmers",e:{en:"My grandfather was a farmer.",ko:"할아버지는 농부셨어."}});
@@ -4431,7 +4431,7 @@ W("rear","형용사·명사","뒤쪽(의)",3,{f:"rears",e:{en:"Please use the re
 W("romantic","형용사","낭만적인",3,{e:{en:"What a romantic dinner!",ko:"정말 낭만적인 저녁이다!"}});
 W("strategic","형용사","전략적인",3,{e:{en:"It was a strategic decision.",ko:"그건 전략적인 결정이었어."}});
 W("welfare","명사","복지",3,{f:"",e:{en:"Animal welfare matters to me.",ko:"동물 복지는 나에게 중요해."}});
-W("wire","명사","전선",3,{f:"wires",e:{en:"Don't touch that wire.",ko:"저 전선 만지지 마."}});
+W("wire","명사","전선, 철사",3,{f:"wires",e:{en:"Don't touch that wire.",ko:"저 전선 만지지 마."}});
 W("afterwards","부사","나중에",3,{e:{en:"Let's grab dinner afterwards.",ko:"끝나고 저녁 먹자."}});
 W("alright","형용사·부사","괜찮은",3,{e:{en:"Is everything alright?",ko:"다 괜찮아?"}});
 W("anger","명사","분노",3,{f:"angers",e:{en:"He couldn't hide his anger.",ko:"그는 화를 숨기지 못했어."}});
@@ -4601,7 +4601,7 @@ W("threaten","동사","위협하다",3,{f:"threatens threatened threatening",e:{
 W("tube","명사","관, 튜브",3,{f:"tubes",e:{en:"I need a tube of toothpaste.",ko:"치약 하나 필요해."}});
 W("banking","명사","은행 업무",3,{f:"",e:{en:"I do all my banking online.",ko:"은행 업무는 다 온라인으로 해."}});
 W("chemistry","명사","화학, 궁합",3,{f:"chemistries",e:{en:"They have great chemistry.",ko:"그 둘은 케미가 좋아."}});
-W("conclude","동사","결론짓다",3,{f:"concludes concluded concluding",e:{en:"We concluded that it was too risky.",ko:"너무 위험하다고 결론 내렸어."}});
+W("conclude","동사","결론짓다, 끝내다, 끝나다",3,{f:"concludes concluded concluding",e:{en:"We concluded that it was too risky.",ko:"너무 위험하다고 결론 내렸어."}});
 W("consumption","명사","소비",3,{f:"consumptions",e:{en:"Energy consumption is rising.",ko:"에너지 소비가 늘고 있어."}});
 W("corruption","명사","부패",3,{f:"corruptions",e:{en:"The country has a corruption problem.",ko:"그 나라는 부패 문제가 있어."}});
 W("cotton","명사","면",3,{f:"cottons",e:{en:"This shirt is 100% cotton.",ko:"이 셔츠는 면 100%야."}});
@@ -4653,7 +4653,7 @@ W("veteran","명사","참전 용사, 베테랑",3,{f:"veterans",e:{en:"He's a ve
 W("alert","형용사·명사","경계하는, 경보",3,{f:"alerts",e:{en:"Stay alert while driving.",ko:"운전할 땐 정신 차려."}});
 W("arena","명사","경기장",3,{f:"arenas",e:{en:"The concert is at the arena.",ko:"콘서트는 경기장에서 해."}});
 W("boom","명사","호황, 쾅",3,{f:"booms",e:{en:"There was a boom in online shopping.",ko:"온라인 쇼핑이 호황이었어."}});
-W("boot","명사","부츠",3,{f:"boots",e:{en:"I need new winter boots.",ko:"새 겨울 부츠가 필요해."}});
+W("boot","명사","부츠, (영국) 자동차 트렁크",3,{f:"boots",e:{en:"I need new winter boots.",ko:"새 겨울 부츠가 필요해."}});
 W("brave","형용사","용감한",3,{e:{en:"That was very brave of you.",ko:"정말 용감했어."}});
 W("column","명사","칼럼, 기둥",3,{f:"columns",e:{en:"I read her column every week.",ko:"매주 그녀의 칼럼을 읽어."}});
 W("composition","명사","구성, 작문",3,{f:"compositions",e:{en:"The composition of the photo is great.",ko:"사진 구도가 좋아."}});

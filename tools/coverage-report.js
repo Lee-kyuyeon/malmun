@@ -9,7 +9,7 @@ this.coverage = (() => {
   const proper = new Set('westlake fremont marcus riley capitol dana incheon lynnwood olivia priya rainier seattle tokyo'.split(' '));
   const candidateKind = word => {
     if (proper.has(word)) return {kind:'proper_name'};
-    const stems = [word.replace(/ies$/,'y'),word.replace(/(ed|es|s|ing)$/,''),word.replace(/(ed|ing)$/,'e'),word.replace(/(.)\\1(ed|ing)$/,'$1')];
+    const stems = [word.replace(/ies$/,'y'),word.replace(/(ed|es|s|ing)$/,''),word.replace(/s$/,''),word.replace(/(ed|ing)$/,'e'),word.replace(/(.)\\1(ed|ing)$/,'$1')];
     const matches = [...new Set(stems.filter(s=>s!==word && WORDS[s]))];
     return matches.length === 1 ? {kind:'possible_inflection',headword:matches[0]} : {kind:'needs_review'};
   };

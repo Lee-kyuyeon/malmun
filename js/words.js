@@ -41,6 +41,8 @@ const FUNC_WORDS = new Set("i me my mine you your yours we our us he him his she
   if (WORDS[w] && !WORDS[w].forms.includes(form)) WORDS[w].forms.push(form);
 });
 const WORD_FORM = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => WORD_FORM.set(f, w)));
+/* An independently defined headword may also be another word's inflection (lost/lose). */
+Object.values(WORDS).forEach(w => WORD_FORM.set(w.w, w));
 const BAND_KO = {1:"자주 씀 · 상위 1,000", 2:"꽤 씀 · 상위 3,000", 3:"가끔 씀"};
 const wordBandLabel = e => e.frequencyUnknown ? "빈도 미확인" : BAND_KO[e.band];
 function wordEntry(w){ return WORDS[w] || (S.wordCache||{})[w] || null; }

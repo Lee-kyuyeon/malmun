@@ -23,5 +23,10 @@ for (const turn of GUIDED_TURNS) bilingual(turn.prompt,turn.ko,'guided conversat
 assert(!DECK.find(c=>c.id==='c06').alts.includes('Is this seat free?'), 'seat questions have opposite yes/no polarity');
 assert(!DECK.find(c=>c.en==='Nice to work with you.').alts.includes('Nice working with you.'), 'working together and having worked together have different timing');
 assert(WORDS.second.ko.includes('초'), 'second must include the time sense');
+assert(!WORDS.refer.forms.includes('refered') && !WORDS.refer.forms.includes('refering'), 'refer inflections must use double r');
+assert.strictEqual(EX2.pitch.en, 'She has perfect pitch.', 'perfect pitch is an uncountable expression');
+assert(EX2.destroy.ko.includes('파괴'), 'destroy must not be narrowed to a collapse');
+assert(WORDS.certify.e.ko.includes('인증'), 'certified does not necessarily mean notarized');
+assert(WORDS.electronically.e.ko.includes('전자'), 'electronic submission is not necessarily online');
 console.log(JSON.stringify({chunks:DECK.length,prompts:PROMPTS.length,dialogueLines:EPISODES.flatMap(e=>e.scenes.flatMap(s=>s.lines)).length,
   examples:Object.values(WORDS).filter(w=>w.e).length + Object.keys(EX2).length, guidedTurns:GUIDED_TURNS.length}));
