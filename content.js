@@ -3759,7 +3759,7 @@ W("host","명사·동사","주최자, 주최하다",2,{f:"hosts hosted hosting",
 W("housing","명사","주택",2,{f:"housings",e:{en:"Housing is expensive in this city.",ko:"이 도시는 집값이 비싸."}});
 W("labor","명사","노동",2,{f:"labors",e:{en:"The price includes parts and labor.",ko:"가격에 부품과 인건비가 포함돼 있어요."}});
 W("leadership","명사","리더십",2,{f:"leaderships",e:{en:"She showed great leadership.",ko:"그녀는 뛰어난 리더십을 보였어."}});
-W("length","명사","길이",2,{f:"lengths",e:{en:"What's the length of the movie?",ko:"영화 상영 시간이 얼마야?"}});
+W("length","명사","길이, 기간",2,{f:"lengths",e:{en:"What's the length of the movie?",ko:"영화 상영 시간이 얼마야?"}});
 W("lucky","형용사","운 좋은",2,{e:{en:"You're so lucky!",ko:"너 정말 운 좋다!"}});
 W("prove","동사","증명하다",2,{f:"proves proved proving",e:{en:"Can you prove it?",ko:"그거 증명할 수 있어?"}});
 W("rare","형용사","드문, 덜 익은",2,{e:{en:"It's rare to see snow here.",ko:"여기서 눈 보는 건 드물어."}});
@@ -3772,7 +3772,7 @@ W("apple","명사","사과",2,{f:"apples",e:{en:"An apple a day keeps the doctor
 W("birthday","명사","생일",2,{f:"birthdays",e:{en:"Happy birthday!",ko:"생일 축하해!"}});
 W("boss","명사","상사",2,{f:"bosses",e:{en:"My boss is on vacation.",ko:"상사가 휴가 중이야."}});
 W("dress","명사·동사","드레스, 옷을 입다",2,{f:"dresses dressed dressing",e:{en:"You don't need to dress up.",ko:"차려입을 필요 없어."}});
-W("fellow","형용사","동료의",2,{e:{en:"I met a fellow traveler on the train.",ko:"기차에서 같은 여행자를 만났어."}});
+W("fellow","형용사","동료의, 같은 처지의",2,{e:{en:"I met a fellow traveler on the train.",ko:"기차에서 같은 여행자를 만났어."}});
 W("horse","명사","말",2,{f:"horses",e:{en:"Have you ever ridden a horse?",ko:"말 타 본 적 있어?"}});
 W("magic","명사","마법, 마술",2,{f:"magics",e:{en:"The kids loved the magic show.",ko:"아이들이 마술 쇼를 좋아했어."}});
 W("net","명사","그물, 망",2,{f:"nets",e:{en:"The ball hit the net.",ko:"공이 네트에 맞았어."}});
@@ -3807,7 +3807,7 @@ W("mad","형용사","화난, 미친",2,{e:{en:"Are you mad at me?",ko:"나한테
 W("magazine","명사","잡지",2,{f:"magazines",e:{en:"I read it in a magazine.",ko:"잡지에서 읽었어."}});
 W("parliament","명사","의회",2,{f:"parliaments",e:{en:"Parliament passed the new law.",ko:"의회가 새 법을 통과시켰어."}});
 W("prepare","동사","준비하다",2,{f:"prepares prepared preparing",e:{en:"I need to prepare for the meeting.",ko:"회의 준비를 해야 해."}});
-W("reference","명사","참고, 추천서",2,{f:"references",e:{en:"Can you write me a reference?",ko:"추천서 좀 써 줄 수 있어요?"}});
+W("reference","명사","참고, 추천서, 추천인",2,{f:"references",e:{en:"Can you write me a reference?",ko:"추천서 좀 써 줄 수 있어요?"}});
 W("religion","명사","종교",2,{f:"religions",e:{en:"We never talk about religion.",ko:"우리는 종교 얘기는 안 해."}});
 W("strategy","명사","전략",2,{f:"strategies",e:{en:"What's your strategy for the exam?",ko:"시험 전략이 뭐야?"}});
 W("core","명사·형용사","핵심(의)",2,{f:"cores",e:{en:"Honesty is one of our core values.",ko:"정직은 우리의 핵심 가치 중 하나야."}});
@@ -3911,8 +3911,8 @@ W("hop","동사","깡충 뛰다, 잠깐 타다",2,{f:"hopped hops hopping",e:{en
 W("lawyer","명사","변호사",2,{f:"lawyers",e:{en:"You should talk to a lawyer.",ko:"변호사와 상의해 봐."}});
 W("measure","동사·명사","재다, 조치",2,{f:"measures measured measuring",e:{en:"Let me measure the room first.",ko:"먼저 방 크기를 재 볼게."}});
 W("pool","명사","수영장",2,{f:"pools",e:{en:"The hotel has an outdoor pool.",ko:"그 호텔엔 야외 수영장이 있어."}});
-W("regard","명사·동사","관심, 여기다",2,{f:"regards regarded regarding",e:{en:"Give my regards to your parents.",ko:"부모님께 안부 전해 줘."}});
-W("relation","명사","관계",2,{f:"relations",e:{en:"What's the relation between the two?",ko:"둘이 무슨 관계야?"}});
+W("regard","명사·동사","관심, 여기다, (regards) 안부",2,{f:"regards regarded regarding",e:{en:"Give my regards to your parents.",ko:"부모님께 안부 전해 줘."}});
+W("relation","명사","관계, 친척",2,{f:"relations",e:{en:"What's the relation between the two?",ko:"둘이 무슨 관계야?"}});
 W("scientific","형용사","과학적인",2,{e:{en:"Is there any scientific evidence?",ko:"과학적 근거가 있어?"}});
 W("testing","명사","시험, 검사",2,{f:"testings",e:{en:"The new app is still in testing.",ko:"새 앱은 아직 테스트 중이야."}});
 W("abuse","명사·동사","남용, 학대",2,{f:"abuses abused abusing",e:{en:"That's an abuse of power.",ko:"그건 권력 남용이야."}});
