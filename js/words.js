@@ -28,8 +28,18 @@ function diffView(best){
 
 /* ---------- WORDS: the learner's missed words → word notebook (frequency first, word parts for long words) ---------- */
 const FUNC_WORDS = new Set("i me my mine you your yours we our us he him his she her it its they them their a an the to of in on at for with and or but is am are was were be been being does did done have has had having will would can could should shall may might must this that these those there here what where when how who whom which why not no so up out about as by from if then than too very just let s ll d ve re t m into over under after before again all any some each every both more most less much many own same such only also yet still even now well get got gotten going gone came took made put say said see seen give know want need like one two three ten seven first oh hi hey yes please getting other off another myself yourself".split(" "));
+/* Forms checked against fixed app content, including entries loaded by content-goals.js. */
+[["dose","doses"],["bus","buses"],["cup","cups"],["fine","fines"],["train","trains"],
+ ["restroom","restrooms"],["toilet","toilets"],["company","companies"],["decision","decisions"],
+ ["schedule","schedules"],["subject","subjects"],["relationship","relationships"],
+ ["ask","asked"],["buy","bought"],["teach","taught"],["watch","watched"],
+ ["plan","planned"],["skip","skipped"],["cancel","cancelled"],["drink","drinking"],
+ ["eat","eating"],["include","including"],["sound","sounding"],["wear","wearing"]].forEach(([w,form])=>{
+  if (WORDS[w] && !WORDS[w].forms.includes(form)) WORDS[w].forms.push(form);
+});
 const WORD_FORM = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => WORD_FORM.set(f, w)));
 const BAND_KO = {1:"자주 씀 · 상위 1,000", 2:"꽤 씀 · 상위 3,000", 3:"가끔 씀"};
+const wordBandLabel = e => e.frequencyUnknown ? "빈도 미확인" : BAND_KO[e.band];
 function wordEntry(w){ return WORDS[w] || (S.wordCache||{})[w] || null; }
 function lookupTok(t){ t = t.replace(/'s$/,""); if (WORD_IGNORE.includes(t) || FUNC_WORDS.has(t)) return null; return WORD_FORM.get(t) || (S.wordCache||{})[t] || null; }
 /* words in the target the learner did not produce: content words only, most frequent first, then longest */
@@ -61,6 +71,15 @@ function srcFor(w){ const e = S.words && S.words[w]; if (e && e.src) return e.sr
    a correct answer moves the word up one rung, a miss moves it down one; FSRS still decides when it comes back */
 const STAGE_KO = ["새 단어","뜻 알아보기","문장 속 빈칸","한→영 떠올리기","다른 문장 빈칸","내 문장 만들기"];
 const WORD_NEW_PER_DAY = 5; /* default; the learner picks 5/10/15 in settings */
+const PHRASE_ENTRIES = [["in the meantime","그동안"],["bits and bobs","자잘한 물건들"],["hang on to","계속 가지고 있다"],
+  ["heads up","미리 알려 주는 말"],["out of service","운행 또는 사용 중단"],["your call","네가 결정해"],
+  ["run out of","~이 다 떨어지다"],["show up","나타나다"],["get back to","다시 연락하다"],
+  ["look forward to","~을 기대하다"],["walking distance","걸어갈 수 있는 거리"]];
+function savePhrase(phrase, ko, source){
+  if (allCards().some(c=>c.en.toLowerCase()===phrase)) { toast("이미 표현함에 있어요"); return; }
+  S.custom = S.custom || []; S.custom.push({id:"p"+chunkId(phrase),tag:"내 표현",lvl:"A2",en:phrase,ko,alts:[],note:source ? "원문: "+source : ""});
+  DICT_INDEX = null; save(); toast("표현함에 담았어요");
+}
 /* with an exam date, the daily amount is worked out so the course is finished a little before the exam (last 15% of days for review) */
 const wordsPerDay = () => goalDaily() || S.settings.wordsPerDay || WORD_NEW_PER_DAY;
 /* words saved before the ladder existed start from their memory strength */
@@ -139,6 +158,10 @@ function tapText(en, src){
     if (!e && !unknown) { el.append(tok); return; }
     const w = e ? e.w : bare;
     el.append(h("button",{class:"tw"+(hasWord(w)?" in":""),type:"button","data-w":w,"aria-label":`${tok} 단어 카드`,onclick:(ev)=>{ ev.stopPropagation(); sfx("tap"); openWord(w, src); }}, tok)); });
+  const lower = en.toLowerCase().replace(/[’]/g,"'");
+  PHRASE_ENTRIES.filter(([phrase]) => lower.includes(phrase)).forEach(([phrase,ko]) => {
+    el.append(" ",h("button",{class:"wchip",type:"button","data-phrase":phrase,onclick:()=>savePhrase(phrase,ko,en)},phrase+" · "+ko+" 담기"));
+  });
   return el;
 }
 function highlight(en, w){
@@ -191,17 +214,21 @@ function openWord(w, src){
       body.replaceChildren();
       body.append(h("div",{class:"row",style:"justify-content:space-between;align-items:center;flex-wrap:nowrap"}, h("div",{style:"min-width:0"}, h("div",{class:"wordbig"}, w), entry && entry.ipa ? h("div",{class:"ipa","aria-label":"발음기호"}, entry.ipa) : ""), speakBtn(w,"듣기")));
       if (entry) {
-        body.append(h("p",{}, h("span",{class:"ctx"}, entry.pos+" · "), h("b",{}, entry.ko)), h("div",{class:"row"}, h("span",{class:"chip band"+entry.band}, BAND_KO[entry.band]), entry.ai ? h("span",{class:"chip"},"앵두가 정리한 뜻") : ""));
+        body.append(h("p",{}, h("span",{class:"ctx"}, entry.pos+" · "), h("b",{}, entry.ko)), h("div",{class:"row"}, h("span",{class:"chip band"+entry.band}, entry.source === "wiktionary" ? "빈도 미확인" : wordBandLabel(entry)), entry.ai ? h("span",{class:"chip"},"앵두가 정리한 뜻") : ""));
         const pv = partsView(entry); if (pv.childNodes.length) body.append(pv);
         const sv = synView(w); if (sv) body.append(sv);
         if (canRecord()) body.append(h("div",{class:"row"}, h("button",{class:"ghost sm",type:"button","data-act":"pron",onclick:()=>{ const sc = src || srcFor(w); openPronounce(sc ? sc.en : w, sc ? sc.ko : entry.ko); }}, "발음 연습 (문장)")));
         if (hasWord(w)) { const st = wordStage(w); body.append(h("div",{style:"display:flex;flex-direction:column;gap:6px"}, h("div",{class:"ctx"}, `학습 단계 ${st}/5 · ${STAGE_KO[st]}`), h("div",{class:"ladder","aria-hidden":"true"}, ...[1,2,3,4,5].map(i=>h("i",{class:i<=st?"on":""}))))); }
-      } else body.append(h("p",{class:"muted"}, llm.engine ? "앵두가 단어를 정리하는 중…" : "이 단어는 사전에 없어요. AI 대화 탭에서 모델을 준비하면 뜻과 어원을 정리해 줄게."));
+      } else {
+        body.append(h("p",{class:"muted"}, llm.engine ? "앵두가 단어를 정리하는 중…" : "이 단어는 내장 사전에 없어요."));
+        body.append(onlineLookupControl(w, result => { entry = result; draw(); }));
+      }
       const sc = src || srcFor(w);
       if (sc) body.append(h("div",{class:"card-s",style:"gap:6px;padding:12px"}, h("div",{class:"ctx"},"이 표현에서 만났어"), h("div",{style:"font-weight:700"}, highlight(sc.en, w)), h("div",{class:"ctx"}, sc.ko), h("div",{class:"row"}, speakBtn(sc.en,"표현 듣기"))));
-      const inBook = hasWord(w);
-      const btn = h("button",{class:inBook?"ghost":"primary",type:"button"}, inBook ? "단어장에서 빼기" : "단어장에 담기");
-      btn.onclick = () => { if (hasWord(w)) { removeWord(w); toast("단어장에서 뺐어요"); } else { addWord(w, sc, false); sfx("ding"); toast("단어장에 담았어"); } draw(); };
+      const isPhrase = w.includes(" "), inBook = isPhrase ? (S.custom||[]).some(c=>c.en.toLowerCase()===w) : hasWord(w);
+      if (entry && entry.source === "wiktionary") body.append(h("p",{class:"ctx"}, "위키낱말사전의 뜻이에요. 문맥에 맞는지 확인해 주세요. ", h("a",{href:"https://ko.wiktionary.org/wiki/"+encodeURIComponent(w),target:"_blank",rel:"noopener noreferrer"},"출처 보기")));
+      const btn = h("button",{class:inBook?"ghost":"primary",type:"button",disabled:(!entry && !inBook) || (isPhrase && inBook)}, isPhrase ? (inBook ? "표현함에 담음" : "표현함에 담기") : inBook ? "단어장에서 빼기" : "단어장에 담기");
+      btn.onclick = () => { if (isPhrase) savePhrase(w,entry.ko,sc && sc.en); else if (hasWord(w)) { removeWord(w); toast("단어장에서 뺐어요"); } else { addWord(w, sc, false); sfx("ding"); toast("단어장에 담았어"); } draw(); };
       body.append(btn, h("p",{class:"ctx"},"빈도 구간은 영어 고빈도 단어 목록(NGSL·COCA)을 참고한 대략적인 값이에요."));
     };
     draw();
