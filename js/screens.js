@@ -155,9 +155,9 @@ function viewCourse(app){
     const sec = settled ? h("details",{class:"lvl-sec folded"}, h("summary",{}, head)) : h("section",{class:"lvl-sec"}, head);
     us.forEach((u,i) => {
       const label = {done:"완료", now:"지금", skipped:"건너뜀", open:"진행 중", next:"예정"}[u.status];
-      const btn = h("button",{class:"pu press "+u.status,type:"button","aria-label":`${u.lvl} ${u.tag} 단원, ${label}, ${u.done}/${u.total}`,onclick:()=>{ S.focusUnit = u.id; save(); sfx("tap"); location.hash="#learn"; }},
+      const btn = h("button",{class:"pu press "+u.status,type:"button","aria-label":`${u.lvl} ${u.tag} 단원, ${unitPurpose(u.tag)}, ${label}, ${u.done}/${u.total}`,onclick:()=>{ S.focusUnit = u.id; save(); sfx("tap"); location.hash="#learn"; }},
         h("span",{class:"st"}, u.status==="now" ? mascot(36) : u.status==="done" ? "✓" : String(i+1)),
-        h("span",{style:"min-width:0"}, h("div",{class:"tg"}, u.tag), h("div",{class:"sb"}, `${label} · ${u.done}/${u.total} 입에 붙음`+(u.scen?` · 미션: ${u.scen.t}${u.scen.lvl!==u.lvl?` (${u.scen.lvl})`:""}`:"")), h("div",{class:"bar"}, h("i",{style:`width:${Math.round(u.done/u.total*100)}%`}))),
+        h("span",{style:"min-width:0"}, h("div",{class:"tg"}, u.tag), h("div",{class:"unit-purpose"},unitPurpose(u.tag)), h("div",{class:"sb"}, `${label} · ${u.done}/${u.total} 입에 붙음`+(u.scen?` · 미션: ${u.scen.t}${u.scen.lvl!==u.lvl?` (${u.scen.lvl})`:""}`:"")), h("div",{class:"bar"}, h("i",{style:`width:${Math.round(u.done/u.total*100)}%`}))),
         h("span",{class:"mono muted","aria-hidden":"true"},"→"));
       sec.append(btn);
     });

@@ -144,6 +144,8 @@ function openSettings(){
 const LEVELS = ["A1","A2","B1","B2","C1"];
 const LEVEL_KO = {A1:"기초", A2:"초급", B1:"중급", B2:"중상급", C1:"고급"};
 const LEVEL_CAN = {A1:"인사하고 간단히 주문하기", A2:"익숙한 상황에서 짧게 대화하기", B1:"여행·일상 대화를 대부분 해내기", B2:"회의·의견 조율까지 자연스럽게", C1:"복잡한 주제도 뉘앙스까지 유연하게"};
+const UNIT_PURPOSE = {"카페·식당":"음식을 주문하고 식당에서 필요한 말을 해요", "스몰토크":"가벼운 대화를 시작하고 이어 가요", "여행":"여행 중 필요한 정보를 묻고 답해요", "직장·면접":"일과 면접에서 생각을 전달해요", "감정·의견":"기분과 생각을 표현해요", "쇼핑":"물건을 고르고 구매할 때 필요한 말을 해요", "전화·약속":"연락하고 약속을 정할 때 쓰는 말을 익혀요", "병원·약국":"몸 상태를 설명하고 도움을 요청해요", "집·생활":"집과 일상생활에 필요한 말을 익혀요", "학교·공부":"수업과 공부에 관한 이야기를 해요", "취미·여가":"좋아하는 활동과 여가를 이야기해요", "온라인·SNS":"온라인에서 소통할 때 쓰는 말을 익혀요"};
+function unitPurpose(tag){ return UNIT_PURPOSE[tag] || "이 상황에서 쓰는 영어 표현을 익혀요"; }
 /* without a placement test, start at B1: the app is aimed at university students, for whom A1-A2 is too easy */
 const DEFAULT_LEVEL = "B1";
 const myLevel = () => LEVELS.includes(S.level) ? S.level : DEFAULT_LEVEL;

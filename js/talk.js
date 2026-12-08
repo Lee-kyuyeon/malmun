@@ -4,6 +4,7 @@
 function viewTalk(app, preferredTag){
   const m = mascot(80); speaker = m; S.practiceMode = "talk";
   app.append(practiceSwitch("talk"), h("p",{class:"eyebrow"},"AI 상황극"), h("section",{class:"greet"}, m, h("div",{class:"bubble"}, h("b",{},"말로 써 봐야 남아!"), "상황을 고르면 내가 역할을 맡을게. 틀려도 괜찮아, 힌트 주고 다시 말할 기회를 줄게.")),
+    h("p",{class:"practice-purpose"},"배운 표현을 상황에 맞게 직접 말하고 대화를 이어 가는 연습이에요."),
     h("p",{class:"ctx"},"AI 대화는 이 기기 안에서 처리돼요. 음성 입력은 브라우저의 음성인식 서비스를 써요."));
   const setup = h("section",{class:"card-s"});
   const list = h("div",{class:"scen"});
