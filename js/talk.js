@@ -183,9 +183,12 @@ function startTalk(sc, opening){
   const hintBtn = h("button",{class:"ghost",type:"button"},"뭐라고 하지?");
   const finishBtn = h("button",{class:"ghost",type:"button",onclick:()=>endTalk()},"대화 마치고 피드백 받기");
   const mic = micFor(ta);
+  const again = h("button",{class:"ghost sm",type:"button"},"다시 말하기"); again.hidden = true;
+  again.onclick = () => { if (caps.dict && !rec && talk && talk.active && !talk.busy) mic.recordAgain(); };
+  ta._onSpoken = () => { again.hidden = !caps.dict; };
   const hf = h("input",{type:"checkbox",class:"switch",id:"hf-toggle",role:"switch"}); hf.checked = !!S.settings.handsfree;
   hf.onchange = () => { S.settings.handsfree = hf.checked; save(); sfx("tap"); toast(hf.checked ? "AI가 말을 마치면 바로 들을게요" : "핸즈프리를 껐어요"); };
-  app.append(chat, status, h("div",{class:"composer"}, sugg, h("div",{class:"answer"}, ta, mic), h("div",{class:"row"}, send, hintBtn),
+  app.append(chat, status, h("div",{class:"composer"}, sugg, h("div",{class:"answer"}, ta, mic, again), h("div",{class:"row"}, send, hintBtn),
     h("p",{class:"ctx"},"막히면 ‘뭐라고 하지?’를 눌러 보세요. 음성 인식 결과는 보내기 전에 수정하거나 다시 말할 수 있어요."),
     caps.dict ? h("label",{class:"hf",for:"hf-toggle"}, hf, "핸즈프리: AI가 말을 마치면 자동으로 듣기") : "", finishBtn));
   send.style.width = "auto"; send.style.flex = "1";
@@ -279,7 +282,7 @@ function startTalk(sc, opening){
       if (talk !== activeTalk || !activeTalk.active) return;
       if (e && e.code === "no_engine") { toast("먼저 AI 모델을 준비해 주세요."); endTalk(true); return; }
       toast("AI가 답하지 못했어요. 다시 보내 주세요.");
-      if (userText) { talk.turns.pop(); if (speechMs > 0) talk.speech.pop(); chat.lastChild && chat.lastChild.remove(); ta.value = userText; if (spoken) ta.dataset.voiceInput = "1"; if (speechMs > 0) ta.dataset.speechMs = String(speechMs); }
+      if (userText) { talk.turns.pop(); if (speechMs > 0) talk.speech.pop(); chat.lastChild && chat.lastChild.remove(); ta.value = userText; if (spoken) { ta.dataset.voiceInput = "1"; again.hidden = !caps.dict; } if (speechMs > 0) ta.dataset.speechMs = String(speechMs); }
     } finally {
       activeTalk.busy = false;
       if (talk === activeTalk && activeTalk.active && document.contains(status)) { send.disabled = false; status.hidden = true; status.scrollIntoView({block:"end",behavior:"smooth"}); }
@@ -289,7 +292,7 @@ function startTalk(sc, opening){
     const activeTalk = talk;
     await stopDict(); if (talk !== activeTalk || !activeTalk || !activeTalk.active || !document.contains(ta)) return;
     const v = ta.value.trim(); if (!v || talk.busy) return;
-    const speechMs = Number(ta.dataset.speechMs||0), spoken = ta.dataset.voiceInput === "1"; ta.dataset.speechMs = "0"; delete ta.dataset.voiceInput; ta.value = "";
+    const speechMs = Number(ta.dataset.speechMs||0), spoken = ta.dataset.voiceInput === "1"; ta.dataset.speechMs = "0"; delete ta.dataset.voiceInput; ta.value = ""; again.hidden = true;
     if (talk.pendingFix) { if (speechMs > 0) talk.speech.push({words: toks(v).length, ms: speechMs}); resolveRepair(v); return; }
     turn(v, speechMs, spoken);
   };
