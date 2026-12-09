@@ -91,6 +91,7 @@ function micFor(field, opts={}){
       if (typeof field._onStall === "function") field._onStall(micStalls); }, 8000);
     r.onresult = e => { if (rec !== r) return; let fin = "", inter = ""; const now = Date.now(); if (!tFirst) tFirst = now; tLast = now;
       for (let i=0;i<e.results.length;i++){ const x = e.results[i]; if (x.isFinal) fin += x[0].transcript; else inter += x[0].transcript; }
+      if (fin.trim()) field.dataset.voiceInput = "1";
       if (fin.trim() || !replace) field.value = (base + fin).trim();
       if (replace && fin.trim()) delete field.dataset.speechMs; field.placeholder = inter || "듣고 있어요…"; field.dispatchEvent(new Event("input")); };
     r.onerror = e => {

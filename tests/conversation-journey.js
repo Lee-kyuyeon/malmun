@@ -1,0 +1,46 @@
+const {chromium, devices} = require('playwright');
+const assert = require('assert');
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({...devices['Pixel 7']});
+    const errors = []; page.on('pageerror', e=>errors.push(e.message));
+    await page.addInitScript(() => localStorage.setItem('malmun.v1', JSON.stringify({onboarded:true, level:'A1'})));
+    await page.goto(process.argv[2]);
+    const card = page.locator('.question-card'); await card.waitFor();
+    const first = await card.locator('.question-en').innerText();
+    await card.getByRole('button',{name:'다른 질문 보기'}).click();
+    assert.notEqual(await card.locator('.question-en').innerText(), first);
+    const selected = await card.locator('.question-en').innerText();
+    await card.getByRole('button',{name:'이 질문으로 말하기'}).click();
+    assert((await page.locator('.sheet').innerText()).includes('AI 없이 카페 주문'));
+    await page.locator('.sheet').getByRole('button',{name:'AI 없이 카페 주문 연습'}).click();
+    await page.waitForFunction(()=>location.hash==='#guided');
+    await page.evaluate(()=>{location.hash='#home';}); await card.waitFor();
+    await page.evaluate(()=>{llm.engine={}; say=async()=>true; llmJSON=async(sys)=>sys.startsWith('Give a Korean learner') ? {suggestions:['I like coffee.','I drink tea.']} : {reply:'Tell me more.',reply_ko:'더 말해 주세요.',missions_done:[],suggestions:[]};});
+    const chosen = await card.locator('.question-en').innerText();
+    await card.getByRole('button',{name:'이 질문으로 말하기'}).click();
+    await page.waitForFunction(()=>location.hash==='#talk' && !!document.querySelector('#talk-input'));
+    assert((await page.locator('.chat').innerText()).includes(chosen), 'chosen question starts the conversation');
+    await page.getByRole('button',{name:'뭐라고 하지?'}).click();
+    await page.getByRole('button',{name:'I like coffee.'}).waitFor();
+    await page.locator('#talk-input').fill('This is my private answer');
+    await page.evaluate(()=>{document.querySelector('#talk-input').dataset.voiceInput='1';});
+    await page.getByRole('button',{name:'보내기',exact:true}).click();
+    await page.waitForFunction(()=>talk && talk.turns.some(x=>x.role==='me'));
+    await page.waitForFunction(()=>talk && !talk.busy);
+    await page.getByRole('button',{name:'대화 마치고 피드백 받기'}).click();
+    await page.waitForSelector('.kpis');
+    assert((await page.locator('#app').innerText()).includes('답변 횟수'));
+    assert((await page.locator('#app').innerText()).includes('피드백을 받지 못했어요'));
+    const saved = await page.evaluate(()=>({history:S.talkHistory, raw:JSON.stringify(S.talkHistory)}));
+    assert.equal(saved.history.length,1); assert.equal(saved.history[0].turns,1); assert.equal(saved.history[0].spokenTurns,1);
+    assert(!saved.raw.includes('private answer') && !saved.raw.includes(chosen));
+    await page.evaluate(()=>{location.hash='#me';});
+    await page.waitForSelector('#conversation-history');
+    assert((await page.locator('#conversation-history').innerText()).includes('답변 1회'));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
+    assert.deepStrictEqual(errors,[]);
+    console.log('conversation recommendation, fallback, feedback and private history: PASS');
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e); process.exit(1);});

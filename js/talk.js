@@ -1,7 +1,34 @@
 /* 재잘 · AI role-play. Classic script: shares globals with the other js/ files, loaded in order by index.html; call functions from later files only inside functions, never at load time. */
 "use strict";
 /* ---------- TALK: AI role-play with recasts, hints, missions ---------- */
+let recommendedTalkNext = null;
+function recommendedQuestionCard(){
+  const unit = currentUnit(), preferred = [unit.tag, ...(S.settings.interests || []).filter(t=>t!==unit.tag)];
+  let pool = preferred.flatMap(tag=>PROMPTS.filter(p=>p.tag===tag && p.lvl===unit.lvl));
+  if (!pool.length) pool = PROMPTS.filter(p=>p.lvl===unit.lvl);
+  if (!pool.length) return h("div");
+  let index = Math.floor(Date.now()/86400000) % pool.length;
+  const box = h("section",{class:"card-s question-card","aria-labelledby":"question-title"});
+  const draw = () => {
+    const q = pool[index];
+    const go = () => {
+      if (llm.engine) { recommendedTalkNext = q; location.hash = "#talk"; return; }
+      openSheet("말하기 시작", inner => inner.append(h("p",{class:"ctx"},"이 질문으로 AI와 대화하려면 먼저 이 기기에서 AI를 준비해야 해요. AI 없이 카페 주문을 고르는 별도 연습도 할 수 있어요."),
+        h("button",{class:"primary",type:"button",onclick:()=>{ closeSheet(); location.hash="#talk"; }},"AI 준비하기"),
+        h("button",{class:"ghost",type:"button",onclick:()=>{ closeSheet(); location.hash="#guided"; }},"AI 없이 카페 주문 연습")));
+    };
+    box.replaceChildren(h("p",{class:"eyebrow"},"선택 · 말하기 연습"), h("h2",{id:"question-title",class:"sec-h"},`${q.tag} 이야기`),
+      h("p",{class:"question-en"},q.en), h("p",{class:"ctx"},q.ko), h("p",{class:"ctx"},"질문에 답하고 이유나 경험을 덧붙여 봐요."),
+      h("div",{class:"row"},h("button",{class:"primary",type:"button",onclick:go},"이 질문으로 말하기"), h("button",{class:"ghost",type:"button",onclick:()=>{ index=(index+1)%pool.length; draw(); }},"다른 질문 보기")));
+  };
+  draw(); return box;
+}
 function viewTalk(app, preferredTag){
+  if (recommendedTalkNext && llm.engine) {
+    const q = recommendedTalkNext; recommendedTalkNext = null;
+    return startTalk({tag:q.tag,lvl:q.lvl,t:q.tag+" 이야기",d:q.ko,persona:"a friendly English conversation partner",setting:"Discuss the learner's answer to the opening question.",missions:["질문에 답하기","이유나 예시 말하기"]}, q);
+  }
+  recommendedTalkNext = null;
   const m = mascot(80); speaker = m; S.practiceMode = "talk";
   app.append(practiceSwitch("talk"), h("p",{class:"eyebrow"},"AI 상황극"), h("section",{class:"greet"}, m, h("div",{class:"bubble"}, h("b",{},"말로 써 봐야 남아!"), "상황을 고르면 내가 역할을 맡을게. 틀려도 괜찮아, 힌트 주고 다시 말할 기회를 줄게.")),
     h("p",{class:"practice-purpose"},"배운 표현을 상황에 맞게 직접 말하고 대화를 이어 가는 연습이에요."),
@@ -142,7 +169,7 @@ function addCustom(items, tag, lvl, note){
   if (n) save();
   return n;
 }
-function startTalk(sc){
+function startTalk(sc, opening){
   S.lastTalkT = Date.now();
   talk = {sc, turns:[], missions:new Set(), feedback:[], speech:[], pendingFix:null, active:true, busy:false, started:Date.now()};
   const app = $("#app"); app.replaceChildren(); stopDict(); setFocusMode(true);
@@ -159,12 +186,22 @@ function startTalk(sc){
   const hf = h("input",{type:"checkbox",class:"switch",id:"hf-toggle",role:"switch"}); hf.checked = !!S.settings.handsfree;
   hf.onchange = () => { S.settings.handsfree = hf.checked; save(); sfx("tap"); toast(hf.checked ? "AI가 말을 마치면 바로 들을게요" : "핸즈프리를 껐어요"); };
   app.append(chat, status, h("div",{class:"composer"}, sugg, h("div",{class:"answer"}, ta, mic), h("div",{class:"row"}, send, hintBtn),
+    h("p",{class:"ctx"},"막히면 ‘뭐라고 하지?’를 눌러 보세요. 음성 인식 결과는 보내기 전에 수정하거나 다시 말할 수 있어요."),
     caps.dict ? h("label",{class:"hf",for:"hf-toggle"}, hf, "핸즈프리: AI가 말을 마치면 자동으로 듣기") : "", finishBtn));
   send.style.width = "auto"; send.style.flex = "1";
   let lastSugg = [];
-  hintBtn.onclick = () => {
+  hintBtn.onclick = async () => {
+    if (!talk || talk.busy || !talk.active) return;
     if (talk.pendingFix) { toast("힌트를 보고 고쳐서 다시 말해 보세요."); return; }
-    sugg.replaceChildren(...lastSugg.map(t=>h("button",{onclick:()=>{ ta.value=t; ta.dispatchEvent(new Event("input")); }}, t))); if (!lastSugg.length) toast("상대가 먼저 말할 때까지 기다려 주세요."); };
+    if (!lastSugg.length && opening && llm.engine) {
+      const active = talk; active.busy = true; hintBtn.disabled = true; send.disabled = true;
+      try { const r = await llmJSON("Give a Korean learner two short, natural example answers to the English question. Return JSON with an array named suggestions.", opening.en);
+        if (talk !== active || !active.active) return;
+        lastSugg = (Array.isArray(r && r.suggestions) ? r.suggestions : []).filter(x=>typeof x === "string" && x.trim()).slice(0,2);
+      } catch(e) {} finally { active.busy = false; if (talk === active && active.active) { hintBtn.disabled = false; send.disabled = false; } }
+    }
+    if (!talk || !talk.active) return;
+    sugg.replaceChildren(...lastSugg.map(t=>h("button",{onclick:()=>{ ta.value=t; ta.dispatchEvent(new Event("input")); }}, t))); if (!lastSugg.length) toast("힌트를 준비하지 못했어요. 다시 시도해 주세요."); };
   ta.addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } });
   const addAI = (r) => {
     /* the partner is the mascot: its beak follows the voice (a light take on viseme-driven avatars) */
@@ -220,10 +257,10 @@ function startTalk(sc){
     continueAI(fix.r);
     status.scrollIntoView({block:"end",behavior:"smooth"});
   }
-  async function turn(userText, speechMs){
+  async function turn(userText, speechMs, spoken){
     const activeTalk = talk;
     if (!activeTalk || activeTalk.busy || !activeTalk.active) return; activeTalk.busy = true; send.disabled = true; status.hidden = false; sugg.replaceChildren();
-    if (userText) { talk.turns.push({role:"me", text:userText}); chat.append(h("div",{class:"msg me"}, userText));
+    if (userText) { talk.turns.push({role:"me", text:userText, spoken:!!spoken}); chat.append(h("div",{class:"msg me"}, userText));
       if (speechMs > 0) talk.speech.push({words: toks(userText).length, ms: speechMs}); }
     try {
       if (!llm.engine) throw {code:"no_engine"};
@@ -242,7 +279,7 @@ function startTalk(sc){
       if (talk !== activeTalk || !activeTalk.active) return;
       if (e && e.code === "no_engine") { toast("먼저 AI 모델을 준비해 주세요."); endTalk(true); return; }
       toast("AI가 답하지 못했어요. 다시 보내 주세요.");
-      if (userText) { talk.turns.pop(); if (speechMs > 0) talk.speech.pop(); chat.lastChild && chat.lastChild.remove(); ta.value = userText; }
+      if (userText) { talk.turns.pop(); if (speechMs > 0) talk.speech.pop(); chat.lastChild && chat.lastChild.remove(); ta.value = userText; if (spoken) ta.dataset.voiceInput = "1"; if (speechMs > 0) ta.dataset.speechMs = String(speechMs); }
     } finally {
       activeTalk.busy = false;
       if (talk === activeTalk && activeTalk.active && document.contains(status)) { send.disabled = false; status.hidden = true; status.scrollIntoView({block:"end",behavior:"smooth"}); }
@@ -252,19 +289,33 @@ function startTalk(sc){
     const activeTalk = talk;
     await stopDict(); if (talk !== activeTalk || !activeTalk || !activeTalk.active || !document.contains(ta)) return;
     const v = ta.value.trim(); if (!v || talk.busy) return;
-    const speechMs = Number(ta.dataset.speechMs||0); ta.dataset.speechMs = "0"; ta.value = "";
+    const speechMs = Number(ta.dataset.speechMs||0), spoken = ta.dataset.voiceInput === "1"; ta.dataset.speechMs = "0"; delete ta.dataset.voiceInput; ta.value = "";
     if (talk.pendingFix) { if (speechMs > 0) talk.speech.push({words: toks(v).length, ms: speechMs}); resolveRepair(v); return; }
-    turn(v, speechMs);
+    turn(v, speechMs, spoken);
   };
-  turn("");
+  if (opening) continueAI({reply:opening.en,reply_ko:opening.ko,missions_done:[],suggestions:[]}); else turn("");
+}
+function conversationHistoryCard(){
+  const history = Array.isArray(S.talkHistory) ? S.talkHistory.filter(x=>x && Number.isFinite(x.t) && typeof x.topic === "string").slice(0,100) : [];
+  if (!history.length) return null;
+  const days = Array.from({length:7},(_,i)=>{ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - (6-i)); return d; });
+  const dayKeys = days.map(dayKey), week = history.filter(x=>dayKeys.includes(dayKey(new Date(x.t))));
+  const sec = Math.round(week.reduce((n,x)=>n+(Number(x.durationMs)||0),0)/1000);
+  return h("section",{class:"card-s",id:"conversation-history"}, h("h2",{class:"sec-h"},"최근 AI 대화"),
+    h("p",{class:"ctx"},`최근 7일 ${week.length}회 · 대화 ${Math.floor(sec/60)}분 ${sec%60}초 · 음성 입력 ${week.reduce((n,x)=>n+(Number(x.spokenTurns)||0),0)}회`),
+    h("div",{class:"conversation-week","aria-label":"최근 7일 하루별 대화 횟수"}, ...days.map((d,i)=>h("div",{},h("b",{},String(week.filter(x=>dayKey(new Date(x.t))===dayKeys[i]).length)),h("span",{},["일","월","화","수","목","금","토"][d.getDay()])))),
+    ...history.slice(0,5).map(x=>h("p",{class:"ctx"},`${dayKey(new Date(x.t))} · ${x.topic} · 답변 ${Number(x.turns)||0}회`)),
+    h("p",{class:"ctx"},"대화 내용은 기록에 저장하지 않아요."));
 }
 async function endTalk(silent){
   stopDict();
   if (!talk) { route(); return; }
-  const t = talk; t.active = false;
+  const t = talk; if (!t.active) return; t.active = false;
   if (t.pendingFix) { t.feedback.push({said:t.pendingFix.said, corrected:t.pendingFix.corrected, note:t.pendingFix.note, type:t.pendingFix.type, selfRepaired:false}); t.pendingFix = null; }
   const mine = t.turns.filter(x=>x.role==="me");
-  if (silent || mine.length < 2 || !llm.engine) { talk = null; if (!silent && mine.length) toast("두 번 이상 말하면 피드백을 드려요."); route(); return; }
+  if (silent || !mine.length) { talk = null; route(); return; }
+  const durationMs = Math.max(0,Date.now()-t.started);
+  S.talkHistory = [{t:Date.now(),topic:t.sc.t,durationMs,turns:mine.length,spokenTurns:mine.filter(x=>x.spoken).length}, ...(Array.isArray(S.talkHistory)?S.talkHistory:[])].slice(0,100);
   S.talks++; save();
   const app = $("#app"), loading = h("p",{class:"typing"},"대화를 돌아보는 중…");
   app.replaceChildren(h("p",{class:"eyebrow"},"대화 피드백"), loading);
@@ -275,7 +326,7 @@ async function endTalk(silent){
   const wpm = spokenMs >= 1500 ? Math.round(spokenWords/(spokenMs/60000)) : null;
   const repaired = t.feedback.filter(f=>f.selfRepaired).length;
   let r = null;
-  try {
+  try { if (mine.length < 2 || !llm.engine) throw new Error("feedback unavailable");
     r = await llmJSON(
       `You are a kind English tutor for Korean learners. You review a short role-play and answer with one JSON object with keys:
 "summary_ko": one Korean sentence on how it went.
@@ -296,6 +347,8 @@ Respond as JSON.`, 480);
   app.append(h("section",{class:"celebrate"}, mascot(110, allDone ? "happy" : "idle"), h("p",{class:"eyebrow"}, t.sc.t+" · 대화 피드백"), h("h1",{class:"big"}, t.missions.size+"/"+t.sc.missions.length+" 미션")));
   if (allDone) { confetti(); sfx("fanfare"); haptic([20,60,20]); S.fullTalks = (S.fullTalks||0) + 1; save(); checkBadges(); }
   app.append(h("div",{class:"kpis"},
+    h("div",{class:"kpi"}, h("b",{},`${Math.floor(durationMs/60000)}분 ${Math.floor(durationMs/1000)%60}초`), h("span",{},"대화 시간")),
+    h("div",{class:"kpi"}, h("b",{},String(mine.length)), h("span",{},"답변 횟수 · 입력 포함")),
     h("div",{class:"kpi"}, h("b",{}, mlu), h("span",{},"평균 발화 길이 · 단어")),
     h("div",{class:"kpi"}, h("b",{}, acc+"%"), h("span",{},"교정 제안이 없던 턴")),
     h("div",{class:"kpi"}, h("b",{}, wpm == null ? "–" : String(wpm)), h("span",{}, wpm == null ? "말하기 속도 · 참고" : "말하기 속도 · 참고 (WPM)")),
