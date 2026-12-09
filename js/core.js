@@ -19,15 +19,19 @@ const ICON = {
 const LS_KEY = "malmun.v1";
 const NEW_PER_DAY = 6;
 const SETTINGS_DEFAULT = {goal:50, sound:true, haptic:true, handsfree:false, showKo:false, rate:1, interests:[], studyTime:"", wordsPerDay:5};
-function blank(){ return {v:4,cards:{},xp:0,streak:0,bestStreak:0,lastDay:null,hist:{},custom:[],newDay:null,newCount:0,talks:0,talkHistory:[],sessions:0,rotation:{},scenePractice:{},legacyCompletedUnits:{},errors:{},settings:{...SETTINGS_DEFAULT},onboarded:false,cherries:0,ledger:[],daily:null,pendingSession:null,freezes:0,freezeDays:[],freezeNotice:null,outfit:{},owned:[],badges:{},badgesSeen:[],boostUntil:0,selfRepairs:0,perfectSessions:0,fullTalks:0,earlyBird:false,nightOwl:false,pending:[],speakouts:[],lastSeen:null,welcomeDay:null,updatedAt:0}; }
+function blank(){ return {v:5,cards:{},xp:0,streak:0,bestStreak:0,lastDay:null,hist:{},custom:[],newDay:null,newCount:0,talks:0,talkHistory:[],sessions:0,rotation:{},scenePractice:{},legacyCompletedUnits:{},errors:{},settings:{...SETTINGS_DEFAULT},onboarded:false,cherries:0,ledger:[],daily:null,pendingSession:null,freezes:0,freezeDays:[],freezeNotice:null,outfit:{},owned:[],badges:{},badgesSeen:[],boostUntil:0,selfRepairs:0,perfectSessions:0,fullTalks:0,earlyBird:false,nightOwl:false,pending:[],speakouts:[],lastSeen:null,welcomeDay:null,updatedAt:0}; }
 /* stored-state migrations: each step upgrades one schema version */
-const SCHEMA = 4;
+const SCHEMA = 5;
 function migrate(o){ o = o || {}; const v = o.v || 1;
   if (v < 2) Object.entries(o.words||{}).forEach(([w, e]) => { if (typeof e.stage === "number") return; const c = (o.cards||{})["w:"+w];
     const m = !c ? 0 : c.s>=21 ? 4 : c.s>=7 ? 3 : c.s>=1.5 ? 2 : 1; e.stage = c ? Math.min(3, 1 + Math.max(0, m-1)) : 0; });
   if (v < 3) { const groups = new Map(); DECK.forEach(c=>{ const id=c.lvl+"·"+c.tag; if (!groups.has(id)) groups.set(id,[]); groups.get(id).push(c.id); });
     o.legacyCompletedUnits = o.legacyCompletedUnits || {}; groups.forEach((ids,id)=>{ if (ids.filter(key=>(o.cards||{})[key] && o.cards[key].s>=1.5).length/ids.length>=0.8) o.legacyCompletedUnits[id]=true; }); }
   if (v < 4) { const groups = new Map(), previousTasks=new Set(["A1","A2","B1","B2","C1"].map(level=>level+"·카페·식당"));
+    DECK.forEach(c=>{ const id=c.lvl+"·"+c.tag; if (!groups.has(id)) groups.set(id,[]); groups.get(id).push(c.id); });
+    o.legacyCompletedUnits = o.legacyCompletedUnits || {}; groups.forEach((ids,id)=>{ const met=ids.filter(key=>(o.cards||{})[key] && o.cards[key].s>=1.5).length/ids.length>=0.8;
+      if (met && (!previousTasks.has(id) || (o.scenePractice||{})[id])) o.legacyCompletedUnits[id]=true; }); }
+  if (v < 5) { const groups = new Map(), previousTasks=new Set(["A1","A2","B1","B2","C1"].flatMap(level=>["카페·식당","스몰토크","여행","직장·면접","감정·의견","쇼핑"].map(tag=>level+"·"+tag)));
     DECK.forEach(c=>{ const id=c.lvl+"·"+c.tag; if (!groups.has(id)) groups.set(id,[]); groups.get(id).push(c.id); });
     o.legacyCompletedUnits = o.legacyCompletedUnits || {}; groups.forEach((ids,id)=>{ const met=ids.filter(key=>(o.cards||{})[key] && o.cards[key].s>=1.5).length/ids.length>=0.8;
       if (met && (!previousTasks.has(id) || (o.scenePractice||{})[id])) o.legacyCompletedUnits[id]=true; }); }

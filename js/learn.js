@@ -10,6 +10,56 @@ const CAFE_PILOT = {id:"A1·카페·식당", goal:"카페에서 음료를 주문
 ]};
 const SCENE_LESSONS = {
   [CAFE_PILOT.id]:CAFE_PILOT,
+  "A1·병원·약국": {id:"A1·병원·약국",goal:"몸 상태와 증상을 간단히 설명하기",cards:["xuj143w","xztf51a","x1br4lqz"],turns:[
+    {en:"How are you feeling?",ko:"몸 상태가 어떠세요?",answer:"I don't feel well.",wrong:["A coffee, please.","The station is nearby."]},
+    {en:"What hurts?",ko:"어디가 아프세요?",answer:"I have a headache.",wrong:["I work in sales.","I'll take it."]},
+    {en:"Do you have a fever?",ko:"열이 나나요?",answer:"I have a fever.",wrong:["It's a small jacket.","I live in Seoul."]}
+  ]},
+  "A2·병원·약국": {id:"A2·병원·약국",goal:"증상이 시작된 시기와 약에 대한 질문 말하기",cards:["xuk8ks6","x19730w6","xwwvnhv"],turns:[
+    {en:"What symptoms have you had?",ko:"어떤 증상이 있었나요?",answer:"I've had a cough for three days.",wrong:["The train leaves at noon.","I'm looking for a jacket."]},
+    {en:"Do you have any other symptoms?",ko:"다른 증상도 있나요?",answer:"I have a sore throat.",wrong:["I'd like to check out.","Let's meet tomorrow."]},
+    {en:"Do you have a question about this medicine?",ko:"이 약에 대해 궁금한 점이 있나요?",answer:"Do I need a prescription?",wrong:["Can I try these shoes on?","Where is the bus stop?"]}
+  ]},
+  "B1·병원·약국": {id:"B1·병원·약국",goal:"알레르기와 복용 중인 약을 알리고 부작용 묻기",cards:["x19gpfrr","x1ll7tf6","xk0yzd7"],turns:[
+    {en:"Do you have any medication allergies?",ko:"약물 알레르기가 있으세요?",answer:"I'm allergic to penicillin.",wrong:["My flight was delayed.","I'd like to return this."]},
+    {en:"Are you taking any medication?",ko:"복용 중인 약이 있나요?",answer:"I'm on medication for my blood pressure.",wrong:["I have three years of experience.","Let's keep in touch."]},
+    {en:"Do you have any questions about this medicine?",ko:"이 약에 대해 질문이 있으세요?",answer:"Are there any side effects?",wrong:["Can we reschedule for next week?","Where is the platform?"]}
+  ]},
+  "B2·병원·약국": {id:"B2·병원·약국",goal:"증상의 경과를 설명하고 치료 선택지를 묻기",cards:["x1c0rtwv","xst7oti","xj0j9f4"],turns:[
+    {en:"When did the symptoms start?",ko:"증상이 언제 시작됐나요?",answer:"The symptoms started a couple of days ago.",wrong:["The item arrived damaged.","We'd like to go off the beaten path."]},
+    {en:"Is the pain constant?",ko:"통증이 계속 있나요?",answer:"The pain comes and goes.",wrong:["The meeting is running late.","I'd like a full refund."]},
+    {en:"What would you like to discuss?",ko:"어떤 점을 이야기하고 싶으세요?",answer:"I'd like to know what my treatment options are.",wrong:["Could you waive the delivery fee?","Let's find a time next week."]}
+  ]},
+  "C1·병원·약국": {id:"C1·병원·약국",goal:"지속되는 증상과 악화 상황을 설명하고 전문 진료 묻기",cards:["x1vv3bsh","xl97e2m","x1lgt8xh"],turns:[
+    {en:"What has been bothering you?",ko:"어떤 점이 불편하셨나요?",answer:"I've had a nagging cough that just won't go away.",wrong:["Our itinerary is fairly flexible.","The product differs from the advertisement."]},
+    {en:"Have you noticed anything that makes the symptoms worse?",ko:"증상을 악화시키는 상황을 알아차린 적이 있나요?",answer:"The symptoms seem to flare up whenever I'm stressed.",wrong:["I'd rather book the tasting menu.","The project timeline is ambitious."]},
+    {en:"Is there anything else you'd like to ask?",ko:"더 물어보고 싶은 것이 있나요?",answer:"Would you recommend seeing a specialist?",wrong:["Could you waive the delivery fee?","Shall we meet on Thursday?"]}
+  ]},
+  "A1·전화·약속": {id:"A1·전화·약속",goal:"만날 날짜와 시간을 정하기",cards:["xysuzne","x1ku5mno","xkskbph"],turns:[
+    {en:"I'd like to meet this week.",ko:"이번 주에 만나고 싶어.",answer:"Are you free tomorrow?",wrong:["Where is the station?","I have one bag."]},
+    {en:"How about tomorrow?",ko:"내일은 어때?",answer:"Tomorrow is fine.",wrong:["The coffee is hot.","I'm from Korea."]},
+    {en:"Let's meet at seven.",ko:"7시에 만나자.",answer:"See you at seven.",wrong:["It's too big.","I work in sales."]}
+  ]},
+  "A2·전화·약속": {id:"A2·전화·약속",goal:"만날 시간과 장소를 정하고 지연을 알리기",cards:["x17k91yn","x1mr2v5j","x1re042m"],turns:[
+    {en:"Let's meet tomorrow. When are you available?",ko:"내일 만나자. 언제 시간 돼?",answer:"What time works for you?",wrong:["Can I try these shoes on?","The room key doesn't work."]},
+    {en:"Where should we meet?",ko:"어디서 만날까?",answer:"Let's meet in front of the station.",wrong:["I have a reservation.","The printer isn't working."]},
+    {en:"Are you going to arrive on time?",ko:"제시간에 도착할 것 같아?",answer:"I'm running a little late.",wrong:["The jacket doesn't fit.","I'm worried about the test."]}
+  ]},
+  "B1·전화·약속": {id:"B1·전화·약속",goal:"전화로 예약을 확인하고 일정을 변경하기",cards:["x3aaycc","xa87gzm","x1sqct92"],turns:[
+    {en:"Hello, how can I help you?",ko:"안녕하세요, 어떻게 도와드릴까요?",answer:"I'm calling about my appointment.",wrong:["The coffee here is better than I expected.","My luggage is over the weight limit."]},
+    {en:"What would you like to check?",ko:"무엇을 확인하고 싶으세요?",answer:"I'd like to confirm my appointment for tomorrow.",wrong:["Could we split the bill?","I work well under pressure."]},
+    {en:"Would you like to keep that time?",ko:"그 시간을 그대로 유지하시겠어요?",answer:"Can we reschedule for next week?",wrong:["I missed my connecting flight.","The food is too spicy."]}
+  ]},
+  "B2·전화·약속": {id:"B2·전화·약속",goal:"통화 시간을 조정하고 잠정 일정을 정하기",cards:["x1scdeo4","x1qf38c","x114bh2e"],turns:[
+    {en:"Can you talk this afternoon?",ko:"오늘 오후에 통화할 수 있나요?",answer:"Would it be possible to move our call to the morning?",wrong:["The hotel looked different in the photos.","I'm trying to cut down on sugar."]},
+    {en:"Is the morning definitely free for you?",ko:"오전 시간이 확실히 비어 있나요?",answer:"I'll have to double-check my calendar.",wrong:["The item arrived damaged.","The food was overcooked."]},
+    {en:"How should we arrange it for now?",ko:"일단 어떻게 정하면 좋을까요?",answer:"Let's set a tentative date and confirm later.",wrong:["We should avoid tourist traps.","I bought the bag on sale."]}
+  ]},
+  "C1·전화·약속": {id:"C1·전화·약속",goal:"기존 약속을 확인하고 변경 가능 여부를 조율하기",cards:["x1geknhf","xhvk4","xudt6qb"],turns:[
+    {en:"Let's make sure we have the same appointment time.",ko:"약속 시간을 서로 동일하게 알고 있는지 확인하죠.",answer:"Just to confirm, we're meeting at ten on Thursday?",wrong:["I'd prefer a less crowded route.","I don't think we've been introduced."]},
+    {en:"Can you still make that appointment?",ko:"그 약속에 여전히 참석하실 수 있나요?",answer:"I'm afraid something's come up and I'll have to postpone.",wrong:["The room doesn't live up to the description.","I'm looking for something well made."]},
+    {en:"When could we rearrange?",ko:"언제로 다시 잡을 수 있을까요?",answer:"Let me check my availability and get back to you.",wrong:["The menu has a gluten-free option.","The view makes up for the location."]}
+  ]},
   "A1·쇼핑": {id:"A1·쇼핑",goal:"매장에서 옷을 둘러보고 입어 본 뒤 고르기",cards:["xpqml93","x1200kg7","x2bjehv"],turns:[
     {en:"Can I help you find something?",ko:"찾으시는 것을 도와드릴까요?",answer:"I'm just looking.",wrong:["The train is late.","I'm from Korea."]},
     {en:"What would you like to do next?",ko:"이제 어떻게 하시겠어요?",answer:"Can I try this on?",wrong:["Where is the station?","A coffee, please."]},
@@ -159,6 +209,101 @@ const SCENE_LESSONS = {
 function sceneForUnit(id){ return Object.prototype.hasOwnProperty.call(SCENE_LESSONS,id) ? SCENE_LESSONS[id] : null; }
 /* Each cafe expression is assigned once to an actionable group; the first group supports its scene. */
 const EXPRESSION_GROUPS = {
+  "A1·병원·약국":[
+    ["몸 상태와 증상을 간단히 설명하기",["xuj143w","xztf51a","x1br4lqz"]],
+    ["배가 아프거나 속이 안 좋다고 말하기",["x13ywb6g","xvjm7u","x1id68ez"]],
+    ["아픈 신체 부위를 말하기",["x1j74t8c","x3yde7y","x149wbji","x1wkles9"]],
+    ["병원과 약국의 위치를 묻기",["xalf25l","x1f03cow"]],
+    ["응급 상황에서 도움을 요청하기",["xav9ci0","x1r30tlj","xlc6ue7"]],
+    ["상처와 필요한 약을 말하기",["x1i4kqu0","x19t7dnn","xbjlked"]],
+    ["감기 증상을 말하기",["x18lg1vh","x1lnfpio","x1f1564v"]],
+    ["증상의 위치와 상태를 설명하기",["xd6s4be","xc7xhd0","x1rgij21","x9v6k7i"]]
+  ],
+  "A2·병원·약국":[
+    ["증상이 시작된 시기와 약에 대한 질문 말하기",["xuk8ks6","x19730w6","xwwvnhv"]],
+    ["약의 복용 횟수와 방법을 확인하기",["xisi3gh","xr7f8q3","x1ewnq3u","x1ypr8r8"]],
+    ["감기와 발열 증상을 설명하기",["x1rx1kmq","x97a11","xypzr3w"]],
+    ["알레르기와 피부 증상을 이야기하기",["xx9coon","xqaz6qd"]],
+    ["아픈 곳과 다친 경위를 말하기",["xnn7n47","x19z0gdk","xrpagdo"]],
+    ["증상의 시작과 회복 상태를 말하기",["xqini1z","x10lwswy","xmzawqa"]],
+    ["진료 장소와 예약을 확인하기",["xgaw45y","x7d10ih","xrvqmlf"]],
+    ["불편한 증상과 도움을 요청하기",["x17dkkvv","xfhb0n0","x1qe91rh","xra68yk"]]
+  ],
+  "B1·병원·약국":[
+    ["알레르기와 복용 중인 약을 알리고 부작용 묻기",["x19gpfrr","x1ll7tf6","xk0yzd7"]],
+    ["진료 예약과 필요한 서류를 확인하기",["x1gcz2v6","x1x9ep7v","x10mkfun","xkfre7r"]],
+    ["약의 복용 방법과 반응을 확인하기",["x1o0jsh6","x11ls97v","x1ngw1cz","x8k1n72"]],
+    ["목·코와 피로 증상을 설명하기",["xyxn9um","xw7gd42","x1skcv03","x16jl8ug"]],
+    ["부상과 출혈 증상을 알리기",["x17p3sbb","x1qalpjg","xu6eylb"]],
+    ["악화되는 증상과 호흡 문제를 말하기",["x183zfs7","x11zofbu","xqiji19"]],
+    ["처방약과 용량을 확인하기",["x1bpcakf","x1xwiiom"]],
+    ["회복과 예방에 관해 이야기하기",["x9xw7kp","x6wrcft"]]
+  ],
+  "B2·병원·약국":[
+    ["증상의 경과를 설명하고 치료 선택지를 묻기",["x1c0rtwv","xst7oti","xj0j9f4"]],
+    ["통증의 양상과 부상을 설명하기",["x15rx3q4","x11j26dl","x1u5rmqo","xe0di45"]],
+    ["피로와 수면 문제를 설명하기",["xchk3yn","x64vzfy","x1rrlwrg","x1l0v7w4"]],
+    ["검사 결과와 치료 방향을 상의하기",["x1hbs8au","x1yc09pq","x1vjn4g3","x1izbj6a"]],
+    ["검진과 보험·검사에 대해 묻기",["xbjlkhi","x28t72a","x136wwjr"]],
+    ["약의 사용 상황을 이야기하기",["xs8ntvq","x1vs5ecs"]],
+    ["회복과 몸 상태에 대한 생각을 말하기",["xyo5k4y","xzg6arh","ximqqs"]],
+    ["붓기와 발진의 변화를 설명하기",["x1nryspa","xj7kjwz"]]
+  ],
+  "C1·병원·약국":[
+    ["지속되는 증상과 악화 상황을 설명하고 전문 진료 묻기",["x1vv3bsh","xl97e2m","x1lgt8xh"]],
+    ["복용 중인 약과 복용 지침을 확인하기",["x1k0axtq","xfsfy0m","xqji4bh","x1atjznv"]],
+    ["지속되는 증상과 기력·수면을 설명하기",["xepz9h4","xqqf07w","xfgmbr6","x15o0bfe"]],
+    ["시술 위험과 다른 선택지를 상담하기",["xgdqqnr","xnh3len","xodxwo6","xrwe7s4"]],
+    ["경과 진료와 의뢰·질환 관리를 이야기하기",["x1jhotwn","x1d2lex2","x10cvlnh"]],
+    ["예방과 생활 습관·운동 복귀를 이야기하기",["x2ki7w5","xln3ghv","x1rugft5"]],
+    ["회복 상태와 안심된 소견을 말하기",["x4ythdb","x63v41c"]],
+    ["보험과 이전 처방 경험을 설명하기",["x1x0ymv8","x1llgq4i"]]
+  ],
+  "A1·전화·약속":[
+    ["만날 날짜와 시간을 정하기",["xysuzne","x1ku5mno","xkskbph"]],
+    ["통화 연결 상태와 잘못 건 번호를 확인하기",["x1rrhw5f","xgam2gw","x125jr2a","x1eiev2w"]],
+    ["전화한 사람과 연락처를 확인하기",["x1ngz0p3","xgczcdy","xskngs1","x192fauu"]],
+    ["다시 연락하거나 통화 중 기다리기",["x1om17m7","xuohe3z","xxkgs66","x14znm33"]],
+    ["통화를 마치고 인사하기",["xvosx5b","x1rj4rg8"]],
+    ["만날 시간과 장소를 정하기",["x1lnj9ji","xgrj7fp","xapiltm","x9k4mb9"]],
+    ["약속 장소까지 이동 상황을 알리기",["x14edy0i","x1t7ht8i","xd0cg2a","x1buy3tq"]]
+  ],
+  "A2·전화·약속":[
+    ["만날 시간과 장소를 정하고 지연을 알리기",["x17k91yn","x1mr2v5j","x1re042m"]],
+    ["통화 품질을 확인하고 다시 듣기",["xio1npe","xnblvrg","x62h1np"]],
+    ["전화할 시간과 연락처를 정하기",["x19vhlbt","x8v9g0o","x13rpzuy","x3d80uv"]],
+    ["전화 메시지와 부재를 알리기",["x1xe2432","x8gxvax","xpkzjlk","x1jmmcft"]],
+    ["만날 날짜와 장소를 조율하기",["xdrvf5q","xv1dkd1","xfhibs4","xk5rlfg"]],
+    ["약속 장소의 도착·대기 상황을 알리기",["xberxmx","xf0j1x4","x1hbx3m2","x1ca9pv2"]],
+    ["약속을 확인하고 다시 연락하기",["x15qg82f","x16lqdgc","xlk5pa2"]]
+  ],
+  "B1·전화·약속":[
+    ["전화로 예약을 확인하고 일정을 변경하기",["x3aaycc","xa87gzm","x1sqct92","xuqotmb"]],
+    ["약속 취소와 변경 사항을 알리기",["x1i4ltb6","x1iinzpg","xs034yb"]],
+    ["약속 시간을 조정하고 확인하기",["xg3av2j","xj8nk6b","x7uydev","x15syxm5"]],
+    ["부재중 전화에 다시 연락하기",["x1y9ccvx","xr6whpv","x12e3cgh","x14etlgx"]],
+    ["통화를 연결하고 기다려 달라고 요청하기",["xv4py5y","xo5mzxz","xcsr814","x1qo6e57"]],
+    ["전화에서 정보를 확인하거나 전달하기",["xacb88t","x1ubx68x","x3qm9oc"]],
+    ["약속 장소와 참석 여부를 알리기",["x7s4db8","x1fu08qa","xx1ph84"]]
+  ],
+  "B2·전화·약속":[
+    ["통화 시간을 조정하고 잠정 일정을 정하기",["x1scdeo4","x1qf38c","x114bh2e"]],
+    ["약속 취소나 미루는 사유를 설명하기",["x1obp3x5","xz5hxem","x4nihif","xgqntc4"]],
+    ["여러 사람의 일정을 조정하기",["xm6z8fp","xfnieh6","x19f76i4","xqgzunr"]],
+    ["전화가 엇갈리거나 통화가 어려운 상황을 알리기",["x1guxjav","x4dx82r","x13zouie","x85q4e7"]],
+    ["나중에 연락하고 진행 상황을 전하기",["x1s7zn2c","x1krxx3m","xxv6ykw","x165vel8"]],
+    ["대화와 약속을 유동적으로 조정하기",["x2sp7wg","x1s6d3bd","x1g6u9ld","x113x6nq"]],
+    ["다시 통화하고 시간 내 준 데 감사하기",["x1qimog9","x7fkjbt"]]
+  ],
+  "C1·전화·약속":[
+    ["기존 약속을 확인하고 변경 가능 여부를 조율하기",["x1geknhf","xhvk4","xudt6qb"]],
+    ["회의 날짜와 가능한 시간을 조율하기",["x85me1k","x1k7zjyc","x8nmvkx","x6ugkr5"]],
+    ["약속 날짜를 확정하고 다시 확인하기",["xhziax0","x1ip2x61","x1ck8wrf","xjfbw6c"]],
+    ["전화 목적을 밝히고 통화 상태를 조정하기",["x19daqxu","x1utqnnp","x67q51d","xql6b91"]],
+    ["늦음과 부재중 통화·변경 사항을 알리기",["xiocyy1","xrw6fod","x16pl5gv","x1cji0oe"]],
+    ["전화 시점과 메시지를 조율하기",["x13bp0sw","x1qm13bm","x1yddbjv","xx1su6x"]],
+    ["일정 조율이 가능함을 알리기",["x1lpxzjh","xps0jr"]]
+  ],
   "A1·쇼핑":[
     ["매장에서 옷을 둘러보고 입어 본 뒤 고르기",["xpqml93","x1200kg7","x2bjehv"]],
     ["상품의 가격을 묻고 반응하기",["x1qhncdh","xd708rk","x1jzjdl"]],
