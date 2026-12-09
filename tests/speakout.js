@@ -44,8 +44,8 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   await p.evaluate(() => { llm.engine = null; });
 
   // session placement: once a day at the end of the 5-minute session
-  const pl = await p.evaluate(() => { S.speakDay = null; const a = buildSession().steps.slice(-1)[0]; S.speakDay = dayKey(); const b2 = buildSession().steps.some(s => s.type === 'speakout'); return { last: a.type, again: b2 }; });
-  ok('session_end_once_a_day', pl.last === 'speakout' && !pl.again, pl);
+  const pl = await p.evaluate(() => { S.speakDay = null; const steps = buildSession().steps; S.speakDay = dayKey(); const b2 = buildSession().steps.some(s => s.type === 'speakout'); return { count:steps.filter(s=>s.type==='speakout').length, scene:steps.findIndex(s=>s.type==='scene'), speak:steps.findIndex(s=>s.type==='speakout'), again:b2 }; });
+  ok('session_end_once_a_day', pl.count === 1 && !pl.again && (pl.scene < 0 || pl.speak < pl.scene), pl);
 
   // growth on the me tab
   await p.evaluate(() => { location.hash = '#me'; }); await p.waitForTimeout(600); await p.evaluate(() => closeSheet());

@@ -35,12 +35,14 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     await p.evaluate(() => { location.hash = '#learn'; }); await p.waitForTimeout(400);
     for (let k = 0; k < 40; k++) {
       if (await p.$('#recap-game')) break;
-      const opt = await p.$('.opt:not([disabled])'); if (opt) await opt.click();
+      const answer = await p.evaluate(() => session && session.steps[session.i]?.type === 'scene' ? sceneForUnit(session.steps[session.i].id)?.turns[session.steps[session.i].turn]?.answer : null);
+      const opt = answer ? p.getByRole('button',{name:answer,exact:true}) : p.locator('.opt:not([disabled])').first(); if (await opt.count() && await opt.isEnabled()) await opt.click();
       if (await p.$('.tiles:not(.slot) .tile:not([disabled])')) { while (await p.$('.tiles:not(.slot) .tile:not([disabled])')) await p.click('.tiles:not(.slot) .tile:not([disabled])'); await p.click('button.primary:has-text("확인")'); }
       const ta = await p.$('#answer:not([disabled])'); if (ta) { await ta.fill('Can I get the check please'); await p.click('button.primary:has-text("확인")'); }
       const compare = await p.$('button:has-text("예문 다시 익히기")'); if (compare) await compare.click();
       const sh = await p.$('button.primary:has-text("세 번 따라 했어요")'); if (sh) await sh.click();
       const next = await p.$('.fb button.primary'); if (next) await next.click();
+      const sceneNext = await p.$('.actionbar button.primary:has-text("다음 장면"), .actionbar button.primary:has-text("상황 연습 마치기")'); if (sceneNext) await sceneNext.click();
       await p.waitForTimeout(100);
     }
     await p.waitForTimeout(400);
