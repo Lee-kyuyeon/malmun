@@ -1,15 +1,15 @@
 {
- "version": "jaejal-2026-12-09-learning-rotation-v2",
+ "version": "jaejal-2026-12-09-learning-rotation-v3",
  "files": {
   "./": "51ba48c076bd",
   "index.html": "51ba48c076bd",
   "app.css": "a325e4f8181b",
-  "js/core.js": "2268aa0b9bc4",
+  "js/core.js": "fc500437255c",
   "js/device.js": "0be573a3b9cf",
   "js/words.js": "bb70c0dee624",
   "js/game.js": "1883e8e1425b",
   "js/app.js": "fff284b9f63a",
-  "js/learn.js": "4f56a58360ab",
+  "js/learn.js": "a57b31ff2a51",
   "js/talk.js": "b9fabd404ebf",
   "js/screens.js": "c161a31866c6",
   "js/pwa.js": "f7a708b861d0",

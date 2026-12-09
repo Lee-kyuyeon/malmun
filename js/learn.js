@@ -10,6 +10,106 @@ const CAFE_PILOT = {id:"A1·카페·식당", goal:"카페에서 음료를 주문
 ]};
 const SCENE_LESSONS = {
   [CAFE_PILOT.id]:CAFE_PILOT,
+  "A1·온라인·SNS": {id:"A1·온라인·SNS",goal:"메시지와 사진을 주고받기",cards:["x1276m7v","x17m33ek","xs65l02"],turns:[
+    {en:"How will you contact me later?",ko:"이따 어떻게 연락할 거야?",answer:"I'll text you.",wrong:["The station is nearby.","A coffee, please."]},
+    {en:"What do you want to ask about your message?",ko:"보낸 메시지에 대해 무엇을 물어보고 싶어?",answer:"Did you see my message?",wrong:["I'm from Korea.","The light is broken."]},
+    {en:"I have a picture from the trip.",ko:"여행에서 찍은 사진이 있어.",answer:"Send me a photo.",wrong:["I have a headache.","See you at seven."]}
+  ]},
+  "A2·온라인·SNS": {id:"A2·온라인·SNS",goal:"사진과 링크를 주고받고 사진에 태그 부탁하기",cards:["x1mv67ug","xpicaa","xdfvl4t"],turns:[
+    {en:"I found the website we discussed.",ko:"우리 이야기했던 웹사이트를 찾았어.",answer:"Can you send me the link?",wrong:["The train leaves at noon.","I have a reservation."]},
+    {en:"Could you share the pictures from yesterday?",ko:"어제 찍은 사진을 보내 줄 수 있어?",answer:"I'll send you the photos later.",wrong:["I have a sore throat.","The room key doesn't work."]},
+    {en:"I'm posting our group photo.",ko:"우리 단체 사진을 올릴게.",answer:"Can you tag me in the photo?",wrong:["Can I check in early?","The bus is late."]}
+  ]},
+  "B1·온라인·SNS": {id:"B1·온라인·SNS",goal:"온라인 회의에서 화면과 자료를 공유하기",cards:["x1ltb4dh","xa0lho1","xh706vi"],turns:[
+    {en:"I can show everyone the document.",ko:"모두에게 문서를 보여 줄 수 있어요.",answer:"Can you share your screen?",wrong:["My flight was delayed.","I'd like to return this."]},
+    {en:"How will everyone get the link?",ko:"모두가 링크를 어떻게 받을 수 있나요?",answer:"I'll share the link in the chat.",wrong:["I've been swamped with work.","I'm allergic to peanuts."]},
+    {en:"There's background noise from one microphone.",ko:"마이크 하나에서 주변 소음이 들려요.",answer:"Could you mute yourself, please?",wrong:["Could we split the bill?","How long is the layover?"]}
+  ]},
+  "B2·온라인·SNS": {id:"B2·온라인·SNS",goal:"온라인 정보의 신뢰도를 따져 보기",cards:["xq3uepw","x912z92","x10mhol8"],turns:[
+    {en:"Do you trust everything you see in your feed?",ko:"피드에 보이는 것을 다 믿어?",answer:"I take what I see on social media with a grain of salt.",wrong:["The item arrived damaged.","Our flight was canceled."]},
+    {en:"The article's title seems designed to make people click.",ko:"그 기사의 제목은 사람들이 클릭하도록 유도하는 것 같아.",answer:"That headline is just clickbait.",wrong:["I'd rather wait for a sale.","The hotel looked different online."]},
+    {en:"This email asks me to enter my password through a strange link.",ko:"이 이메일은 이상한 링크에서 비밀번호를 입력하라고 해.",answer:"I think it's a phishing email.",wrong:["Let's split the utilities evenly.","The launch date is too early."]}
+  ]},
+  "C1·온라인·SNS": {id:"C1·온라인·SNS",goal:"공유하기 전 온라인 정보와 출처를 검증하기",cards:["x1sq5k1t","xix3q6x","x154b879"],turns:[
+    {en:"Should I share this claim now?",ko:"이 주장을 지금 공유할까?",answer:"I'd hold off sharing it until it's been fact-checked.",wrong:["Our itinerary is flexible.","The menu has a gluten-free option."]},
+    {en:"What else should I check before posting?",ko:"게시하기 전에 또 무엇을 확인해야 할까?",answer:"It's worth double-checking the source before you share.",wrong:["Could you explain the chef's special?","Where is the station?"]},
+    {en:"These product reviews all use the same unusual wording.",ko:"이 제품 후기들은 모두 똑같은 특이한 표현을 쓰고 있어.",answer:"I suspect the reviews have been manipulated.",wrong:["Let's revisit the project timeline.","I prefer the tasting menu."]}
+  ]},
+  "A1·취미·여가": {id:"A1·취미·여가",goal:"좋아하는 취미와 할 줄 아는 활동을 말하기",cards:["x1ks6s3s","xyh5i5i","xcejzrv"],turns:[
+    {en:"What do you like?",ko:"무엇을 좋아해요?",answer:"I like music.",wrong:["The station is nearby.","I'm from Korea."]},
+    {en:"Do you play an instrument?",ko:"악기를 연주해요?",answer:"I play the piano.",wrong:["The light is broken.","A coffee, please."]},
+    {en:"What else do you enjoy?",ko:"또 어떤 것을 좋아해요?",answer:"I like reading.",wrong:["I'm nervous.","See you at seven."]}
+  ]},
+  "A2·취미·여가": {id:"A2·취미·여가",goal:"즐기는 활동을 말하고 함께할 계획을 제안하기",cards:["x3ujyri","x1rpmmv5","x14p5sxe"],turns:[
+    {en:"What have you been doing for fun?",ko:"요즘 재미로 무엇을 하고 있어요?",answer:"I'm into hiking these days.",wrong:["The printer isn't working.","I have a reservation."]},
+    {en:"I like hiking too.",ko:"저도 등산을 좋아해요.",answer:"Do you want to join us?",wrong:["Can I check in early?","The room key doesn't work."]},
+    {en:"What could we do in the summer?",ko:"여름에는 무엇을 하면 좋을까요?",answer:"Let's go to the beach this summer.",wrong:["I have a sore throat.","The deadline is Friday."]}
+  ]},
+  "B1·취미·여가": {id:"B1·취미·여가",goal:"사진 취미와 즐기는 이유, 필요한 장비를 이야기하기",cards:["xhk3vp2","x1ajuq5t","xjpav1y"],turns:[
+    {en:"What have you been enjoying lately?",ko:"요즘 무엇을 즐기고 있어요?",answer:"I've been into photography lately.",wrong:["My flight was delayed.","I'd like to return this."]},
+    {en:"Why do you enjoy taking photos?",ko:"사진 찍는 것을 왜 좋아해요?",answer:"It's a good way to clear my head.",wrong:["Could we split the bill?","The room needs repair."]},
+    {en:"Are you planning to buy any equipment?",ko:"장비를 살 계획이 있나요?",answer:"I'm saving up for a new camera.",wrong:["I missed my connecting flight.","I need to refill my prescription."]}
+  ]},
+  "B2·취미·여가": {id:"B2·취미·여가",goal:"취미로 하는 활동의 느낌과 어려움을 설명하기",cards:["xd39ti","xmhqv4x","x1j370xs"],turns:[
+    {en:"Have you tried any creative hobbies lately?",ko:"요즘 창작 취미를 해 본 적 있어?",answer:"I've been dabbling in painting.",wrong:["The item arrived damaged.","Our flight was canceled."]},
+    {en:"How does painting make you feel?",ko:"그림을 그리면 기분이 어때?",answer:"I find it really therapeutic.",wrong:["Could you waive the delivery fee?","Let's postpone the call."]},
+    {en:"Is it easy to learn?",ko:"배우기 쉬워?",answer:"It takes a lot of patience.",wrong:["The steak is overcooked.","The rent is due tomorrow."]}
+  ]},
+  "C1·취미·여가": {id:"C1·취미·여가",goal:"창작 취미와 그 활동에서 느끼는 성취감을 이야기하기",cards:["x1qykrqj","x13a2wse","x1k3bsba"],turns:[
+    {en:"Is there anything you'd like to start doing?",ko:"새로 시작하고 싶은 것이 있어?",answer:"I've been meaning to take up something creative.",wrong:["The hotel doesn't match the description.","I'd like to change the appointment."]},
+    {en:"Have you found a creative activity you enjoy?",ko:"즐기는 창작 활동을 찾았어?",answer:"I've rediscovered my love of drawing.",wrong:["The project timeline is ambitious.","Could you explain the menu?"]},
+    {en:"What do you enjoy about finishing a drawing?",ko:"그림을 완성하면 어떤 점이 좋아?",answer:"I like the sense of achievement when I finish something.",wrong:["The flight was canceled.","I'd like a refund for the damaged item."]}
+  ]},
+  "A1·학교·공부": {id:"A1·학교·공부",goal:"모르는 단어의 뜻과 철자를 묻고 천천히 말해 달라고 하기",cards:["x8ilx9e","xj43al","x1ix02y9"],turns:[
+    {en:"Do you have a question about this word?",ko:"이 단어에 대해 질문이 있나요?",answer:"What does this word mean?",wrong:["Where is the station?","A coffee, please."]},
+    {en:"What else would you like to know?",ko:"또 무엇을 알고 싶나요?",answer:"How do you spell that?",wrong:["I'm from Korea.","It's cold in here."]},
+    {en:"I'll explain it now.",ko:"지금 설명할게요.",answer:"Can you say it slowly?",wrong:["I work in sales.","See you at seven."]}
+  ]},
+  "A2·학교·공부": {id:"A2·학교·공부",goal:"수업에서 질문하고 설명과 답안 확인을 부탁하기",cards:["x1vqny95","x9sfx3a","x10cv73v"],turns:[
+    {en:"Does anyone need help?",ko:"도움이 필요한 사람 있나요?",answer:"Can I ask a question?",wrong:["I'm looking for a jacket.","The room key doesn't work."]},
+    {en:"What would you like me to do?",ko:"무엇을 해 주면 좋겠어요?",answer:"Could you explain that again?",wrong:["Let's meet tomorrow.","I have a sore throat."]},
+    {en:"Have you finished your answer?",ko:"답안을 다 썼나요?",answer:"Can you check my answer?",wrong:["Can I check in early?","The bus is late."]}
+  ]},
+  "B1·학교·공부": {id:"B1·학교·공부",goal:"에세이 과제의 어려움과 기한·분량을 묻기",cards:["x3gdfke","xzzkgp5","xb0ny5u"],turns:[
+    {en:"How is your essay going?",ko:"에세이는 어떻게 진행되고 있나요?",answer:"I'm not sure how to start my essay.",wrong:["My flight was delayed.","I'd like to return this."]},
+    {en:"What would help you finish the assignment?",ko:"과제를 끝내려면 어떤 도움이 필요할까요?",answer:"Could I get an extension on the assignment?",wrong:["Could we split the bill?","How long is the layover?"]},
+    {en:"Do you have another question about the paper?",ko:"리포트에 대해 다른 질문이 있나요?",answer:"What's the word limit for the paper?",wrong:["Do you have a room tonight?","Can we reschedule the appointment?"]}
+  ]},
+  "B2·학교·공부": {id:"B2·학교·공부",goal:"강의 내용을 확인하고 풀이 과정을 설명받기",cards:["x1kqp56t","x1tm8jqu","x1t1w3m8"],turns:[
+    {en:"What would you like to discuss?",ko:"무엇을 이야기하고 싶으세요?",answer:"I'd like to clarify a point from the lecture.",wrong:["The hotel looked different online.","I want a full refund."]},
+    {en:"The explanation seemed difficult to follow.",ko:"설명이 이해하기 어려웠던 것 같네요.",answer:"Can you break it down for me?",wrong:["I'd like a late checkout.","Let's split the utility bills."]},
+    {en:"Which part of the solution do you need help with?",ko:"풀이 중 어떤 부분이 어려운가요?",answer:"Could you walk me through how you got that answer?",wrong:["Could you go easy on the salt?","Can we push back the launch?"]}
+  ]},
+  "C1·학교·공부": {id:"C1·학교·공부",goal:"연구 범위를 조정하고 자료를 추천받기",cards:["x1ga0ftb","x1cvkhua","xgknkut"],turns:[
+    {en:"What do you think of the proposed research topic?",ko:"제안된 연구 주제는 어떻게 생각하나요?",answer:"It's a fascinating topic, but the scope is too broad.",wrong:["The room doesn't match the description.","I'd prefer a different hotel."]},
+    {en:"How could we make the project manageable?",ko:"연구를 감당할 수 있는 규모로 만들려면 어떻게 할까요?",answer:"Could we narrow down the research question?",wrong:["Would you waive the delivery fee?","Can we postpone our appointment?"]},
+    {en:"What else do you need to get started?",ko:"시작하려면 또 무엇이 필요한가요?",answer:"Could you point me toward some reliable sources?",wrong:["I'd rather rent for now.","The food isn't cooked through."]}
+  ]},
+  "A1·집·생활": {id:"A1·집·생활",goal:"집 안의 불편함을 말하고 도움을 요청하기",cards:["xmrr7az","xtmnzy4","x1nn9w6h"],turns:[
+    {en:"How does the room feel?",ko:"방 안이 어때?",answer:"It's cold in here.",wrong:["The train is late.","I work in sales."]},
+    {en:"What would you like me to do?",ko:"내가 어떻게 해 줄까?",answer:"Please close the door.",wrong:["A coffee, please.","I'm from Korea."]},
+    {en:"Is anything else wrong?",ko:"다른 불편한 곳도 있어?",answer:"The light is broken.",wrong:["See you at seven.","I'm nervous."]}
+  ]},
+  "A2·집·생활": {id:"A2·집·생활",goal:"집안일을 나눠 하고 식사 준비 부탁하기",cards:["xlflx4l","x6fzevi","xzutink"],turns:[
+    {en:"Who can take out the trash?",ko:"누가 쓰레기를 버릴 수 있어?",answer:"I'll take out the trash.",wrong:["The train leaves at noon.","I have a reservation."]},
+    {en:"What about the laundry?",ko:"빨래는 어떻게 할까?",answer:"I'll do the laundry.",wrong:["I have a sore throat.","I'm looking for a jacket."]},
+    {en:"Dinner is almost ready. Do you need any help?",ko:"저녁이 거의 다 됐어. 도와줄까?",answer:"Can you set the table?",wrong:["Can I check in early?","The room key doesn't work."]}
+  ]},
+  "B1·집·생활": {id:"B1·집·생활",goal:"집의 누수 문제를 알리고 수리 일정을 묻기",cards:["x1iove4n","x1uc0zy5","xfhkgdz"],turns:[
+    {en:"Hello, how can I help you?",ko:"안녕하세요, 어떻게 도와드릴까요?",answer:"I'd like to report a problem with my apartment.",wrong:["I missed my connecting flight.","I'd like to return this."]},
+    {en:"What seems to be the problem?",ko:"어떤 문제가 있나요?",answer:"There's a leak under the sink.",wrong:["I've been swamped with work.","I'm allergic to peanuts."]},
+    {en:"We'll arrange a repair.",ko:"수리를 준비하겠습니다.",answer:"When can someone come and fix it?",wrong:["Could we split the bill?","How long is the layover?"]}
+  ]},
+  "B2·집·생활": {id:"B2·집·생활",goal:"함께 사는 사람과 집안일과 비용을 나누기",cards:["xmdxszx","x14g9vx5","x1aocf0i"],turns:[
+    {en:"How should we manage the housework?",ko:"집안일을 어떻게 하면 좋을까?",answer:"Let's divide up the chores.",wrong:["The item arrived damaged.","Our flight was canceled."]},
+    {en:"What about cooking on weekdays?",ko:"평일 요리는 어떻게 할까?",answer:"Let's take turns cooking during the week.",wrong:["I'd rather wait for a sale.","The hotel looked different online."]},
+    {en:"How should we pay the utility bills?",ko:"공과금은 어떻게 낼까?",answer:"Let's split the utilities evenly.",wrong:["Could you recommend a wine?","The launch date is too early."]}
+  ]},
+  "C1·집·생활": {id:"C1·집·생활",goal:"집 수리 상황을 설명하고 견적을 비교하기",cards:["x1xcnv14","x1w1095t","x14azzqm"],turns:[
+    {en:"Has the landlord helped with the repairs?",ko:"집주인이 수리를 도와줬어?",answer:"The landlord has been less than helpful about the repairs.",wrong:["Our itinerary is flexible.","The menu has a gluten-free option."]},
+    {en:"What would you like to ask the repair company?",ko:"수리 업체에 무엇을 묻고 싶어?",answer:"Could you give me a rough estimate for the repairs?",wrong:["Could you explain the chef's special?","Where is the station?"]},
+    {en:"Should we accept the first estimate?",ko:"첫 견적을 받아들일까?",answer:"I think we should get a second quote before we commit.",wrong:["Let's revisit the project timeline.","I prefer the tasting menu."]}
+  ]},
   "A1·병원·약국": {id:"A1·병원·약국",goal:"몸 상태와 증상을 간단히 설명하기",cards:["xuj143w","xztf51a","x1br4lqz"],turns:[
     {en:"How are you feeling?",ko:"몸 상태가 어떠세요?",answer:"I don't feel well.",wrong:["A coffee, please.","The station is nearby."]},
     {en:"What hurts?",ko:"어디가 아프세요?",answer:"I have a headache.",wrong:["I work in sales.","I'll take it."]},
@@ -209,6 +309,207 @@ const SCENE_LESSONS = {
 function sceneForUnit(id){ return Object.prototype.hasOwnProperty.call(SCENE_LESSONS,id) ? SCENE_LESSONS[id] : null; }
 /* Each cafe expression is assigned once to an actionable group; the first group supports its scene. */
 const EXPRESSION_GROUPS = {
+  "A1·온라인·SNS": [
+    ["메시지와 사진 주고받기",["x1276m7v","x17m33ek","xs65l02"]],
+    ["메시지와 이메일 확인하기",["xlyg0mo","xyhzjae","x14frc27"]],
+    ["SNS에서 친구와 연결하기",["x1odjvt9","xlbnvld","xrp5sot"]],
+    ["사진을 올리고 반응하기",["xxa91pz","x1mgoq09","xnxvpqi","x1i6q8yv"]],
+    ["영상과 자료 보내기",["xtkrncp","x1z0tn7y","x5skyn3"]],
+    ["인터넷 연결 상태 말하기",["xygx6r7","xhk0pu8","x1tlt7de","xcys5pg"]],
+    ["접속과 비밀번호 말하기",["x1y0vd42","xngue9d"]],
+    ["휴대전화 문제와 사용 부탁하기",["x1pdeapy","x1eyxow1","x1o63775"]]
+  ],
+  "A2·온라인·SNS": [
+    ["사진과 링크를 주고받기",["x1mv67ug","xpicaa","xdfvl4t"]],
+    ["SNS에 올리고 반응 살피기",["xl0oxtz","x1s9y0t0","x1bd5cpi","x3fqw5x"]],
+    ["통화와 메시지로 연락하기",["x18rdesj","x1vsv4xq","x1b01rxi"]],
+    ["온라인 친구와 단체방 연결하기",["x1fkvjs","xodf4n8"]],
+    ["앱 설치와 삭제 말하기",["xvwsh89","xogrbwn"]],
+    ["계정과 비밀번호 문제 알리기",["x1s5igry","xva9lqo"]],
+    ["기기와 배터리 문제 설명하기",["x1xbksuf","x16du380","xvarelx"]],
+    ["영상과 웹사이트 이용 문제 말하기",["x1fzi817","xcwg1lw","xguv39j","xmc8z3e"]],
+    ["파일 전송과 알림 설정 말하기",["xu553gx","xn90zgb"]]
+  ],
+  "B1·온라인·SNS": [
+    ["온라인 회의에서 화면과 자료 공유하기",["x1ltb4dh","xa0lho1","xh706vi"]],
+    ["자료와 세부 내용을 보내기",["x1kxhsde","x1fuyjcj"]],
+    ["앱 오류를 설명하고 해결법 묻기",["x1i08uk0","xiq90fr","x1jup2y0","x1daw69t"]],
+    ["계정 보안과 비밀번호 문제 말하기",["x1m7z14v","x1rmneu3","x1v7e8qp"]],
+    ["SNS 게시와 댓글 이야기하기",["x1y6rgok","xjhakb0","xa5atwj","x9t52ja"]],
+    ["온라인 정보의 진위를 의심하기",["xyi4q1i","x3vsw58"]],
+    ["온라인 이용과 알림 관리하기",["x1rypgpj","xjws11l","x1w8f651"]],
+    ["영상 통화와 광고 문제 말하기",["xp6rmkq","xe3130a"]],
+    ["앱 주문과 사진 삭제 말하기",["x1p8ctlx","xfbmym9"]]
+  ],
+  "B2·온라인·SNS": [
+    ["온라인 정보의 신뢰도 따져 보기",["xq3uepw","x912z92","x10mhol8"]],
+    ["SNS 사용을 줄이고 거리 두기",["xwhbia7","xrwiwdf","x1o4cu8x","xp6z11h"]],
+    ["댓글 논쟁과 악성 반응 다루기",["xqmr0tf","x6ngkho","x5rquoj"]],
+    ["계정과 파일을 안전하게 관리하기",["xt19n9t","x1vs0m1x","x1cnocpd","xif5b8c"]],
+    ["피드와 알고리즘에 관해 말하기",["x1nh5wma","xxrzxym","x955gxc","x1wbwvc6"]],
+    ["사생활을 온라인에 공유하는 범위 정하기",["x15jgdvz","x1tiesch"]],
+    ["게시물과 방송의 반응 설명하기",["x14l7fse","x1t8st8h","x1rmra8m"]],
+    ["콘텐츠와 인플루언서 이야기하기",["xn3gcfl","x1ipew0y"]]
+  ],
+  "C1·온라인·SNS": [
+    ["공유할 정보와 출처를 검증하기",["x1sq5k1t","xix3q6x","x154b879"]],
+    ["온라인 사용 습관과 집중력 이야기하기",["xdxqnw7","xyww3ph","x1q8b3o1"]],
+    ["개인정보와 계정 관리에 대해 말하기",["xh6qoig","xsuprkd","xiuudjv"]],
+    ["온라인 논쟁과 맥락 손실 설명하기",["x18gdu1e","x1j2zbwg","xfo4vlx","x1hea1c4"]],
+    ["SNS가 감정과 인식에 미치는 영향 말하기",["x1w5a1mi","x1gsbpwp","x1lvupg6","x1q8vs5e"]],
+    ["온라인 공유와 직접 대화의 차이 말하기",["x4pvl2e","x1c8gc9x","xa1gvfj"]],
+    ["화제성과 인플루언서의 영향 이야기하기",["x19ucorj","xjzu6je","x1c9dg17"]],
+    ["기술과 생활의 관계 생각하기",["xpuj3x","x1kn3az1"]]
+  ],
+  "A1·취미·여가":[
+    ["좋아하는 취미와 할 줄 아는 활동을 말하기",["x1ks6s3s","xyh5i5i","xcejzrv"]],
+    ["노래와 춤에 대한 취향을 말하기",["x6ugvsv","x1b7jevl"]],
+    ["영화·TV와 만화를 즐기기",["x1ves1w2","x9bmejs","x1oyirrc"]],
+    ["좋아하는 운동과 운동 시간을 말하기",["xxtlbu5","x1c3tlwh","x18gpocd","x1skp0sw"]],
+    ["걷기·달리기와 공원 가기를 이야기하기",["x1sjxuwx","x75wlds","x163nmq6"]],
+    ["반려동물에 대해 이야기하기",["x7mm02u","x1j5urov"]],
+    ["함께할 활동을 제안하고 재미를 표현하기",["xlj7oh5","x1kbdl8e","x3donz9"]],
+    ["음식과 요리 취향을 이야기하기",["x59n4ze","xsl96rn"]],
+    ["취미와 개인 취향을 묻고 말하기",["xn9tsqz","xqdttqg","xo3chwy"]]
+  ],
+  "A2·취미·여가":[
+    ["즐기는 활동을 말하고 함께할 계획을 제안하기",["x3ujyri","x1rpmmv5","x14p5sxe"]],
+    ["운동 경험과 빈도를 이야기하기",["xefjgvv","x1b5vjta","xioya6b","x1v5pb2i"]],
+    ["음악을 배우고 듣는 취향을 이야기하기",["xo9lgh2","x1kkgi4z","xg770j9","xnkzy0m"]],
+    ["영화 경험과 함께 볼 계획을 이야기하기",["x1368534","xjhtigl","xi7k1i1"]],
+    ["읽고 있는 책과 책 취향을 묻기",["xxwgchq","x1et7gup"]],
+    ["주말과 축제 경험을 이야기하기",["xef956g","x1ip98k"]],
+    ["새로운 활동과 하는 방법을 이야기하기",["xtsilst","xivqrjz","x18ldq2x"]],
+    ["새 취미와 활동 경험을 소개하기",["xber19c","xk6zuxq","x11b6v3l","x18siw90"]]
+  ],
+  "B1·취미·여가":[
+    ["사진 취미와 즐기는 이유, 필요한 장비를 이야기하기",["xhk3vp2","x1ajuq5t","xjpav1y"]],
+    ["새 운동과 모임을 시작할 계획 말하기",["x40lji2","xh477pi","x1vmaq2w","x1ouqa3r"]],
+    ["캠핑·등산과 야외 활동을 제안하기",["x1qqmh3e","xc8llde","xxmlty6","x1mxcxj5"]],
+    ["활동의 즐거움과 긴장 완화를 이야기하기",["x109sn92","xaasykg","xg10am6","x16275fx"]],
+    ["방송과 경기를 즐기는 방식 말하기",["xmurr3s","x4sn23f","xeguugq"]],
+    ["음악과 공연에 대해 이야기하기",["x1psi7yn","xfnfe4z"]],
+    ["운동 경력과 훈련을 이야기하기",["xhxsf70","x17gbr9v"]],
+    ["배우거나 그만둔 취미를 소개하기",["xnyjjop","xy080b7","xiwq9tw"]]
+  ],
+  "B2·취미·여가":[
+    ["취미로 하는 활동의 느낌과 어려움을 설명하기",["xd39ti","xmhqv4x","x1j370xs"]],
+    ["취미의 시작과 관심 변화를 이야기하기",["x2p9tbb","x13tkvhw","xt8e2ah","x57c08l"]],
+    ["낯선 활동을 시도하고 익히기",["x1orffhr","x1el5rwv","xuiuwe7","x1tqbuqp"]],
+    ["휴식과 재충전 방식을 이야기하기",["xcaywfj","x1pfh3ko","xddxftt","xg5ydht"]],
+    ["취미와 관심사를 소개하기",["x1k1elfu","xsqjrxp","xup6onh","x1nk5ghx"]],
+    ["즐거운 시간과 콘텐츠의 추억을 이야기하기",["xzpszgu","x1clqygb","x1mmvjsh","x1ib690e"]],
+    ["취향을 말하고 활동을 추천하기",["xo09wef","x2wlu3"]]
+  ],
+  "C1·취미·여가":[
+    ["창작 취미와 그 활동에서 느끼는 성취감을 이야기하기",["x1qykrqj","x13a2wse","x1k3bsba"]],
+    ["실력 정체와 학습 속도를 이야기하기",["x1a0tpvk","x1qyzy5j","x1nmwkxb"]],
+    ["활동을 이어가는 동기와 경쟁심 이야기하기",["x1i3xbbe","xjwvu14","xxzt84o"]],
+    ["취미에 몰입하거나 흥미가 변하는 과정 말하기",["xspv91j","xt04uf8","xzz3u1t"]],
+    ["여가가 주는 재충전의 의미를 이야기하기",["x1991fk5","xkugg6k","x1ie2iy5"]],
+    ["독서와 장비 준비를 이야기하기",["xnbxajv","x1n5vnbs","xw1fow3"]],
+    ["취향과 부업·콘텐츠에 대한 관심을 말하기",["xxpl7pz","x3ypzwu","xdxvamn","xdyo41w"]],
+    ["몰입과 여가 경험을 이야기하기",["xc5011g","xisaiwh","xdpmrzy"]]
+  ],
+  "A1·학교·공부":[
+    ["모르는 단어의 뜻과 철자를 묻고 천천히 말해 달라고 하기",["x8ilx9e","xj43al","x1ix02y9"]],
+    ["학생 신분과 좋아하는 과목을 말하기",["xqe3eg0","xrny97u","x13y203f"]],
+    ["이해 여부와 답을 확인하기",["x165hmog","x2thobw","x1tjx929","x11sv1za"]],
+    ["교재와 필기 도구를 준비하기",["x9c4fro","x1xntuds","x5h4s38"]],
+    ["수업 시간과 이동을 이야기하기",["xexzzc1","x1xhxz69","xwwad3i","xl3bx5v"]],
+    ["시험과 숙제 상황을 말하기",["x1s1cn7y","x14qsuoa","xoklw0j"]],
+    ["함께 공부하며 도움을 요청하기",["xfi9odk","x1sexatb","x1p9lvv2"]],
+    ["도서관을 찾거나 잊은 것을 말하기",["xvtl1rf","xov87m4"]]
+  ],
+  "A2·학교·공부":[
+    ["수업에서 질문하고 설명과 답안 확인을 부탁하기",["x1vqny95","x9sfx3a","x10cv73v"]],
+    ["숙제와 제출 기한을 확인하기",["xsc7d4n","x1nqtre1","x17ixdvr","xlcc6ry"]],
+    ["수업 진행과 준비물을 확인하기",["x148qzra","x3x8wo5","x4wf79w","x16zfefq"]],
+    ["시험 일정과 결과를 이야기하기",["xnfmivt","xo5bir6","x154r22x","x67yqnk"]],
+    ["시험 결과와 공부 계획을 이야기하기",["xk6317p","x1r7extg"]],
+    ["결석한 수업의 내용을 확인하기",["x1igjwvs","x295i44","x1ksirjs"]],
+    ["영어 표현과 질문을 다시 확인하기",["x51zrx6","x4ui89h","xpk97ad"]],
+    ["전공과 도서관 정보를 말하기",["x38hr5z","x1t32fu9"]]
+  ],
+  "B1·학교·공부":[
+    ["에세이 과제의 어려움과 기한·분량을 묻기",["x3gdfke","xzzkgp5","xb0ny5u"]],
+    ["수업을 따라가기 어려울 때 다시 설명 요청하기",["x1udkcam","x3ljgy7","xq0ypoa","xlaecmb"]],
+    ["문법·발음과 실수를 다시 연습하기",["x1grl57e","xkih560","x137db4y","x1hlaxq5"]],
+    ["에세이 자료와 출처를 확인하기",["x1rm2ogd","x1uv2lbm"]],
+    ["함께 공부하고 발표를 준비하기",["x1nnhezp","x15n7s84","x5j299y"]],
+    ["공부 방법과 시험 경험을 이야기하기",["x1tsg0t7","x1w15jw4","x10l8v4a","xmkqpfd"]],
+    ["수업과 장학금·면담을 알아보기",["x1ynwlm8","x1vb1675","x1x9clsc"]],
+    ["단어 학습과 표현의 차이를 묻기",["xi0x9jw","xj99kzn"]]
+  ],
+  "B2·학교·공부":[
+    ["강의 내용을 확인하고 풀이 과정을 설명받기",["x1kqp56t","x1tm8jqu","x1t1w3m8"]],
+    ["수업 이해가 어려웠던 경험을 말하기",["x1wxj1o4","x15fpjog","x1h0nczs","x3s0jq5"]],
+    ["과제와 논문에 관한 피드백을 구하기",["x16sy41k","xepanqv","x1yv0lwi"]],
+    ["공부의 부담과 동기를 이야기하기",["xi6zp1z","x1y012ao","x1obh9y5","xjy6ori"]],
+    ["학습 계획과 균형을 이야기하기",["x1tgk0va","x1xdzpxr","x1qsnrrd","x18790e1"]],
+    ["전공과 유학·수강을 고민하기",["xpfcl4z","x1fjd3mg","x16ol84u"]],
+    ["시험 결과와 성적 평가를 이야기하기",["x11e2nc6","x2wlgds"]],
+    ["연습과 실무 경험을 이야기하기",["x2z0o7m","x1gfxpn5"]]
+  ],
+  "C1·학교·공부":[
+    ["연구 범위를 조정하고 자료를 추천받기",["x1ga0ftb","x1cvkhua","xgknkut"]],
+    ["연구의 가정과 근거를 질문하기",["xarn4ji","xu1aqzw","x1am6hcn","x144dhnz"]],
+    ["글의 구조와 표현에 대한 도움을 요청하기",["x1kgqkc4","x1z0hv4g","xi2rqpt"]],
+    ["과제의 초안과 기한을 조율하기",["x13u78rh","xbh1eyr","xy2uccq"]],
+    ["공부 방식과 학습 습관을 설명하기",["xyc8vz5","xq125y2","xav96jl","x1u5stct"]],
+    ["함께 읽고 과제를 나누기",["x1rngyan","x7c0lqd"]],
+    ["강의와 공부 경험의 영향을 이야기하기",["xlt7p0h","x1r7acgr","x1j8dyuh","xmkp313"]],
+    ["학업 계획과 인용 경험을 이야기하기",["x1ipycjn","xqqzm7q"]]
+  ],
+  "A1·집·생활":[
+    ["집 안의 불편함을 말하고 도움을 요청하기",["xmrr7az","xtmnzy4","x1nn9w6h"]],
+    ["집에 오고 갈 때 인사하기",["xd01mx4","xaib0kd","xnsewik"]],
+    ["잠자리에 들고 일어나기",["x6fng6s","xmut55k","x1ko0bax","xxuwxgv"]],
+    ["집에서 식사를 준비하기",["xfag6dh","x1sslgcl","xg7ehrx","xxftfui"]],
+    ["집 안 물건을 찾기",["x9k3dip","x114akcw"]],
+    ["문·불·창문을 확인하고 부탁하기",["x15xiwoa","x1lsom9q","xb4xn10"]],
+    ["집안일과 개인 위생을 이야기하기",["x10v6txo","x1cvygpp","x1fismao","x1ts69bg"]],
+    ["물의 온도와 실내 소리를 알리기",["x10x6uq6","xgn33m4"]]
+  ],
+  "A2·집·생활":[
+    ["집안일을 나눠 하고 식사 준비 부탁하기",["xlflx4l","x6fzevi","xzutink"]],
+    ["설거지와 방 정리 상황을 말하기",["x1a755kf","xkx5o53","x1gsj54j"]],
+    ["청소와 돌봄을 부탁하기",["x14i4l46","xhlrtft","xb562z4","x134j5z9"]],
+    ["집의 설비 고장을 알리기",["xxtwdej","x1eztsjz","xpfzo3q","xukvz2u"]],
+    ["식료품이 필요한지 이야기하기",["xjs6dbq","x6d1zbi","x1m6si18","xboc1js"]],
+    ["소리·불·문을 확인하기",["xn5t8v3","x1pcus90","xr4wxpw"]],
+    ["택배와 빌릴 물건을 이야기하기",["x1vjmor9","x1qb4mcz"]],
+    ["집에서 쉴 계획과 식사를 정하기",["x1k76j7i","xquza72"]]
+  ],
+  "B1·집·생활":[
+    ["집의 누수 문제를 알리고 수리 일정을 묻기",["x1iove4n","x1uc0zy5","xfhkgdz"]],
+    ["집 설비의 고장과 오염을 알리기",["x1qrh5h1","x17n6q3i","x13viwf6"]],
+    ["집안 청소와 필요한 물품을 이야기하기",["x1slgagg","x1lduegg","xnvphll","xnrghio"]],
+    ["임대료와 집의 공과금을 확인하기",["xu61wtv","x18423ho","x157933u"]],
+    ["가구를 옮기고 새집을 찾기",["x1oxwjbq","x1e3vs3t","x1sypgog"]],
+    ["이웃과 손님에 대해 이야기하기",["x1a4ikz6","x1okzn9b","x1e52lql"]],
+    ["열쇠 문제와 여분 열쇠를 이야기하기",["x2m9xym","x1tgpfjk"]],
+    ["집 안의 경보와 난방을 확인하기",["xis8xrl","x1gu91a4"]],
+    ["택배와 수리 기사 방문에 도움받기",["x1vccuvi","x1hglw6z"]]
+  ],
+  "B2·집·생활":[
+    ["함께 사는 사람과 집안일과 비용을 나누기",["xmdxszx","x14g9vx5","x1aocf0i"]],
+    ["임대 계약과 보증금 조건을 확인하기",["x90zddc","x1cg1829","x109rgvd","x6cj43l"]],
+    ["집주인의 수리 대응을 이야기하기",["xkny0wi","x2v3dex","x7hnccx"]],
+    ["소음과 방문객에 대한 집 규칙을 조율하기",["xizbmp3","x17vwrmh","x7vd80x","xxxdq0e"]],
+    ["집안일의 분담과 정리를 이야기하기",["xb7ul59","x4pc5b4","x1a2kbq3"]],
+    ["이사와 새집의 상태를 이야기하기",["x112x5co","x1sfsrmn","xk2gigd","x1cdcfo"]],
+    ["주거 환경과 집 유지비를 이야기하기",["xt32y2d","x39421b","x1pu3fmj","x1vtfq9p"]]
+  ],
+  "C1·집·생활":[
+    ["집 수리 상황을 설명하고 견적을 비교하기",["x1xcnv14","x1w1095t","x14azzqm"]],
+    ["소음과 공사에 대한 이웃의 반응을 이야기하기",["x58xt6f","x1pmmhrb"]],
+    ["이사와 임대 선택을 고민하기",["x1at6mlz","x2ydehl","x11mq3vw","x17n3c9t"]],
+    ["공유 비용과 집안일을 조율하기",["x1jxujde","xjsfvgg","xx43rxf","xizsus5"]],
+    ["집을 정리하고 꾸미는 일을 이야기하기",["xamyxec","xg6q9zf","x1ibfge3","xbqtv6t"]],
+    ["집의 조건과 비용을 평가하기",["xbhqmjw","x1u7n5oq","x11j7nc1","x1p1e4qd"]],
+    ["주거 환경과 생활 습관을 설명하기",["xwlnmsp","xi4qh62","x10m50b0","x1vp93is"]]
+  ],
   "A1·병원·약국":[
     ["몸 상태와 증상을 간단히 설명하기",["xuj143w","xztf51a","x1br4lqz"]],
     ["배가 아프거나 속이 안 좋다고 말하기",["x13ywb6g","xvjm7u","x1id68ez"]],
