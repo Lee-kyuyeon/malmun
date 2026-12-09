@@ -35,7 +35,7 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
   }
   { const { p, ctx } = await open({ v: 1, words: { reservation: { added: 0, misses: 1 } }, cards: { 'w:reservation': { due: 0, s: 8, d: 5, reps: 3, lapses: 0, last: 0 } } });
     const m = await p.evaluate(() => ({ v: S.v, st: S.words.reservation.stage }));
-    ok('migrate_v3', m.v === 3 && m.st === 3, m); await ctx.close(); }
+    ok('migrate_v4', m.v === 4 && m.st === 3, m); await ctx.close(); }
   { const { p, ctx } = await open({ hist: { [ago(0)]: 40 }, lastDay: ago(0), streak: 4, sessions: 6 });
     ok('backup_card', !!(await p.$('#backup-card')));
     await p.evaluate(() => shareCard()); await p.waitForTimeout(1500);
