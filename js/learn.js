@@ -8,7 +8,29 @@ const CAFE_PILOT = {id:"A1·카페·식당", goal:"카페에서 음료를 주문
   {en:"Hot or iced?",ko:"따뜻한 거로 드릴까요, 아이스로 드릴까요?",answer:"Iced, please.",wrong:["At seven o'clock.","It's next to the bank."]},
   {en:"For here or to go?",ko:"드시고 가세요, 포장하세요?",answer:"To go, please.",wrong:["It's Monday.","I'm from Seoul."]}
 ]};
-const SCENE_LESSONS = {[CAFE_PILOT.id]:CAFE_PILOT};
+const SCENE_LESSONS = {
+  [CAFE_PILOT.id]:CAFE_PILOT,
+  "A2·카페·식당": {id:"A2·카페·식당",goal:"음료 옵션을 바꾸고 계산을 요청하기",cards:["x1sbcod7","c72","c04"],turns:[
+    {en:"How would you like your coffee?",ko:"커피는 어떻게 해 드릴까요?",answer:"Can I get that with oat milk?",wrong:["Where is the station?","It's next to the bank."]},
+    {en:"Anything else for your drink?",ko:"음료에 대해 더 요청하실 게 있나요?",answer:"Can I get it without ice?",wrong:["I'm waiting for the bus.","I live in Seoul."]},
+    {en:"Is there anything else I can get you?",ko:"더 필요한 것 있으세요?",answer:"Could I get the check, please?",wrong:["I went there yesterday.","The train is late."]}
+  ]},
+  "B1·카페·식당": {id:"B1·카페·식당",goal:"식사 조건을 알리고 계산 방법을 요청하기",cards:["c75","xkgaqg9","c76"],turns:[
+    {en:"Do you have any food allergies?",ko:"음식 알레르기가 있으세요?",answer:"I'm allergic to peanuts.",wrong:["I missed the train.","My office is upstairs."]},
+    {en:"Would you like a recommendation?",ko:"추천해 드릴까요?",answer:"What would you suggest if I can't eat spicy food?",wrong:["Where did you park your car?","I bought it last week."]},
+    {en:"How would you like to pay?",ko:"어떻게 계산하시겠어요?",answer:"Could we split the bill?",wrong:["The museum is closed.","I'll call you tomorrow."]}
+  ]},
+  "B2·카페·식당": {id:"B2·카페·식당",goal:"주문 문제를 설명하고 조리 방법을 요청하기",cards:["c78","xh1dlx8","c79"],turns:[
+    {en:"Is everything all right with your order?",ko:"주문하신 음식은 괜찮으세요?",answer:"This isn't quite what I ordered.",wrong:["The flight leaves at noon.","I've been working from home."]},
+    {en:"What's wrong with the steak?",ko:"스테이크에 어떤 문제가 있나요?",answer:"I'm afraid this steak is a bit overcooked.",wrong:["The concert starts at eight.","I usually walk to work."]},
+    {en:"How would you like the replacement seasoned?",ko:"다시 준비할 음식은 간을 어떻게 해 드릴까요?",answer:"Could you go easy on the salt?",wrong:["I'll book a flight later.","My laptop needs charging."]}
+  ]},
+  "C1·카페·식당": {id:"C1·카페·식당",goal:"식단 조건을 확인하고 음식 문제를 정중하게 알리기",cards:["x1x1qq4a","xvkfdlj","x1dyjjl"],turns:[
+    {en:"Do you have any dietary requirements?",ko:"식단에서 고려해야 할 조건이 있으세요?",answer:"Would you be able to accommodate a gluten-free diet?",wrong:["I have a meeting at three.","The weather has been lovely."]},
+    {en:"Would you like to know more about the menu?",ko:"메뉴에 대해 더 알고 싶으세요?",answer:"Could you walk me through what's in the chef's special?",wrong:["I might take the train tomorrow.","The library closes at six."]},
+    {en:"How is everything?",ko:"음식은 어떠세요?",answer:"I hate to be a pain, but this isn't quite cooked through.",wrong:["I've been looking for a new apartment.","I usually work from home on Fridays."]}
+  ]}
+};
 function sceneForUnit(id){ return Object.prototype.hasOwnProperty.call(SCENE_LESSONS,id) ? SCENE_LESSONS[id] : null; }
 function refreshHomeDay(){
   if (document.visibilityState === "visible" && homeShownDay && homeShownDay !== dayKey() &&
@@ -57,7 +79,8 @@ function viewHome(app){
   const pendingCard = pendingStep && typeof pendingStep.type === "string" && !pendingStep.type.startsWith("word") && pendingStep.type !== "speakout" ? cardById(pendingStep.id) : null;
   const pendingWord = pending && (pending.wordOnly || (pendingStep && typeof pendingStep.type === "string" && pendingStep.type.startsWith("word")));
   const focusTitle = pending ? (pendingWord ? "단어 학습 이어하기" : pendingCard ? `${pendingCard.tag || "내 표현"} · 이어서 연습` : "이어서 학습하기") : `현재 코스 · ${unit.tag}`;
-  const focusDescription = pending ? (pendingWord ? "단어의 뜻과 쓰임을 살펴봐요" : "중단한 문제부터 계속해요") : (sceneForUnit(unit.id)||{}).goal || unitPurpose(unit.tag);
+  const homeLesson = sceneForUnit(unit.id);
+  const focusDescription = pending ? (pendingWord ? "단어의 뜻과 쓰임을 살펴봐요" : "중단한 문제부터 계속해요") : homeLesson && (!unit.completedTask || homeLesson.cards.some(id=>!S.cards[id])) ? homeLesson.goal : unitPurpose(unit.tag);
   const plan = h("section",{class:"card-s daily-plan","aria-labelledby":"daily-plan-title"},
     h("div",{class:"daily-plan-head"}, h("div",{}, h("h2",{id:"daily-plan-title",class:"sec-h"},"오늘 할 일"),
       h("p",{class:"ctx"}, sessionDone ? "기본 학습 1회 완료! 추가 연습은 자유롭게 골라요." : "기본 학습 1회면 오늘 할 일 완료예요.")),
@@ -137,7 +160,8 @@ function buildSession(){
   if (lesson) { const priority=new Map(lesson.cards.map((id,i)=>[id,i]));
     pool = pool.slice().sort((a,b)=>(priority.has(a.id)?priority.get(a.id):999)-(priority.has(b.id)?priority.get(b.id):999)); }
   const unitPool = pool.filter(c=>cur.units[from] && cur.units[from].cards.includes(c.id));
-  const freshPool = unitPool.length || selectedManually || (cur.units[from] && cur.units[from].hasTask && !cur.units[from].completedTask) ? unitPool : pool.filter(c=>cur.units[from] && c.lvl===cur.units[from].lvl);
+  const lessonPool = lesson ? unitPool.filter(c=>lesson.cards.includes(c.id)) : [];
+  const freshPool = lessonPool.length ? lessonPool : unitPool.length || selectedManually || (cur.units[from] && cur.units[from].hasTask && !cur.units[from].completedTask) ? unitPool : pool.filter(c=>cur.units[from] && c.lvl===cur.units[from].lvl);
   const fresh = freshPool.slice(0, Math.min(4, newBudget)).map(c=>c.id);
   let extra = [];
   const minimum = Math.min(5, maxCards);
@@ -159,7 +183,7 @@ function buildSession(){
   if (due.length || fresh.length) fixed.push({type:"firstspeak", id:due[0] || fresh[0]});
   /* once a day, a 30-second answer closes the session when the unit has enough known chunks to build one */
   if (unit && S.speakDay !== k && speakReady(unit)) fixed.push({type:"speakout", id:unit.id});
-  if (unit && lesson && fixed.length && !unit.completedTask) lesson.turns.forEach((_,turn)=>fixed.push({type:"scene",id:unit.id,turn}));
+  if (unit && lesson && fixed.length && (!unit.completedTask || selectedManually)) lesson.turns.forEach((_,turn)=>fixed.push({type:"scene",id:unit.id,turn}));
   return {steps: fixed, i:0, combo:0, xp:0, right:0, total:0, misses:{}, retried:new Set(), started:Date.now(), done:false, rotationUnit:!selectedManually && fresh.length && unit && fresh.some(id=>unit.cards.includes(id)) ? unit.id : null, unit: unit && {id:unit.id, complete:unit.complete, lvl:unit.lvl}};
 }
 /* due words first (most-missed, most frequent), then new ones within today's limit; a new word is met, then checked a few steps later */
