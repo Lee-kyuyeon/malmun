@@ -1294,9 +1294,10 @@ function taskRecall(box, card, step){
     const comparison = diffView(g);
     box.append(h("p",{class:"ctx"},"예문과 다른 표현이에요. 뜻을 전달했는지 직접 확인해 보세요."),
       h("div",{class:"ctx"},"내 표현"), comparison.mine, h("div",{class:"ctx"},"예문"), comparison.right);
-    actionBar(
+    const bar = actionBar(
       h("button",{class:"ghost",type:"button",onclick:()=>finish(box, card, step, g.score, Date.now()-t0, resultExtra(ans, card).ex)},"예문 다시 익히기"),
       h("button",{class:"primary",type:"button",onclick:()=>finish(box, card, step, 1, Date.now()-t0, null, {selfReport:true})},"다른 말로 뜻을 전했어요"));
+    requestAnimationFrame(()=>{ if (bar.isConnected) bar.scrollIntoView({block:"end",behavior:reduced()?"auto":"smooth"}); });
   });
 }
 function taskShadow(box, card, step){

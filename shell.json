@@ -1,15 +1,15 @@
 {
- "version": "jaejal-2026-12-09-learning-journey-ui-v1",
+ "version": "jaejal-2026-12-09-learning-journey-ui-v2",
  "files": {
   "./": "51ba48c076bd",
   "index.html": "51ba48c076bd",
-  "app.css": "a4817ab31a68",
+  "app.css": "8370139181c7",
   "js/core.js": "fc500437255c",
   "js/device.js": "0be573a3b9cf",
   "js/words.js": "bb70c0dee624",
   "js/game.js": "1883e8e1425b",
   "js/app.js": "fff284b9f63a",
-  "js/learn.js": "b0ff13ecd66f",
+  "js/learn.js": "4ffb440a7cba",
   "js/talk.js": "2ab02f45a971",
   "js/screens.js": "0eb26c2cdf58",
   "js/pwa.js": "f7a708b861d0",

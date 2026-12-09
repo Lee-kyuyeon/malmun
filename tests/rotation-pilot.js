@@ -45,6 +45,16 @@ const {chromium,devices}=require('playwright'); const assert=require('assert');
   const end=await page.evaluate(()=>({practice:S.scenePractice['A1·카페·식당'],next:nextRotationUnit(buildCurriculum()).tag,rotation:S.rotation.A1, overflow:document.documentElement.scrollWidth>innerWidth}));
   assert.deepStrictEqual(end.practice.modes,['선택','직접 입력','선택']);assert.equal(end.rotation,first);assert.notEqual(end.next,'카페·식당');assert(!end.overflow);
   const repeat=await page.evaluate(()=>{S.focusUnit='A1·카페·식당';return buildSession().steps.filter(x=>x.type==='scene').length;});assert.equal(repeat,3,'completed scenarios remain available when the unit is chosen explicitly');
+  for (const size of [{width:320,height:568},{width:390,height:844}]) {
+    await page.setViewportSize(size);
+    await page.evaluate(()=>{caps.dict=false;session={steps:[{type:'recall',id:'c01'}],i:0,combo:0,xp:0,right:0,total:0,misses:{},retried:new Set(),started:Date.now(),done:false};renderStep();});
+    await page.locator('#answer').fill('a completely different answer');
+    await page.locator('.actionbar button').click();
+    await page.getByRole('button',{name:'예문 다시 익히기'}).waitFor();
+    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    const geometry=await page.evaluate(()=>{const example=[...document.querySelectorAll('.task .diff')].at(-1).getBoundingClientRect(),bar=document.querySelector('.actionbar').getBoundingClientRect();return {top:example.top,bottom:example.bottom,barTop:bar.top};});
+    assert(geometry.top>=0 && geometry.bottom<=geometry.barTop+1,`example must remain fully visible above actions at ${size.width}x${size.height}: ${JSON.stringify(geometry)}`);
+  }
   assert.deepStrictEqual(errors,[]);console.log('rotation, legacy completion and cafe pilot: PASS');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});
 const CAFE_TEST_IDS=['x181ld2c','x1nxc51e','c03','c01'];
