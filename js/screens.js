@@ -129,18 +129,19 @@ function viewPlacement(app){
 /* ---------- COURSE: the learning path ---------- */
 function viewExplore(app){
   app.append(h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"자유롭게 골라요"), h("h1",{class:"title"},"학습 둘러보기"))));
-  app.append(h("p",{class:"muted"},"오늘의 기본 학습은 홈에서 시작해요. 여기서는 원하는 코스나 추가 연습을 골라 보세요."));
+  app.append(h("p",{class:"muted"},"기본 학습은 홈에서 시작해요. 여기서는 원하는 단원이나 추가 연습을 골라 보세요."));
   const links = [
-    ["course","코스 살펴보기","수준과 상황별 단원을 순서대로 학습해요", "#course"],
+    ["course","단원 살펴보기","수준과 상황별 목표를 보고 직접 골라 연습해요", "#course"],
     ["listen","듣기 연습","해외살이 이야기에서 듣고 이해해요", "#abroad"],
-    ["talk","말하기 연습","상황을 골라 대화하며 표현을 써 봐요", "#talk"]
+    ["talk","AI 대화","대화하며 배운 표현을 직접 써 봐요", "#talk"],
+    ["words","단어 연습","표현 속 단어를 모아 뜻과 쓰임을 복습해요", "#deck"]
   ];
-  links.forEach(([id,title,description,url]) => app.append(h("a",{class:"cta alt explore-link",href:url,"data-explore":id},
+  links.forEach(([id,title,description,url]) => app.append(h("a",{class:"cta alt explore-link",href:url,"data-explore":id,onclick:()=>{ if (id==="words") deckMode="words"; }},
     h("div",{}, h("b",{},title), h("span",{},description)), h("span",{class:"arrow","aria-hidden":"true"},"→"))));
 }
 function viewCourse(app){
   const {units} = buildCurriculum();
-  const head = h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"내 코스"), h("h1",{class:"title"},"한 단원씩, 입에 붙이기")), h("span",{class:"lvl-badge"}, myLevel()));
+  const head = h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"내 코스"), h("h1",{class:"title"},"연습할 단원 살펴보기")), h("span",{class:"lvl-badge"}, myLevel()));
   app.append(head);
   app.append(h("p",{class:"muted"}, S.placement ? `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 아래 단원도 언제든 복습할 수 있어요.` : `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 실력 진단으로 시작 수준을 추천받을 수도 있어요.`),
     h("div",{class:"row"}, h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#placement"; }}, S.placement ? "실력 다시 진단" : "실력 진단하기")));
@@ -215,10 +216,10 @@ function viewDeck(app){
     h("button",{type:"button","aria-pressed":String(deckMode==="chunks"),onclick:()=>{ deckMode="chunks"; route(); }},"표현"),
     h("button",{type:"button","aria-pressed":String(deckMode==="words"),onclick:()=>{ deckMode="words"; route(); }},"단어"));
   const body = h("div",{class:"deck-body"});
-  app.append(seg, dictSearchBox(body), body);
+  app.append(h("div",{class:"deck-heading"},h("p",{class:"eyebrow"},"내 학습 자료"),h("h1",{class:"title"},"표현함"),h("p",{class:"ctx"},"찾고 싶은 표현과 단어를 검색하고 다시 들어요.")), seg, dictSearchBox(body), body);
   if (deckMode === "words") return viewWords(body);
   const cards = allCards(); const tags = ["전체", ...new Set(cards.map(c=>c.tag))];
-  body.append(h("p",{class:"eyebrow"},"표현함 · "+cards.length+"개"), h("h1",{class:"title"},"입에 붙일 덩어리들"),
+  body.append(h("p",{class:"eyebrow"},"표현함 · "+cards.length+"개"), h("h2",{class:"title"},"입에 붙일 덩어리들"),
     h("p",{class:"lead muted"},"단어 하나가 아니라 통째로 쓰는 표현을 모읍니다. 막대가 다섯 칸 차면 몇 주 동안 잊지 않는 상태예요."));
   const fl = h("div",{class:"filters",role:"group","aria-label":"상황별 보기"}); const fl2 = h("div",{class:"filters",role:"group","aria-label":"레벨별 보기"}); const list = h("div",{class:"cards"});
   const lv = ["모든 레벨", ...LEVELS];
@@ -239,7 +240,7 @@ function viewDeck(app){
 
 function viewWords(app){
   const mine = Object.keys(S.words||{});
-  app.append(h("h1",{class:"title"}, wordScope==="mine" ? "내 단어장" : "자주 쓰는 단어"),
+  app.append(h("h2",{class:"title"}, wordScope==="mine" ? "내 단어장" : "자주 쓰는 단어"),
     h("p",{class:"lead muted"}, wordScope==="mine" ? "말하다 막힌 단어가 여기 모여요. 자주 쓰는 단어는 자동으로, 드문 단어는 골라서 담아요." : "표현에 나오는 단어 전체예요. 자주 쓰는 순서로 보여 줘요."));
   const fl = h("div",{class:"filters",role:"group","aria-label":"단어 범위"},
     h("button",{"aria-pressed":String(wordScope==="mine"),onclick:()=>{ wordScope="mine"; route(); }}, `내 단어장 ${mine.length}`),

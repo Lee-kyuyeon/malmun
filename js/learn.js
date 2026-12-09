@@ -933,7 +933,7 @@ function viewHome(app){
     : homeMessage(today, g, due, newLeft);
   const m = mascot(92, msg ? msg.mood : today >= g ? "happy" : "idle"); speaker = m;
   m.addEventListener("click", () => { setMood(m,"happy"); sfx("tap"); haptic(10); setTimeout(()=>setMood(m,"idle"), 1300); });
-  app.append(h("section",{class:"greet"}, m, h("div",{class:"bubble"+(msg&&msg.risk?" risk":""),"data-msg":msg?msg.b:"default"}, h("b",{}, msg ? msg.b : hello), msg ? msg.t : line)));
+  const greeting = h("section",{class:"greet home-greeting"}, m, h("div",{class:"bubble"+(msg&&msg.risk?" risk":""),"data-msg":msg?msg.b:"default"}, h("b",{}, msg ? msg.b : hello), msg ? msg.t : line));
   if (boostOn()) app.append(h("p",{class:"note"}, h("span",{class:"chip boostchip",html:BOLT.replace("<svg",'<svg width="14" height="14"')}, ` 2배 XP · ${Math.ceil((S.boostUntil-Date.now())/60000)}분 남음`)));
 
   const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return {k:dayKey(d), d}; });
@@ -947,19 +947,25 @@ function viewHome(app){
   const pendingStep = pending && pending.steps[pending.i];
   const pendingCard = pendingStep && typeof pendingStep.type === "string" && !pendingStep.type.startsWith("word") && pendingStep.type !== "speakout" ? cardById(pendingStep.id) : null;
   const pendingWord = pending && (pending.wordOnly || (pendingStep && typeof pendingStep.type === "string" && pendingStep.type.startsWith("word")));
-  const focusTitle = pending ? (pendingWord ? "단어 학습 이어하기" : pendingCard ? `${pendingCard.tag || "내 표현"} · 이어서 연습` : "이어서 학습하기") : `현재 코스 · ${unit.tag}`;
+  const focusTitle = pending ? (pendingWord ? "단어 학습 이어하기" : pendingCard ? `${pendingCard.tag || "내 표현"} · 이어서 연습` : "이어서 학습하기") : `이번 주제 · ${unit.tag}`;
   const homeLesson = sceneForUnit(unit.id);
   const homeGroup = nextExpressionGroup(unit);
-  const focusDescription = pending ? (pendingWord ? "단어의 뜻과 쓰임을 살펴봐요" : "중단한 문제부터 계속해요") : homeLesson && !unit.completedTask ? homeLesson.goal : homeGroup ? homeGroup.goal : unitPurpose(unit.tag);
+  const maxCards = goal() <= 10 ? 2 : goal() <= 30 ? 4 : 10;
+  const sessionDue = Math.min(due, 8, maxCards);
+  const newBudget = Math.max(0, Math.min(NEW_PER_DAY-(S.newDay===dayKey()?S.newCount:0), maxCards-sessionDue));
+  const candidateIds = homeLesson && !unit.completedTask ? homeLesson.cards : homeGroup ? homeGroup.cards : unit.cards;
+  const sessionNew = Math.min(4,newBudget,candidateIds.filter(id=>!S.cards[id]).length);
+  const focusDescription = pending ? (pendingWord ? "단어의 뜻과 쓰임을 살펴봐요" : "중단한 문제부터 계속해요") : homeLesson && !unit.completedTask ? homeLesson.goal : sessionNew && homeGroup ? homeGroup.goal : "익힌 표현을 다시 떠올리고 연습해요.";
+  const sessionSummary = sessionDue && sessionNew ? `복습 최대 ${sessionDue}개 · 새 표현 ${sessionNew}개` : sessionNew ? `새 표현 ${sessionNew}개를 들어요` : sessionDue ? `복습 최대 ${sessionDue}개를 연습해요` : "익힌 표현을 다시 연습해요";
   const plan = h("section",{class:"card-s daily-plan","aria-labelledby":"daily-plan-title"},
-    h("div",{class:"daily-plan-head"}, h("div",{}, h("h2",{id:"daily-plan-title",class:"sec-h"},"오늘 할 일"),
-      h("p",{class:"ctx"}, sessionDone ? "기본 학습 1회 완료! 추가 연습은 자유롭게 골라요." : "기본 학습 1회면 오늘 할 일 완료예요.")),
+    h("div",{class:"daily-plan-head"}, h("div",{}, h("p",{class:"eyebrow"},"나를 위한 학습"), h("h2",{id:"daily-plan-title",class:"sec-h"}, pending ? "이어 할 학습" : sessionDone ? "기본 학습 완료" : "이번에 할 학습"),
+      h("p",{class:"ctx"}, sessionDone ? "기본 학습 1회 완료! 추가 연습은 자유롭게 골라요." : "한 번의 학습을 내 속도에 맞춰 진행해요.")),
       h("span",{class:"chip"+(sessionDone ? " ok" : "")}, sessionDone ? "학습 완료" : "기본 학습 1회")),
     h("div",{class:"learning-focus"}, h("span",{}, pending ? "이어서 할 학습" : "코스에서 익히는 것"), h("b",{}, focusTitle), h("p",{}, focusDescription),
       !pending ? h("small",{}, "이전 표현의 복습과 다른 단원 표현이 함께 나올 수 있어요.") : ""),
     h("button",{class:"cta",type:"button",onclick:()=>{ sfx("tap"); resumeSessionNext = !!pending; location.hash="#learn"; }},
       h("div",{}, h("b",{}, pending ? (pending.i >= pending.steps.length ? "학습 결과 보기" : `${pending.i+1}/${pending.steps.length}부터 이어하기`) : sessionDone ? "한 번 더 연습하기" : S.sessions ? "오늘 학습 시작하기" : "첫 학습 시작하기"),
-        h("span",{}, pending ? "중단한 학습을 이어가요" : sessionDone ? "선택 · 복습과 새 표현을 더 연습해요" : "복습과 새 표현을 듣고 말해요")),
+        h("span",{}, pending ? "중단한 학습을 이어가요" : (sessionDone ? "선택 · " : "")+sessionSummary)),
       h("span",{class:"arrow","aria-hidden":"true"},"→")),
     pending ? h("button",{class:"ghost sm",type:"button",onclick:()=>{
       S.pendingSession = null; save(); resumeSessionNext = false; location.hash = "#learn";
@@ -969,6 +975,7 @@ function viewHome(app){
       h("span",{}, today >= g ? "XP 목표 달성 · 학습량 지표" : `XP 목표 ${g} · 학습량 지표`))),
     missionsCard());
   app.append(plan);
+  app.append(greeting);
   app.append(recommendedQuestionCard());
   app.append(h("section",{class:"card-s growth", "aria-labelledby":"growth-title"},
     h("div",{class:"growth-head"}, h("h2",{id:"growth-title",class:"sec-h"},"차곡차곡 쌓이는 실력"),
@@ -1132,6 +1139,7 @@ function renderStep(){
 }
 function taskSituationScene(box, step){
   const lesson=sceneForUnit(step.id), turn=lesson && lesson.turns[step.turn]; if (!turn) { session.i++; rememberSession(session.i); return renderStep(); }
+  box.append(h("div",{class:"step-purpose","aria-label":"이번 문제의 학습 목적"}, h("span",{},"상황 연습"),h("b",{},"상황에서 써 보기"),h("small",{},"상대의 말에 어울리는 답을 연습해요.")));
   header(box, `상황 연습 · ${step.turn+1}/${lesson.turns.length}`);
   const note=h("p",{class:"ctx",role:"status"}), opts=h("div",{class:"opts"});
   box.append(h("p",{class:"ctx"},lesson.goal),h("p",{class:"prompt-en"},turn.en),h("p",{class:"ctx"},turn.ko),
