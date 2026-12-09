@@ -114,7 +114,7 @@ function nextPracticeCard(){
 /* ---------- LEARN: build a 5-minute interleaved session ---------- */
 /* Rotation is advanced only after a completed automatic session introduced new expressions. */
 function nextRotationUnit(curriculum){
-  const level = myLevel(), candidates = curriculum.units.filter(u=>u.lvl===level && !u.complete && u.cards.some(id=>!S.cards[id]));
+  const level = myLevel(), candidates = curriculum.units.filter(u=>u.lvl===level && !u.complete && (u.cards.some(id=>!S.cards[id]) || (u.hasTask && u.expressionComplete && !u.completedTask)));
   if (!candidates.length) return curriculum.units[curriculum.cur];
   const last = S.rotation && S.rotation[level];
   const i = candidates.findIndex(u=>u.id===last);
@@ -137,7 +137,7 @@ function buildSession(){
   if (lesson) { const priority=new Map(lesson.cards.map((id,i)=>[id,i]));
     pool = pool.slice().sort((a,b)=>(priority.has(a.id)?priority.get(a.id):999)-(priority.has(b.id)?priority.get(b.id):999)); }
   const unitPool = pool.filter(c=>cur.units[from] && cur.units[from].cards.includes(c.id));
-  const freshPool = unitPool.length || selectedManually ? unitPool : pool;
+  const freshPool = unitPool.length || selectedManually || (cur.units[from] && cur.units[from].hasTask && !cur.units[from].completedTask) ? unitPool : pool.filter(c=>cur.units[from] && c.lvl===cur.units[from].lvl);
   const fresh = freshPool.slice(0, Math.min(4, newBudget)).map(c=>c.id);
   let extra = [];
   const minimum = Math.min(5, maxCards);

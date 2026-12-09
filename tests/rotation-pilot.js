@@ -15,6 +15,8 @@ const {chromium,devices}=require('playwright'); const assert=require('assert');
   assert(migrated.legacyCompletedUnits['A1·카페·식당'],'legacy completion must be preserved');
   const gating=await page.evaluate(()=>{const original=S;try {const ids=unitCards('A1','카페·식당'), cards={}; ids.slice(0,Math.ceil(ids.length*.8)).forEach(id=>cards[id]={s:2});S=hydrate({v:3,cards,level:'A1'});const unit=()=>buildCurriculum().units.find(u=>u.id==='A1·카페·식당');const before=unit().complete;S.scenePractice['A1·카페·식당']={at:Date.now(),modes:['선택']};const after=unit().complete;S=hydrate({v:2,cards,level:'A1'});return {before,after,legacy:unit().complete};}finally{S=original;}});
   assert.deepStrictEqual(gating,{before:false,after:true,legacy:true});
+  const pendingTask=await page.evaluate(()=>{const original=S;try {const ids=unitCards('A1','카페·식당'), cards={};ids.forEach(id=>cards[id]={s:2,d:5,due:Date.now()+86400000,reps:1,lapses:0,last:Date.now()});S=hydrate({v:3,cards,level:'A1'});const s=buildSession();return {unit:s.unit.id,fresh:s.steps.filter(x=>x.type==='listen').length,scene:s.steps.filter(x=>x.type==='scene').length};}finally{S=original;}});
+  assert.deepStrictEqual(pendingTask,{unit:'A1·카페·식당',fresh:0,scene:3},'a task remains reachable after all unit expressions have been seen');
   const sessionData=await page.evaluate(()=>{const s=buildSession();return {fresh:s.steps.filter(x=>x.type==='listen').map(x=>x.id),scenes:s.steps.filter(x=>x.type==='scene').length};});
   assert(sessionData.fresh.length<=4 && sessionData.fresh.length>0);assert(sessionData.fresh.every(id=>CAFE_TEST_IDS.includes(id)));assert.equal(sessionData.scenes,3);
   const manual=await page.evaluate(()=>{S.focusUnit='A1·여행';const s=buildSession();return {id:s.unit.id,rotates:s.rotationUnit};});
