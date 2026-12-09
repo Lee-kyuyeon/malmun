@@ -1,0 +1,37 @@
+const {chromium,devices}=require('playwright'); const assert=require('assert');
+(async()=>{const browser=await chromium.launch(); try {
+  const page=await browser.newPage({...devices['Pixel 7']}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{if(!localStorage.getItem('malmun.v1')) localStorage.setItem('malmun.v1',JSON.stringify({v:3,onboarded:true,level:'A1'}));});
+  await page.goto(process.argv[2]);
+  const first=await page.evaluate(()=>nextRotationUnit(buildCurriculum()).id);
+  assert.equal(first,'A1·카페·식당');
+  const coverage=await page.evaluate(()=>({units:buildCurriculum().units.length,reviewed:buildCurriculum().units.filter(u=>u.hasTask).map(u=>u.id)}));
+  assert.equal(coverage.units,60);assert.deepStrictEqual(coverage.reviewed,['A1·카페·식당']);
+  const catalog=await page.evaluate(()=>Object.values(SCENE_LESSONS).map(lesson=>{const unit=buildCurriculum().units.find(u=>u.id===lesson.id);return {unit:!!unit,unique:new Set(lesson.cards).size===lesson.cards.length,cards:lesson.cards.every(id=>unit && unit.cards.includes(id)),turns:lesson.turns.every(t=>t.en&&t.ko&&t.answer&&t.wrong.length===2&&new Set([t.answer,...t.wrong]).size===3&&lesson.cards.some(id=>cardById(id).en===t.answer))};}));
+  assert(catalog.every(x=>x.unit&&x.unique&&x.cards&&x.turns),'curated tasks must reference matching unit expressions and distinct answers');
+  const rotation=await page.evaluate(()=>{const before=JSON.stringify(S);const a=nextRotationUnit(buildCurriculum()).id;const b=nextRotationUnit(buildCurriculum()).id; return {a,b,unchanged:before===JSON.stringify(S)};});
+  assert.equal(rotation.a,rotation.b);assert(rotation.unchanged,'preview must not change saved state');
+  const migrated=await page.evaluate(()=>{ const ids=unitCards('A1','카페·식당');const cards={};ids.slice(0,Math.ceil(ids.length*.8)).forEach(id=>cards[id]={s:2});return hydrate({v:2,cards}); });
+  assert(migrated.legacyCompletedUnits['A1·카페·식당'],'legacy completion must be preserved');
+  const gating=await page.evaluate(()=>{const original=S;try {const ids=unitCards('A1','카페·식당'), cards={}; ids.slice(0,Math.ceil(ids.length*.8)).forEach(id=>cards[id]={s:2});S=hydrate({v:3,cards,level:'A1'});const unit=()=>buildCurriculum().units.find(u=>u.id==='A1·카페·식당');const before=unit().complete;S.scenePractice['A1·카페·식당']={at:Date.now(),modes:['선택']};const after=unit().complete;S=hydrate({v:2,cards,level:'A1'});return {before,after,legacy:unit().complete};}finally{S=original;}});
+  assert.deepStrictEqual(gating,{before:false,after:true,legacy:true});
+  const sessionData=await page.evaluate(()=>{const s=buildSession();return {fresh:s.steps.filter(x=>x.type==='listen').map(x=>x.id),scenes:s.steps.filter(x=>x.type==='scene').length};});
+  assert(sessionData.fresh.length<=4 && sessionData.fresh.length>0);assert(sessionData.fresh.every(id=>CAFE_TEST_IDS.includes(id)));assert.equal(sessionData.scenes,3);
+  const manual=await page.evaluate(()=>{S.focusUnit='A1·여행';const s=buildSession();return {id:s.unit.id,rotates:s.rotationUnit};});
+  assert.equal(manual.id,'A1·여행');assert.equal(manual.rotates,null,'choosing a unit must not advance automatic rotation');
+  await page.evaluate(()=>{session={steps:[0,1,2].map(turn=>({type:'scene',id:'A1·카페·식당',turn})),i:0,combo:0,xp:0,right:0,total:0,misses:{},retried:new Set(),started:Date.now(),done:false,unit:{id:'A1·카페·식당',lvl:'A1',complete:false},rotationUnit:'A1·카페·식당'};renderStep();});
+  const answers=['A coffee, please.','Iced, please.','To go, please.'];
+  for(let i=0;i<answers.length;i++){
+    if(i===0){await page.getByRole('button',{name:'Where is the station?'}).click();assert((await page.locator('[role="status"]').innerText()).includes('다시 골라'));}
+    await page.getByRole('button',{name:answers[i],exact:true}).click();
+    if(i===1) await page.getByLabel('직접 답하기').fill('Iced, please.');
+    await page.locator('.actionbar .primary').click();
+    if(i<2) assert.equal(await page.evaluate(()=>S.pendingSession.i),i+1);
+    if(i===0){await page.waitForFunction(()=>JSON.parse(localStorage.getItem('malmun.v1')).pendingSession?.i===1);await page.reload();await page.locator('.daily-plan .cta').click();await page.waitForFunction(()=>session && session.i===1);}
+  }
+  assert((await page.locator('.recap-learning').allInnerTexts()).some(x=>x.includes('선택') && x.includes('직접 입력')));
+  const end=await page.evaluate(()=>({practice:S.scenePractice['A1·카페·식당'],next:nextRotationUnit(buildCurriculum()).tag,rotation:S.rotation.A1, overflow:document.documentElement.scrollWidth>innerWidth}));
+  assert.deepStrictEqual(end.practice.modes,['선택','직접 입력','선택']);assert.equal(end.rotation,first);assert.notEqual(end.next,'카페·식당');assert(!end.overflow);
+  assert.deepStrictEqual(errors,[]);console.log('rotation, legacy completion and cafe pilot: PASS');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});
+const CAFE_TEST_IDS=['x181ld2c','x1nxc51e','c03','c01'];

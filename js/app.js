@@ -179,7 +179,10 @@ function buildCurriculum(){
     if (!cards.length) return;
     const scen = scenFor(t, L);
     const done = cards.filter(id=>mastery(id)>=2).length;
-    units.push({id:L+"·"+t, lvl:L, tag:t, cards, scen, done, total:cards.length, complete: done/cards.length >= .8}); }));
+    const id=L+"·"+t, expressionComplete=done/cards.length >= .8;
+    const hasTask=!!sceneForUnit(id), completedTask=!!(S.scenePractice && S.scenePractice[id]);
+    const legacy=!!(S.legacyCompletedUnits && S.legacyCompletedUnits[id]);
+    units.push({id, lvl:L, tag:t, cards, scen, done, total:cards.length, expressionComplete, hasTask, completedTask, legacy, complete:legacy || (expressionComplete && (!hasTask || completedTask))}); }));
   const startIdx = Math.max(0, units.findIndex(u=>u.lvl===myLevel()));
   let cur = units.findIndex((u,i)=>i>=startIdx && !u.complete); if (cur < 0) cur = units.length-1;
   units.forEach((u,i)=>{ u.status = u.complete ? "done" : i===cur ? "now" : i<startIdx ? "skipped" : i<cur ? "open" : "next"; });

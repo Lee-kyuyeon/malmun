@@ -19,12 +19,14 @@ const ICON = {
 const LS_KEY = "malmun.v1";
 const NEW_PER_DAY = 6;
 const SETTINGS_DEFAULT = {goal:50, sound:true, haptic:true, handsfree:false, showKo:false, rate:1, interests:[], studyTime:"", wordsPerDay:5};
-function blank(){ return {v:2,cards:{},xp:0,streak:0,bestStreak:0,lastDay:null,hist:{},custom:[],newDay:null,newCount:0,talks:0,talkHistory:[],sessions:0,errors:{},settings:{...SETTINGS_DEFAULT},onboarded:false,cherries:0,ledger:[],daily:null,pendingSession:null,freezes:0,freezeDays:[],freezeNotice:null,outfit:{},owned:[],badges:{},badgesSeen:[],boostUntil:0,selfRepairs:0,perfectSessions:0,fullTalks:0,earlyBird:false,nightOwl:false,pending:[],speakouts:[],lastSeen:null,welcomeDay:null,updatedAt:0}; }
+function blank(){ return {v:3,cards:{},xp:0,streak:0,bestStreak:0,lastDay:null,hist:{},custom:[],newDay:null,newCount:0,talks:0,talkHistory:[],sessions:0,rotation:{},scenePractice:{},legacyCompletedUnits:{},errors:{},settings:{...SETTINGS_DEFAULT},onboarded:false,cherries:0,ledger:[],daily:null,pendingSession:null,freezes:0,freezeDays:[],freezeNotice:null,outfit:{},owned:[],badges:{},badgesSeen:[],boostUntil:0,selfRepairs:0,perfectSessions:0,fullTalks:0,earlyBird:false,nightOwl:false,pending:[],speakouts:[],lastSeen:null,welcomeDay:null,updatedAt:0}; }
 /* stored-state migrations: each step upgrades one schema version */
-const SCHEMA = 2;
+const SCHEMA = 3;
 function migrate(o){ o = o || {}; const v = o.v || 1;
   if (v < 2) Object.entries(o.words||{}).forEach(([w, e]) => { if (typeof e.stage === "number") return; const c = (o.cards||{})["w:"+w];
     const m = !c ? 0 : c.s>=21 ? 4 : c.s>=7 ? 3 : c.s>=1.5 ? 2 : 1; e.stage = c ? Math.min(3, 1 + Math.max(0, m-1)) : 0; });
+  if (v < 3) { const groups = new Map(); DECK.forEach(c=>{ const id=c.lvl+"·"+c.tag; if (!groups.has(id)) groups.set(id,[]); groups.get(id).push(c.id); });
+    o.legacyCompletedUnits = o.legacyCompletedUnits || {}; groups.forEach((ids,id)=>{ if (ids.filter(key=>(o.cards||{})[key] && o.cards[key].s>=1.5).length/ids.length>=0.8) o.legacyCompletedUnits[id]=true; }); }
   o.v = SCHEMA; return o; }
 function hydrate(obj){ const s = Object.assign(blank(), migrate(obj)); s.settings = Object.assign({...SETTINGS_DEFAULT}, (obj&&obj.settings)||{}); return s; }
 let S = blank();

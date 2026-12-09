@@ -52,7 +52,8 @@ const base = process.argv[2];
     await page.waitForFunction(() => session && session.steps.length > 0);
     assert((await page.locator('.step-purpose').innerText()).includes('듣고 뜻 이해하기'));
     assert((await page.locator('.step-purpose').innerText()).includes(await page.evaluate(() => cardById(session.steps[0].id).tag)));
-    assert.equal(await page.evaluate(() => session.steps.at(-1).type), 'firstspeak');
+    assert.equal(await page.evaluate(() => session.steps.some(step=>step.type === 'firstspeak')), true);
+    assert.equal(await page.evaluate(() => session.steps.filter(step=>step.type === 'scene').length), 3);
 
     const start = await page.evaluate(() => ({ step:session.steps[0].id, count:session.steps.length }));
     await page.locator('.opt[data-id="' + start.step + '"]').click();
