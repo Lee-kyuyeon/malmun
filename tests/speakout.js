@@ -41,6 +41,10 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   await p.click('.actionbar button:has-text("확인")'); await p.waitForTimeout(800);
   const fb2 = await p.evaluate(() => document.querySelector('.fb')?.textContent || '');
   ok('ai_feedback', fb2.includes('더 자연스러워') && fb2.includes('잘한 점') && fb2.includes('다음엔'), fb2.slice(0, 120));
+  await p.click('.fb button[data-w="americano"]');
+  const source = await p.evaluate(() => document.querySelector('.sheet')?.textContent || '');
+  ok('ai_word_source_is_feedback', source.includes('Could I get an iced americano, please? I come here a lot because it is close to my office.'), source);
+  await p.evaluate(() => closeSheet());
   await p.evaluate(() => { llm.engine = null; });
 
   // session placement: once a day at the end of the 5-minute session

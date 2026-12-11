@@ -84,7 +84,7 @@ function finishSpeakout(box, unit, q, targets, m, ai){
   const again = h("button",{class:"ghost sm",type:"button",onclick:()=>{ reflection.textContent="괜찮아요. 다음 연습에서 질문을 다시 살펴봐요."; }},"아직 어려워요");
   inner.append(h("p",{class:"ctx"},"질문에 필요한 내용을 전달했나요? 직접 확인해 보세요."), h("div",{class:"row"},check,again), reflection);
   if (targets.length) inner.append(h("div",{class:"speak-targets done"}, ...targets.map(c => h("div",{class:"st" + (m.used.includes(c) ? " ok" : "")}, h("b",{}, (m.used.includes(c) ? "✓ " : "") + c.en), h("small",{}, c.ko)))));
-  if (ai && ai.better) inner.append(h("div",{class:"ctx"},"이렇게 말하면 더 자연스러워"), h("p",{style:"font-weight:700;line-height:1.6"}, tapText(String(ai.better), {en:q.en, ko:q.ko})), h("div",{class:"row"}, speakBtn(String(ai.better),"듣기")));
+  if (ai && ai.better) inner.append(h("div",{class:"ctx"},"이렇게 말하면 더 자연스러워"), h("p",{style:"font-weight:700;line-height:1.6"}, tapText(String(ai.better), {en:String(ai.better), ko:""})), h("div",{class:"row"}, speakBtn(String(ai.better),"듣기")));
   if (ai && ai.good_ko) inner.append(h("p",{class:"ctx"}, "잘한 점 · " + ai.good_ko));
   if (ai && ai.fix_ko) inner.append(h("p",{class:"ctx"}, "다음엔 · " + ai.fix_ko));
   if (!ai) inner.append(h("p",{class:"ctx"}, "질문에 전하고 싶은 내용을 담았는지 살펴보세요. 단어 수와 속도는 참고 지표예요."));

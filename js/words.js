@@ -39,11 +39,11 @@ function wordEntry(w){ return WORDS[w] || (S.wordCache||{})[w] || null; }
 function lookupTok(t){ t = t.replace(/'s$/,""); if (WORD_IGNORE.includes(t) || FUNC_WORDS.has(t)) return null; return WORD_FORM.get(t) || (S.wordCache||{})[t] || null; }
 /* words in the target the learner did not produce: content words only, most frequent first, then longest */
 function missedWords(answer, target, max=2){
-  const A = toks(answer), T = toks(target), r = lcs(A, T), out = [], unknown = [];
-  T.forEach((t,j) => { if (r.keepB.has(j)) return; const e = lookupTok(t);
+  const A = toks(answer), T = toks(target), r = lcs(A, T), out = [], unknown = [], ambiguous = [];
+  T.forEach((t,j) => { if (r.keepB.has(j)) return; const owners=FORM_OWNERS.get(t); if (owners && owners.size>1 && !FUNC_WORDS.has(t)) { if (!ambiguous.includes(t)) ambiguous.push(t); return; } const e = lookupTok(t);
     if (e) { if (!out.includes(e)) out.push(e); }
     else { const u = t.replace(/'s$/,""); if (u.length >= 4 && !FUNC_WORDS.has(u) && !WORD_IGNORE.includes(u) && !unknown.includes(u)) unknown.push(u); } });
-  return {known: out.sort((a,b)=>a.band-b.band || b.w.length-a.w.length).slice(0,max), unknown: unknown.slice(0,1)};
+  return {known: out.sort((a,b)=>a.band-b.band || b.w.length-a.w.length).slice(0,max), unknown: unknown.slice(0,1), ambiguous: ambiguous.slice(0,max)};
 }
 function hasWord(w){ return !!(S.words && S.words[w]); }
 function addWord(w, src, auto){
@@ -138,6 +138,16 @@ function vocabProgress(){ const all = activeCourse().words.filter(w => WORDS[w])
   const met = wordMet;
   const bands = []; for (let i = 0; i < all.length; i += 500) { const part = all.slice(i, i + 500); bands.push({from:i+1, to:i+part.length, met:part.filter(met).length, total:part.length}); }
   return {met: all.filter(met).length, total: all.length, bands}; }
+/* A shared spelling does not identify a meaning by itself. Let the learner choose in context. */
+function openWordFromText(token, src){
+  const owners = [...(FORM_OWNERS.get(token) || [])].map(w=>WORDS[w]).filter(Boolean);
+  if (owners.length < 2) { const entry=lookupTok(token); openWord(entry ? entry.w : token, src); return; }
+  openSheet("단어 뜻 고르기", inner=>{
+    inner.append(h("p",{class:"ctx"}, `‘${token}’은 여러 단어의 형태예요. 문맥에 맞는 뜻을 골라 주세요.`));
+    owners.forEach(entry=>inner.append(h("button",{class:"ghost",type:"button","data-word-choice":entry.w,onclick:()=>openWord(entry.w,src)},
+      h("b",{},entry.w), " · ", entry.ko)));
+  });
+}
 /* every content word in an English sentence can be tapped to open its card and save it */
 function tapText(en, src){
   const el = h("span",{class:"taptext"});
@@ -145,8 +155,9 @@ function tapText(en, src){
     if (!bare || bare.length < 2) { el.append(tok); return; }
     const e = lookupTok(bare); const unknown = !e && /^[a-z]{4,}$/.test(bare) && !FUNC_WORDS.has(bare) && !WORD_IGNORE.includes(bare);
     if (!e && !unknown) { el.append(tok); return; }
-    const w = e ? e.w : bare;
-    el.append(h("button",{class:"tw"+(hasWord(w)?" in":""),type:"button","data-w":w,"aria-label":`${tok} 단어 카드`,onclick:(ev)=>{ ev.stopPropagation(); sfx("tap"); openWord(w, src); }}, tok)); });
+    const w = e ? e.w : bare, owners=FORM_OWNERS.get(bare), multiple=owners && owners.size>1;
+    const saved=multiple ? [...owners].some(hasWord) : hasWord(w);
+    el.append(h("button",{class:"tw"+(saved?" in":""),type:"button","data-w":w,"aria-label":`${tok} ${multiple ? "뜻 고르기" : "단어 카드"}`,onclick:(ev)=>{ ev.stopPropagation(); sfx("tap"); openWordFromText(bare, src); }}, tok)); });
   return el;
 }
 function highlight(en, w){
@@ -176,10 +187,11 @@ function partsView(entry){
 /* chips under feedback: frequent words go straight into the notebook; rare ones wait for a tap */
 function wordChips(res, src){
   const wrap = h("div",{class:"wchips"});
-  if (!res.known.length && !(res.unknown.length && llm.engine)) return null;
+  if (!res.known.length && !(res.unknown.length && llm.engine) && !(res.ambiguous||[]).length) return null;
   let auto = 0;
   res.known.forEach(e => { if (e.band <= 2 && !hasWord(e.w)) { addWord(e.w, src, true); auto++; } else if (hasWord(e.w)) addWord(e.w, src, false);
     wrap.append(h("button",{class:"wchip",type:"button",onclick:()=>openWord(e.w, src)}, h("b",{}, e.w), e.ko, h("span",{class:"chip band"+e.band}, e.band===3 ? "담기" : "담음"))); });
+  (res.ambiguous||[]).forEach(t=>wrap.append(h("button",{class:"wchip",type:"button",onclick:()=>openWordFromText(t,src)}, h("b",{},t), "뜻 고르기")));
   if (llm.engine) res.unknown.forEach(u => wrap.append(h("button",{class:"wchip",type:"button",onclick:()=>openWord(u, src)}, h("b",{}, u), "뜻 보기")));
   return h("div",{style:"display:flex;flex-direction:column;gap:6px"}, h("div",{class:"ctx"}, auto ? `놓친 단어 · 자주 쓰는 ${auto}개를 단어장에 담았어` : "놓친 단어"), wrap);
 }

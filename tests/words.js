@@ -10,6 +10,15 @@ const { chromium, devices } = require('playwright');
   if (forms.lives !== 'live' || forms.children !== 'child' || forms.chosen !== 'choose') throw new Error('Corrected word forms or existing lives lookup regressed');
   const ambiguity = await p.evaluate(() => ({life: unambiguousFormFor('lives','life'), live: unambiguousFormFor('lives','live'), child: unambiguousFormFor('children','child'), src: srcFor('life'), contexts: contextsFor('life')}));
   if (ambiguity.life || ambiguity.live || !ambiguity.child || (ambiguity.src && /\blives\b/i.test(ambiguity.src.en)) || ambiguity.contexts.some(c => /\blives\b/i.test(c.en))) throw new Error('Ambiguous forms must not select unrelated deck sentences');
+  await p.evaluate(() => { const sample=tapText('She lives here.', {en:'She lives here.',ko:'그녀는 여기에 살아요.'}); sample.id='ambiguity-sample'; document.body.append(sample); });
+  await p.evaluate(() => document.querySelector('#ambiguity-sample button[data-w="live"]').click());
+  const choices = await p.locator('.sheet [data-word-choice]').evaluateAll(nodes=>nodes.map(n=>n.dataset.wordChoice));
+  if (!choices.includes('life') || !choices.includes('live')) throw new Error('Ambiguous word should show both meanings');
+  await p.click('.sheet [data-word-choice="live"]');
+  if (!(await p.textContent('.sheet')).includes('live')) throw new Error('Selected meaning should open its word card');
+  await p.evaluate(() => { closeSheet(); document.querySelector('#ambiguity-sample').remove(); });
+  const ambiguousFeedback = await p.evaluate(() => { const result=missedWords('She here', 'She lives here'); const before=[!!(S.words||{}).life,!!(S.words||{}).live]; const chips=wordChips(result,{en:'She lives here',ko:'그녀는 여기에 살아요.'}); return {ambiguous:result.ambiguous, before, after:[!!(S.words||{}).life,!!(S.words||{}).live], text:chips && chips.textContent}; });
+  if (!ambiguousFeedback.ambiguous.includes('lives') || ambiguousFeedback.before.join() !== ambiguousFeedback.after.join() || !ambiguousFeedback.text.includes('뜻 고르기')) throw new Error('Ambiguous missed words should ask for a meaning without saving the wrong word');
   const brand = await p.evaluate(() => ({title: document.title, logo: document.querySelector('.logo').textContent.trim(), deck: DECK.length, words: Object.keys(WORDS).length}));
   // 1) pure extraction
   const pure = await p.evaluate(() => { const r = missedWords("I have a booking under Kim", "I have a reservation under Kim."); return {known: r.known.map(e=>e.w+':'+e.band), unknown: r.unknown}; });
