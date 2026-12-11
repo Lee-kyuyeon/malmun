@@ -3587,7 +3587,7 @@ W("successful","형용사","성공한",2,{e:{en:"Her business is very successful
 W("active","형용사","활동적인",2,{e:{en:"My grandma is still very active.",ko:"할머니는 여전히 아주 활동적이셔."}});
 W("administration","명사","행정, 관리",2,{f:"administrations",e:{en:"Talk to the school administration.",ko:"학교 행정실에 얘기해 봐."}});
 W("australian","형용사·명사","호주의, 호주 사람",2,{f:"australians",e:{en:"My roommate is Australian.",ko:"내 룸메이트는 호주 사람이야."}});
-W("cancer","명사","암",2,{f:"cancers",e:{en:"She's a cancer survivor.",ko:"그녀는 암을 이겨 냈어."}});
+W("cancer","명사","암",2,{f:"cancers",e:{en:"She's a cancer survivor.",ko:"그녀는 암 생존자야."}});
 W("civil","형용사","시민의, 정중한",2,{e:{en:"Let's keep this conversation civil.",ko:"이 대화는 정중하게 하자."}});
 W("defense","명사","방어",2,{f:"defenses",e:{en:"Their defense is really strong.",ko:"그 팀은 수비가 정말 강해."}});
 W("independent","형용사","독립적인",2,{e:{en:"She's very independent.",ko:"그녀는 아주 독립적이야."}});
@@ -3616,7 +3616,7 @@ W("marriage","명사","결혼",2,{f:"marriages",e:{en:"They have a happy marriag
 W("necessary","형용사","필요한",2,{e:{en:"Is it necessary to book in advance?",ko:"미리 예약해야 하나요?"}});
 W("patient","명사·형용사","환자, 참을성 있는",2,{f:"patients",e:{en:"Please be patient with me.",ko:"조금만 참아 줘."}});
 W("suppose","동사","생각하다, (be supposed to) ~하기로 되어 있다",2,{f:"supposes supposed supposing",e:{en:"We're supposed to meet at six.",ko:"우리 6시에 만나기로 했어."}});
-W("thus","부사","따라서",2,{e:{en:"The road was closed, thus the delay.",ko:"길이 막혀서 늦어졌어."}});
+W("thus","부사","따라서",2,{e:{en:"The road was closed, thus the delay.",ko:"도로가 통제돼서 늦어졌어."}});
 W("directly","부사","직접",2,{e:{en:"You can contact him directly.",ko:"그에게 직접 연락해도 돼."}});
 W("disease","명사","질병",2,{f:"diseases",e:{en:"Heart disease runs in my family.",ko:"우리 집안에 심장병 내력이 있어."}});
 W("doubt","명사·동사","의심, 의심하다",2,{f:"doubts doubted doubting",e:{en:"I doubt he'll come.",ko:"걔가 올지 의문이야."}});
@@ -3765,7 +3765,7 @@ W("copy","명사·동사","사본, 복사하다",2,{f:"copies copied copying",e:
 W("dear","형용사","소중한, (편지) ~에게",2,{e:{en:"Thank you, my dear friend.",ko:"고마워, 소중한 친구야."}});
 W("garden","명사","정원",2,{f:"gardens",e:{en:"My mom grows tomatoes in her garden.",ko:"엄마는 정원에서 토마토를 키우셔."}});
 W("host","명사·동사","주최자, 주최하다",2,{f:"hosts hosted hosting",e:{en:"We're hosting a party on Friday.",ko:"금요일에 파티를 열어."}});
-W("housing","명사","주택",2,{f:"housings",e:{en:"Housing is expensive in this city.",ko:"이 도시는 집값이 비싸."}});
+W("housing","명사","주택",2,{f:"housings",e:{en:"Housing is expensive in this city.",ko:"이 도시는 주거비가 비싸."}});
 W("labor","명사","노동",2,{f:"labors",e:{en:"The price includes parts and labor.",ko:"가격에 부품과 인건비가 포함돼 있어요."}});
 W("leadership","명사","리더십",2,{f:"leaderships",e:{en:"She showed great leadership.",ko:"그녀는 뛰어난 리더십을 보였어."}});
 W("length","명사","길이",2,{f:"lengths",e:{en:"What's the length of the movie?",ko:"영화 상영 시간이 얼마야?"}});
@@ -3777,11 +3777,11 @@ W("software","명사","소프트웨어",2,{f:"softwares",e:{en:"You need to upda
 W("thousand","숫자","천, 1000",2,{f:"thousands",e:{en:"There were thousands of people.",ko:"사람이 수천 명 있었어."}});
 W("tough","형용사","힘든, 강인한",2,{e:{en:"It's been a tough week.",ko:"힘든 한 주였어."}});
 W("alive","형용사","살아 있는",2,{e:{en:"I feel so alive here.",ko:"여기 있으니 살아 있는 느낌이야."}});
-W("apple","명사","사과",2,{f:"apples",e:{en:"An apple a day keeps the doctor away.",ko:"하루 사과 한 개면 병원 갈 일 없다."}});
+W("apple","명사","사과",2,{f:"apples",e:{en:"An apple a day keeps the doctor away.",ko:"(속담) 하루 사과 한 개면 병원 갈 일 없다."}});
 W("birthday","명사","생일",2,{f:"birthdays",e:{en:"Happy birthday!",ko:"생일 축하해!"}});
 W("boss","명사","상사",2,{f:"bosses",e:{en:"My boss is on vacation.",ko:"상사가 휴가 중이야."}});
 W("dress","명사·동사","드레스, 옷을 입다",2,{f:"dresses dressed dressing",e:{en:"You don't need to dress up.",ko:"차려입을 필요 없어."}});
-W("fellow","형용사","동료의",2,{e:{en:"I met a fellow traveler on the train.",ko:"기차에서 같은 여행자를 만났어."}});
+W("fellow","형용사","동료의",2,{e:{en:"I met a fellow traveler on the train.",ko:"기차에서 동료 여행자를 만났어."}});
 W("horse","명사","말",2,{f:"horses",e:{en:"Have you ever ridden a horse?",ko:"말 타 본 적 있어?"}});
 W("magic","명사","마법, 마술",2,{f:"magics",e:{en:"The kids loved the magic show.",ko:"아이들이 마술 쇼를 좋아했어."}});
 W("net","명사","그물, 망",2,{f:"nets",e:{en:"The ball hit the net.",ko:"공이 네트에 맞았어."}});
@@ -3835,7 +3835,7 @@ W("victory","명사","승리",2,{f:"victories",e:{en:"It was a big victory for t
 W("citizen","명사","시민",2,{f:"citizens",e:{en:"She became a citizen last year.",ko:"그녀는 작년에 시민권을 받았어."}});
 W("classic","형용사·명사","고전(적인)",2,{f:"classics",e:{en:"This movie is a classic.",ko:"이 영화는 고전이야."}});
 W("clothes","명사","옷",3,{f:"",e:{en:"I need to buy new clothes.",ko:"새 옷을 사야 해."}});
-W("emergency","명사","비상(사태)",2,{f:"emergencies",e:{en:"In an emergency, call 911.",ko:"응급 상황엔 911에 전화해."}});
+W("emergency","명사","비상(사태)",2,{f:"emergencies",e:{en:"In the US, call 911 in an emergency.",ko:"미국에서는 응급 상황에 911에 전화해."}});
 W("failure","명사","실패",2,{f:"failures",e:{en:"Failure is part of learning.",ko:"실패는 배움의 일부야."}});
 W("flat","형용사·명사","평평한, 펑크 난",2,{f:"flats",e:{en:"I got a flat tire.",ko:"타이어가 펑크 났어."}});
 W("fuel","명사","연료",2,{f:"fuels",e:{en:"We're low on fuel.",ko:"연료가 얼마 없어."}});
@@ -3865,7 +3865,7 @@ W("vice","형용사","부(副)-",2,{e:{en:"She's the vice president of the compa
 W("beer","명사","맥주",2,{f:"beers",e:{en:"Let's grab a beer after work.",ko:"퇴근하고 맥주 한잔하자."}});
 W("border","명사","국경",2,{f:"borders",e:{en:"We crossed the border by bus.",ko:"버스로 국경을 넘었어."}});
 W("command","명사","명령, 구사력",2,{f:"commands",e:{en:"He has a good command of English.",ko:"그는 영어를 잘 구사해."}});
-W("crew","명사","승무원, 팀",2,{f:"crews",e:{en:"The crew was very friendly.",ko:"승무원들이 아주 친절했어."}});
+W("crew","명사","승무원, 팀",2,{f:"crews",e:{en:"The crew was very friendly.",ko:"그 팀원들이 아주 친절했어."}});
 W("element","명사","요소",2,{f:"elements",e:{en:"Trust is a key element of teamwork.",ko:"신뢰는 팀워크의 핵심 요소야."}});
 W("enemy","명사","적",2,{f:"enemies",e:{en:"Don't make enemies at work.",ko:"직장에서 적을 만들지 마."}});
 W("ensure","동사","보장하다, 확실히 하다",2,{f:"ensures ensured ensuring",e:{en:"Please ensure the door is locked.",ko:"문이 잠겼는지 꼭 확인하세요."}});
@@ -3881,7 +3881,7 @@ W("appearance","명사","외모, 등장",2,{f:"appearances",e:{en:"Don't judge b
 W("attorney","명사","변호사",2,{f:"attorneys",e:{en:"I need to talk to my attorney.",ko:"변호사와 얘기해야 해요."}});
 W("bank","명사","은행",2,{f:"banks",e:{en:"Is there a bank near here?",ko:"근처에 은행 있어요?"}});
 W("behavior","명사","행동",2,{f:"behaviors",e:{en:"His behavior was unacceptable.",ko:"그의 행동은 받아들일 수 없었어."}});
-W("chair","명사","의자",2,{f:"chairs",e:{en:"Please take a chair.",ko:"의자에 앉으세요."}});
+W("chair","명사","의자",2,{f:"chairs",e:{en:"Please take a chair.",ko:"의자를 하나 가져다 앉으세요."}});
 W("debt","명사","빚",2,{f:"debts",e:{en:"I finally paid off my debt.",ko:"드디어 빚을 다 갚았어."}});
 W("domestic","형용사","국내의, 가정의",2,{e:{en:"Is this a domestic flight?",ko:"이거 국내선이에요?"}});
 W("historical","형용사","역사적인",2,{e:{en:"This is a historical building.",ko:"이건 역사적인 건물이야."}});
