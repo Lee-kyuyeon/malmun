@@ -68,6 +68,7 @@ function viewHome(app){
       h("span",{}, today >= g ? "XP 목표 달성 · 학습량 지표" : `XP 목표 ${g} · 학습량 지표`))),
     missionsCard());
   app.append(plan);
+  app.append(recommendedQuestionCard());
   app.append(h("section",{class:"card-s growth", "aria-labelledby":"growth-title"},
     h("div",{class:"growth-head"}, h("h2",{id:"growth-title",class:"sec-h"},"차곡차곡 쌓이는 실력"),
       h("button",{class:"ghost sm",type:"button",onclick:openCalendar}, "기록 보기")),
