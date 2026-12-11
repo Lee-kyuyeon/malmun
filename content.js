@@ -1777,12 +1777,12 @@ const WORDS = {};
 const WORD_IGNORE = ["kim","instagram","wi","fi"];
 /* Reviewed irregular and uncountable forms override mechanically generated forms in all word sources. */
 const WORD_FORM_CORRECTIONS = {
- advice:[],aircraft:[],analysis:["analyses"],audio:[],basis:["bases"],child:["children"],choose:["chose","chosen","chooses","choosing"],clothing:[],equipment:[],
- control:["controls","controlled","controlling"],crisis:["crises"],equip:["equipped","equips","equipping"],golf:[],grow:["grew","grown","grows","growing"],
- hero:["heroes"],info:[],information:[],knife:["knives"],knowledge:[],life:["lives"],literature:[],luck:[],magic:[],makeup:[],occur:["occurred","occurs","occurring"],offspring:[],ought:[],personnel:[],
+ advice:[],aircraft:[],analysis:["analyses"],audio:[],basis:["bases"],bend:["bent","bending","bends"],child:["children"],choose:["chose","chosen","chooses","choosing"],clothing:[],equipment:[],
+ control:["controls","controlled","controlling"],crisis:["crises"],east:[],equip:["equipped","equips","equipping"],footage:[],golf:[],grow:["grew","grown","grows","growing"],
+ hero:["heroes"],info:[],information:[],knife:["knives"],knowledge:[],leaf:["leaves"],life:["lives"],literature:[],luck:[],magic:[],makeup:[],merchandise:[],mouse:["mice","mouses"],occur:["occurred","occurs","occurring"],offspring:[],ought:[],personnel:[],
  potato:["potatoes"],quit:["quits","quitting"],refer:["referred","referring","refers"],rise:["rose","risen","rises","rising"],
- rice:[],scenery:[],seek:["sought","seeks","seeking"],self:["selves"],shake:["shook","shaken","shakes","shaking"],sheep:[],software:[],storage:[],
- testing:[],thief:["thieves"],tomato:["tomatoes"],tooth:["teeth"],transportation:[],violence:[],wife:["wives"],woman:["women"],emphasis:["emphases"]
+ quiz:["quizzes"],rewrite:["rewrote","rewritten","rewrites","rewriting"],rice:[],rob:["robbed","robbing","robs"],scarf:["scarves","scarfs"],scenery:[],seek:["sought","seeks","seeking"],self:["selves"],shake:["shook","shaken","shakes","shaking"],sheep:[],shelf:["shelves"],software:[],storage:[],
+ tap:["tapped","tapping","taps"],testing:[],thief:["thieves"],tomato:["tomatoes"],tooth:["teeth"],transportation:[],violence:[],west:[],wife:["wives"],wisdom:[],woman:["women"],emphasis:["emphases"]
 };
 const W = (w, pos, ko, band, x={}) => { WORDS[w] = {w, pos, ko, band, forms:Object.prototype.hasOwnProperty.call(WORD_FORM_CORRECTIONS,w) ? [...WORD_FORM_CORRECTIONS[w]] : (x.f||"").split(" ").filter(Boolean),
   parts:(x.p||"").split("|").filter(Boolean).map(s=>{ const [p,m] = s.split("="); return {p, m}; }), story:x.s||"", idiom:!!x.i, e:x.e||null}; };
@@ -4724,7 +4724,7 @@ W("sufficient","형용사","충분한",3,{e:{en:"Is this sufficient?",ko:"이거
 W("suspend","동사","중단하다, 정지시키다",3,{f:"suspends suspended suspending",e:{en:"Classes were suspended because of the snow.",ko:"눈 때문에 수업이 중단됐어."}});
 W("tissue","명사","휴지, 조직",3,{f:"tissues",e:{en:"Do you have a tissue?",ko:"휴지 있어?"}});
 W("trailer","명사","예고편, 트레일러",3,{f:"trailers",e:{en:"Have you seen the trailer?",ko:"예고편 봤어?"}});
-W("underground","형용사·부사","지하의",3,{e:{en:"There's an underground parking lot.",ko:"지하 주차장이 있어."}});
+W("underground","형용사·부사","지하의, 지하에",3,{e:{en:"There's an underground parking lot.",ko:"지하 주차장이 있어."}});
 W("versus","전치사","~대",3,{e:{en:"It's Korea versus Japan tonight.",ko:"오늘 밤 한국 대 일본 경기야."}});
 W("virtual","형용사","가상의",3,{e:{en:"We had a virtual meeting.",ko:"화상 회의를 했어."}});
 W("wound","명사","상처",3,{f:"wounds",e:{en:"Clean the wound carefully.",ko:"상처를 조심해서 깨끗이 씻어."}});
