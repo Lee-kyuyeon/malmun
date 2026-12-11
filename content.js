@@ -4641,7 +4641,7 @@ W("contribution","명사","기여",3,{f:"contributions",e:{en:"Thanks for your c
 W("ease","명사·동사","쉬움, 덜어 주다",3,{f:"eases eased easing",e:{en:"She passed the test with ease.",ko:"그녀는 시험을 쉽게 통과했어."}});
 W("flood","명사·동사","홍수, 넘치다",3,{f:"floods flooded flooding",e:{en:"The street flooded after the rain.",ko:"비가 온 뒤 거리가 물에 잠겼어."}});
 W("generate","동사","만들어 내다",3,{f:"generates generated generating",e:{en:"The event generated a lot of interest.",ko:"그 행사는 많은 관심을 끌었어."}});
-W("genetic","형용사","유전의",3,{e:{en:"It's a genetic condition.",ko:"유전 질환이야."}});
+W("genetic","형용사","유전의",3,{e:{en:"It's a genetic condition.",ko:"유전적 상태야."}});
 W("instant","형용사","즉각적인, 즉석의",3,{e:{en:"I'll have instant noodles.",ko:"라면 먹을래."}});
 W("investor","명사","투자자",3,{f:"investors",e:{en:"We're looking for investors.",ko:"투자자를 찾고 있어."}});
 W("liberty","명사","자유",3,{f:"liberties",e:{en:"I took the liberty of ordering for you.",ko:"실례지만 네 것도 주문해 뒀어."}});
@@ -4727,11 +4727,11 @@ W("trailer","명사","예고편, 트레일러",3,{f:"trailers",e:{en:"Have you s
 W("underground","형용사·부사","지하의",3,{e:{en:"There's an underground parking lot.",ko:"지하 주차장이 있어."}});
 W("versus","전치사","~대",3,{e:{en:"It's Korea versus Japan tonight.",ko:"오늘 밤 한국 대 일본 경기야."}});
 W("virtual","형용사","가상의",3,{e:{en:"We had a virtual meeting.",ko:"화상 회의를 했어."}});
-W("wound","명사","상처",3,{f:"wounds",e:{en:"Clean the wound carefully.",ko:"상처를 조심해서 소독해."}});
+W("wound","명사","상처",3,{f:"wounds",e:{en:"Clean the wound carefully.",ko:"상처를 조심해서 깨끗이 씻어."}});
 W("announcement","명사","발표",3,{f:"announcements",e:{en:"I have an announcement to make.",ko:"발표할 게 있어요."}});
 W("arrange","동사","정리하다, 준비하다",3,{f:"arranges arranged arranging",e:{en:"I'll arrange a meeting.",ko:"회의를 잡을게."}});
 W("attract","동사","끌어들이다",3,{f:"attracts attracted attracting",e:{en:"The festival attracts many tourists.",ko:"그 축제는 관광객을 많이 끌어모아."}});
-W("chip","명사","칩, 감자칩",3,{f:"chips",e:{en:"Pass me the chips.",ko:"감자칩 좀 건네줘."}});
+W("chip","명사","칩, 감자칩",3,{f:"chips",e:{en:"Pass me the chips.",ko:"감자칩이나 감자튀김 좀 건네줘."}});
 W("dare","동사","감히 ~하다",3,{f:"dares dared daring",e:{en:"Don't you dare tell anyone.",ko:"누구한테 말하기만 해 봐."}});
 W("database","명사","데이터베이스",3,{f:"databases",e:{en:"Your details are in our database.",ko:"고객님 정보가 저희 데이터베이스에 있어요."}});
 W("discrimination","명사","차별",3,{f:"discriminations",e:{en:"There's no place for discrimination here.",ko:"여기선 차별이 용납되지 않아."}});
@@ -4802,7 +4802,7 @@ W("candy","명사","사탕",3,{f:"candies",e:{en:"Don't eat too much candy.",ko:
 W("carrier","명사","운송업체, 통신사",3,{f:"carriers",e:{en:"Which carrier do you use?",ko:"어느 통신사 써?"}});
 W("celebration","명사","축하, 기념행사",3,{f:"celebrations",e:{en:"Let's have a celebration!",ko:"축하 파티 하자!"}});
 W("celebrity","명사","유명인",3,{f:"celebrities",e:{en:"She saw a celebrity at the airport.",ko:"그녀는 공항에서 연예인을 봤어."}});
-W("certificate","명사","증명서",3,{f:"certificates",e:{en:"You'll get a certificate at the end.",ko:"마지막에 수료증을 받을 거예요."}});
+W("certificate","명사","증명서",3,{f:"certificates",e:{en:"You'll get a certificate at the end.",ko:"마지막에 증명서를 받을 거예요."}});
 W("clay","명사","점토",3,{f:"clays",e:{en:"The kids made animals out of clay.",ko:"아이들이 점토로 동물을 만들었어."}});
 W("colleague","명사","동료",3,{f:"colleagues",e:{en:"She's my colleague.",ko:"그녀는 내 동료야."}});
 W("construct","동사","건설하다",3,{f:"constructs constructed constructing",e:{en:"They're constructing a new bridge.",ko:"새 다리를 짓고 있어."}});
