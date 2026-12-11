@@ -1777,12 +1777,13 @@ const WORDS = {};
 const WORD_IGNORE = ["kim","instagram","wi","fi"];
 /* Reviewed irregular and uncountable forms override mechanically generated forms in all word sources. */
 const WORD_FORM_CORRECTIONS = {
- advice:[],aircraft:[],analysis:["analyses"],appendix:["appendices","appendixes"],audio:[],basis:["bases"],bend:["bent","bending","bends"],child:["children"],choose:["chose","chosen","chooses","choosing"],clothing:[],equipment:[],
- control:["controls","controlled","controlling"],crisis:["crises"],east:[],equip:["equipped","equips","equipping"],footage:[],golf:[],grow:["grew","grown","grows","growing"],
- hero:["heroes"],info:[],information:[],knife:["knives"],knowledge:[],leaf:["leaves"],life:["lives"],literature:[],luck:[],magic:[],makeup:[],merchandise:[],mouse:["mice","mouses"],occur:["occurred","occurs","occurring"],offspring:[],ought:[],personnel:[],
+ nucleus:["nuclei","nucleuses"],parenthesis:["parentheses"],quantum:["quanta","quantums"],radius:["radii","radiuses"],syllabus:["syllabi","syllabuses"],synthesis:["syntheses"],
+ advice:[],aircraft:[],analysis:["analyses"],applause:[],appendix:["appendices","appendixes"],audio:[],axis:["axes"],basis:["bases"],bend:["bent","bending","bends"],child:["children"],choose:["chose","chosen","chooses","choosing"],clothing:[],equipment:[],
+ control:["controls","controlled","controlling"],corpus:["corpora","corpuses"],cortex:["cortices","cortexes"],crisis:["crises"],criterion:["criteria"],curriculum:["curricula","curriculums"],diagnosis:["diagnoses"],east:[],equip:["equipped","equips","equipping"],footage:[],fungus:["fungi","funguses"],golf:[],grip:["gripped","gripping","grips"],grow:["grew","grown","grows","growing"],
+ helix:["helices","helixes"],hero:["heroes"],hypothesis:["hypotheses"],info:[],information:[],knife:["knives"],knowledge:[],leaf:["leaves"],life:["lives"],literature:[],locus:["loci","locuses"],luck:[],magic:[],makeup:[],merchandise:[],morale:[],mouse:["mice","mouses"],occur:["occurred","occurs","occurring"],offspring:[],ought:[],personnel:[],phenomenon:["phenomena"],
  potato:["potatoes"],quit:["quits","quitting"],refer:["referred","referring","refers"],rise:["rose","risen","rises","rising"],
- quiz:["quizzes"],rewrite:["rewrote","rewritten","rewrites","rewriting"],rice:[],rob:["robbed","robbing","robs"],scarf:["scarves","scarfs"],scenery:[],seek:["sought","seeks","seeking"],self:["selves"],shake:["shook","shaken","shakes","shaking"],sheep:[],shelf:["shelves"],software:[],storage:[],
- tap:["tapped","tapping","taps"],testing:[],thief:["thieves"],tomato:["tomatoes"],tooth:["teeth"],transportation:[],violence:[],west:[],wife:["wives"],wisdom:[],woman:["women"],emphasis:["emphases"]
+ quiz:["quizzes"],rewrite:["rewrote","rewritten","rewrites","rewriting"],rice:[],rob:["robbed","robbing","robs"],scarf:["scarves","scarfs"],scenery:[],seafood:[],seek:["sought","seeks","seeking"],self:["selves"],shake:["shook","shaken","shakes","shaking"],sheep:[],shelf:["shelves"],software:[],spectrum:["spectra","spectrums"],stimulus:["stimuli"],storage:[],strip:["stripped","stripping","strips"],
+ tap:["tapped","tapping","taps"],testing:[],thief:["thieves"],tomato:["tomatoes"],tooth:["teeth"],transportation:[],violence:[],west:[],wheat:[],wife:["wives"],wisdom:[],woman:["women"],yen:[],emphasis:["emphases"]
 };
 const W = (w, pos, ko, band, x={}) => { WORDS[w] = {w, pos, ko, band, forms:Object.prototype.hasOwnProperty.call(WORD_FORM_CORRECTIONS,w) ? [...WORD_FORM_CORRECTIONS[w]] : (x.f||"").split(" ").filter(Boolean),
   parts:(x.p||"").split("|").filter(Boolean).map(s=>{ const [p,m] = s.split("="); return {p, m}; }), story:x.s||"", idiom:!!x.i, e:x.e||null}; };
