@@ -854,7 +854,7 @@ DECK.push(
  C("쇼핑","A2","Can you deliver it?","배달돼요?"),
  C("쇼핑","A2","The line is so long.","줄이 너무 길다."),
  C("쇼핑","A2","I paid too much for this.","이거 너무 비싸게 샀어."),
- C("쇼핑","A2","How long is the sale?","세일은 언제까지예요?"),
+ C("쇼핑","A2","How long is the sale?","세일은 얼마나 오래 하나요?"),
  C("쇼핑","A2","It's not my style.","내 스타일이 아니야."),
  C("쇼핑","B1","Could I pay in installments?","할부로 결제할 수 있을까요?",["Can I pay in installments?"]),
  C("쇼핑","B1","I think I was overcharged.","돈이 더 결제된 것 같아요."),

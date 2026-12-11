@@ -69,46 +69,92 @@ async function saveClipsOffline(onProgress){ const list = clipList(); let n = 0,
 function speakBtn(text, label="듣기", rate=1){ const b = h("button",{class:"speak",type:"button","aria-pressed":"false",html:ICON.spk+"<span></span>"}); b.querySelector("span").textContent=label; b.onclick=()=>say(text,rate,b); return b; }
 
 /* speech in: the browser's speech recognition (Chrome on Android, Safari on iOS 14.5+) */
-let rec = null, micStalls = 0;
-/* stop for good: abort() where stop() never fires "end" (seen in iPhone home-screen apps) */
-function killDict(){ const r = rec; rec = null; if (!r) return; try { r.abort(); } catch(e) { try { r.stop(); } catch(_) {} } document.querySelectorAll(".mic.live").forEach(m=>m.classList.remove("live")); }
+let rec = null, dictSession = null, micStalls = 0;
+/* A listening session can outlive one browser recognition instance. */
+function killDict(){
+  const s = dictSession, r = rec; dictSession = null; rec = null;
+  if (s) { s.stopping = true; clearTimeout(s.watchdog); clearTimeout(s.silence); clearTimeout(s.restart); if (s.field) s.field.placeholder = s.field.dataset.ph || ""; if (s.button) { s.button.classList.remove("live"); s.button.setAttribute("aria-label","말해서 입력"); } }
+  if (r) { try { r.abort(); } catch(e) { try { r.stop(); } catch(_) {} } }
+  document.querySelectorAll(".mic.live").forEach(m=>{ m.classList.remove("live"); m.setAttribute("aria-label","말해서 입력"); });
+}
 function refreshMics(){ document.querySelectorAll(".mic").forEach(m=>m.hidden=!caps.dict); }
 function micFor(field, opts={}){
   const b = h("button",{class:"mic",type:"button","aria-label":"말해서 입력",html:ICON.mic});
   b.hidden = !caps.dict;
   const listen = (replace = false) => {
-    if (rec) { try { rec.stop(); } catch(e){} return; }
+    if (dictSession || rec) { stopDict(); return; }
     hush();
-    const r = new SR(); rec = r;
-    r.lang = "en-US"; r.interimResults = true; r.continuous = !!opts.continuous; r.maxAlternatives = 1;
-    const base = !replace && field.value.trim() ? field.value.trim()+" " : "";
-    /* speaking time for fluency (WPM): from the first recognized sound to the last result */
-    let tFirst = 0, tLast = 0;
-    /* no sound recognized within 8s: give up instead of showing "듣고 있어요…" forever; after two such stalls, switch to typing */
-    const watchdog = setTimeout(() => { if (rec !== r || tFirst) return; killDict(); field.placeholder = field.dataset.ph || "";
+    const s = {field, button:b, stopping:false, base:replace ? "" : field.value.trim(), hasResult:false, speaking:false, first:0, last:0, restarts:0, watchdog:null, silence:null, restart:null};
+    dictSession = s;
+    const finish = () => {
+      if (dictSession !== s) return;
+      clearTimeout(s.watchdog); clearTimeout(s.silence); clearTimeout(s.restart);
+      dictSession = null; rec = null; b.classList.remove("live"); b.setAttribute("aria-label","말해서 입력");
+      field.placeholder = field.dataset.ph || "";
+      if (s.hasResult && s.first && s.last > s.first) field.dataset.speechMs = String((replace ? 0 : Number(field.dataset.speechMs||0)) + (s.last-s.first) + 400);
+      if (s.hasResult && typeof field._onSpoken === "function" && field.value.trim()) field._onSpoken();
+    };
+    s.finish = finish;
+    const scheduleSilence = () => {
+      clearTimeout(s.silence);
+      if (!opts.continuous && s.hasResult) s.silence = setTimeout(()=>{ if (dictSession === s) stopDict(); }, 2600);
+    };
+    const start = () => {
+      if (dictSession !== s || s.stopping || !document.contains(field)) { finish(); return; }
+      let r; try { r = new SR(); } catch(e) { finish(); toast("음성 인식을 시작하지 못했어요. 다시 시도하거나 입력해 주세요."); return; }
+      rec = r; r.lang = "en-US"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+      let error = false;
+      r.onspeechstart = () => { if (dictSession === s) { s.speaking = true; clearTimeout(s.silence); } };
+      r.onspeechend = () => { if (dictSession === s) { s.speaking = false; scheduleSilence(); } };
+      r.onresult = e => {
+        if (dictSession !== s || rec !== r) return;
+        const pieces = []; let interim = false; const now = Date.now();
+        for (let i=0;i<e.results.length;i++){ const x=e.results[i], text=String(x[0].transcript||"").trim(); if (text) pieces.push(text); if (!x.isFinal) interim = true; }
+        const recognized = pieces.join(" ");
+        if (!recognized) return;
+        if (!s.first) s.first = now; s.last = now; s.hasResult = true; micStalls = 0;
+        clearTimeout(s.watchdog); field.value = [s.base, recognized].filter(Boolean).join(" "); field.dataset.voiceInput = "1";
+        field.placeholder = "듣고 있어요…"; field.dispatchEvent(new Event("input"));
+        if (interim || s.speaking) clearTimeout(s.silence); else scheduleSilence();
+      };
+      r.onerror = e => {
+        if (dictSession !== s) return; error = true; clearTimeout(s.silence);
+        if (e.error==="not-allowed"||e.error==="service-not-allowed") { caps.dict = false; refreshMics(); toast("마이크 권한이 없어 타이핑으로 진행해요."); }
+        else if (e.error==="no-speech") { if (!s.hasResult) toast("소리가 들리지 않았어요. 다시 눌러 말해 주세요."); }
+        else if (e.error==="network") toast("음성인식에 인터넷 연결이 필요해요.");
+      };
+      r.onend = () => {
+        if (dictSession !== s || rec !== r) return;
+        /* Some browsers end after a phrase despite continuous mode. Resume briefly so a pause does not truncate the next phrase. */
+        if (!s.stopping && !error && s.hasResult && Date.now()-s.last < 2400 && s.restarts < 3 && document.contains(field)) {
+          s.base = field.value.trim(); s.restarts++; s.speaking = false; rec = null; s.restart = setTimeout(start, 180); scheduleSilence(); return;
+        }
+        if (!s.stopping && !error && !s.hasResult) toast("음성을 인식하지 못했어요. 다시 눌러 말하거나 직접 입력해 주세요.");
+        finish();
+      };
+      try { r.start(); b.classList.add("live"); b.setAttribute("aria-label","말하기 마치기"); field.placeholder = "듣고 있어요…"; }
+      catch(e) { finish(); toast("음성 인식을 시작하지 못했어요. 다시 시도하거나 입력해 주세요."); }
+    };
+    s.watchdog = setTimeout(() => { if (dictSession !== s || s.hasResult) return; killDict();
       micStalls++; if (micStalls >= 2) { caps.dict = false; refreshMics(); toast("이 기기에서는 음성 인식이 응답하지 않아 타이핑으로 진행해요."); }
       else toast("음성 인식이 응답하지 않아요. 한 번 더 눌러 보거나 입력해 주세요.");
       if (typeof field._onStall === "function") field._onStall(micStalls); }, 8000);
-    r.onresult = e => { if (rec !== r) return; let fin = "", inter = ""; const now = Date.now(); if (!tFirst) tFirst = now; tLast = now;
-      for (let i=0;i<e.results.length;i++){ const x = e.results[i]; if (x.isFinal) fin += x[0].transcript; else inter += x[0].transcript; }
-      if (fin.trim()) field.dataset.voiceInput = "1";
-      if (fin.trim() || !replace) field.value = (base + fin).trim();
-      if (replace && fin.trim()) delete field.dataset.speechMs; field.placeholder = inter || "듣고 있어요…"; field.dispatchEvent(new Event("input")); };
-    r.onerror = e => {
-      if (e.error==="not-allowed"||e.error==="service-not-allowed") { caps.dict = false; refreshMics(); toast("마이크 권한이 없어 타이핑으로 진행해요."); }
-      else if (e.error==="no-speech") toast("소리가 들리지 않았어요. 다시 눌러 말해 주세요.");
-      else if (e.error==="network") toast("음성인식에 인터넷 연결이 필요해요.");
-    };
-    r.onend = () => { clearTimeout(watchdog); if (rec !== r) return; b.classList.remove("live"); field.placeholder = field.dataset.ph || ""; if (rec === r) rec = null;
-      if (tFirst && tLast > tFirst) field.dataset.speechMs = String(Number(field.dataset.speechMs||0) + (tLast - tFirst) + 400);
-      if (typeof field._onSpoken === "function" && field.value.trim()) field._onSpoken(); };
-    try { r.start(); b.classList.add("live"); field.placeholder = "듣고 있어요…"; } catch(e) { rec = null; }
+    start();
   };
   b.onclick = () => listen();
   b.recordAgain = () => listen(true);
   return b;
 }
-async function stopDict(){ const r = rec; if (!r) return; await new Promise(res => { r.addEventListener("end", res, {once:true}); try { r.stop(); } catch(e) { res(); } setTimeout(res, 1500); }); if (rec === r) killDict(); }
+async function stopDict(){
+  const s = dictSession, r = rec; if (!s && !r) return;
+  if (s) { s.stopping = true; clearTimeout(s.restart); clearTimeout(s.silence); }
+  if (!r) { if (s && s.finish) s.finish(); else killDict(); return; }
+  await new Promise(res => { r.addEventListener("end", res, {once:true}); try { r.stop(); } catch(e) { res(); } setTimeout(res, 1500); });
+  if (dictSession === s && rec === r) {
+    try { r.abort(); } catch(e) {}
+    if (dictSession === s && s && s.finish) s.finish(); else if (dictSession === s) killDict();
+  }
+}
 
 /* ---------- on-device LLM (WebLLM + WebGPU). Weights download once, then stay in the browser cache. ---------- */
 const WEBLLM_URL = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.86/+esm";

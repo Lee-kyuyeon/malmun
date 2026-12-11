@@ -3,10 +3,11 @@ const assert = require('assert');
 const base = process.argv[2];
 
 async function importFile(page, contents) {
+  await page.evaluate(() => document.querySelectorAll('.toast').forEach(el=>el.remove()));
   const chooser = page.waitForEvent('filechooser');
   await page.evaluate(() => importBackup());
   await (await chooser).setFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(contents)) });
-  await page.waitForTimeout(100);
+  await page.locator('.toast').waitFor();
 }
 
 (async () => {
@@ -52,7 +53,8 @@ async function importFile(page, contents) {
     const cancelled = await page.evaluate(async () => ({ result: await exportBackup(), lastBackup: S.lastBackup || null }));
     assert.deepStrictEqual(cancelled, { result:false, lastBackup:null });
 
-    await page.waitForTimeout(200);
+    // The home route can flush a queued celebration after 450 ms; settle it before comparing backup state.
+    await page.waitForTimeout(800);
     const before = await page.evaluate(() => JSON.stringify(S));
     const storedBefore = await page.evaluate(() => localStorage.getItem('malmun.v1'));
     await importFile(page, { v:999, cards:{}, xp:999 });

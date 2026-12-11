@@ -176,8 +176,10 @@ function startTalk(sc, opening){
   const ms = h("div",{class:"missions"});
   const drawMissions = () => ms.replaceChildren(...sc.missions.map((m,i)=>h("span",{class:"chip"+(talk.missions.has(i)?" ok":"")}, (talk.missions.has(i)?"✓ ":"")+m)));
   drawMissions();
-  app.append(h("div",{class:"topbar"}, h("button",{class:"x","aria-label":"대화 끝내기",onclick:()=>endTalk()},"×"), h("div",{style:"flex:1;min-width:0"}, h("div",{style:"font-weight:700"}, sc.t), h("div",{class:"ctx"}, sc.d))), ms);
-  const chat = h("div",{class:"chat"}); const sugg = h("div",{class:"sugg"}); const status = h("p",{class:"typing",hidden:true}, h("span",{class:"dots","aria-hidden":"true"}, h("i"), h("i"), h("i")), "상대가 생각하는 중");
+  app.append(h("div",{class:"topbar talk-topbar"}, h("button",{class:"x","aria-label":"대화 끝내기",onclick:()=>endTalk()},"×"), h("div",{style:"flex:1;min-width:0"}, h("div",{class:"eyebrow"},"AI 대화"),h("div",{style:"font-weight:700"}, sc.t), h("div",{class:"ctx"}, sc.d))), ms);
+  const chat = h("div",{class:"chat talk-chat",id:"talk-history"}); const sugg = h("div",{class:"sugg"}); const status = h("p",{class:"typing",hidden:true,role:"status"}, h("span",{class:"dots","aria-hidden":"true"}, h("i"), h("i"), h("i")), "상대가 생각하는 중");
+  const historyBtn = h("button",{class:"ghost sm talk-history-toggle",type:"button","aria-expanded":"false","aria-controls":"talk-history",hidden:true},"대화 기록 보기");
+  historyBtn.onclick = () => { const show=historyBtn.getAttribute("aria-expanded")!=="true"; historyBtn.setAttribute("aria-expanded",String(show)); chat.classList.toggle("show-history",show); historyBtn.textContent=show ? "대화 기록 접기" : "대화 기록 보기"; };
   const ta = h("textarea",{id:"talk-input",rows:"2",placeholder:"영어로 답하기","data-ph":"영어로 답하기",autocomplete:"off",spellcheck:"false","aria-label":"영어로 답하기"});
   const send = h("button",{class:"primary"},"보내기");
   const hintBtn = h("button",{class:"ghost",type:"button"},"뭐라고 하지?");
@@ -188,8 +190,8 @@ function startTalk(sc, opening){
   ta._onSpoken = () => { again.hidden = !caps.dict; };
   const hf = h("input",{type:"checkbox",class:"switch",id:"hf-toggle",role:"switch"}); hf.checked = !!S.settings.handsfree;
   hf.onchange = () => { S.settings.handsfree = hf.checked; save(); sfx("tap"); toast(hf.checked ? "AI가 말을 마치면 바로 들을게요" : "핸즈프리를 껐어요"); };
-  app.append(chat, status, h("div",{class:"composer"}, sugg, h("div",{class:"answer"}, ta, mic, again), h("div",{class:"row"}, send, hintBtn),
-    h("p",{class:"ctx"},"막히면 ‘뭐라고 하지?’를 눌러 보세요. 음성 인식 결과는 보내기 전에 수정하거나 다시 말할 수 있어요."),
+  app.append(historyBtn, chat, status, h("div",{class:"composer talk-composer"}, sugg, h("div",{class:"answer"}, ta, mic, again), h("div",{class:"row"}, send, hintBtn),
+    h("p",{class:"ctx"},"말이 끝나면 마이크를 다시 누르거나 잠시 기다려요. 인식된 내용을 수정하거나 다시 말한 뒤 보내세요."),
     caps.dict ? h("label",{class:"hf",for:"hf-toggle"}, hf, "핸즈프리: AI가 말을 마치면 자동으로 듣기") : "", finishBtn));
   send.style.width = "auto"; send.style.flex = "1";
   let lastSugg = [];
@@ -208,6 +210,10 @@ function startTalk(sc, opening){
   ta.addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } });
   const addAI = (r) => {
     /* the partner is the mascot: its beak follows the voice (a light take on viseme-driven avatars) */
+    const nodes=[...chat.children]; let lastActive=nodes.length;
+    while (lastActive>0 && nodes[lastActive-1].classList.contains("recast")) lastActive--;
+    nodes.slice(0,lastActive).forEach(node=>node.classList.add("past"));
+    historyBtn.hidden = !chat.querySelector(".past");
     const av = mascot(42); speaker = av;
     const b = h("div",{class:"msg ai"}, h("div",{}, tapText(r.reply, {en:r.reply, ko:r.reply_ko||""})));
     const ko = h("div",{class:"ko",hidden:!S.settings.showKo}, r.reply_ko||"");
@@ -347,15 +353,15 @@ Respond as JSON.`, 480);
   talk = null;
   app.replaceChildren();
   const allDone = t.missions.size === t.sc.missions.length;
-  app.append(h("section",{class:"celebrate"}, mascot(110, allDone ? "happy" : "idle"), h("p",{class:"eyebrow"}, t.sc.t+" · 대화 피드백"), h("h1",{class:"big"}, t.missions.size+"/"+t.sc.missions.length+" 미션")));
+  app.append(h("section",{class:"celebrate"}, mascot(110, allDone ? "happy" : "idle"), h("p",{class:"eyebrow"}, t.sc.t+" · 대화 피드백"), h("h1",{class:"big"}, "대화를 마쳤어요"),h("p",{class:"ctx"},t.missions.size+"/"+t.sc.missions.length+" 미션을 진행했어요")));
   if (allDone) { confetti(); sfx("fanfare"); haptic([20,60,20]); S.fullTalks = (S.fullTalks||0) + 1; save(); checkBadges(); }
-  app.append(h("div",{class:"kpis"},
+  const stats = h("div",{class:"kpis"},
     h("div",{class:"kpi"}, h("b",{},`${Math.floor(durationMs/60000)}분 ${Math.floor(durationMs/1000)%60}초`), h("span",{},"대화 시간")),
     h("div",{class:"kpi"}, h("b",{},String(mine.length)), h("span",{},"답변 횟수 · 입력 포함")),
     h("div",{class:"kpi"}, h("b",{}, mlu), h("span",{},"평균 발화 길이 · 단어")),
     h("div",{class:"kpi"}, h("b",{}, acc+"%"), h("span",{},"교정 제안이 없던 턴")),
     h("div",{class:"kpi"}, h("b",{}, wpm == null ? "–" : String(wpm)), h("span",{}, wpm == null ? "말하기 속도 · 참고" : "말하기 속도 · 참고 (WPM)")),
-    h("div",{class:"kpi"}, h("b",{}, repaired+"/"+t.feedback.length), h("span",{},"스스로 고친 문장"))));
+    h("div",{class:"kpi"}, h("b",{}, repaired+"/"+t.feedback.length), h("span",{},"스스로 고친 문장")));
   const types = {}; t.feedback.forEach(f => types[f.type] = (types[f.type]||0)+1);
   if (Object.keys(types).length) app.append(h("p",{class:"note"}, "AI 교정 제안 유형", ...Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>h("span",{class:"chip"}, (ERR_KO[k]||"기타")+" "+v))));
   if (r && typeof r === "object") {
@@ -392,5 +398,5 @@ Respond as JSON.`, 480);
       add.disabled = true; checks.forEach(c=>c.cb.disabled=true); add.textContent = n ? n+"개를 넣었어요 · 내일 복습에 나와요" : "이미 표현함에 있어요"; };
     box.append(add); app.append(box);
   }
-  app.append(h("button",{class:"cta alt",onclick:()=>{ location.hash="#talk"; route(); }}, h("div",{}, h("b",{},"다른 상황 고르기")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
+  app.append(stats, h("button",{class:"cta alt",onclick:()=>{ location.hash="#talk"; route(); }}, h("div",{}, h("b",{},"다른 상황 고르기")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
 }
