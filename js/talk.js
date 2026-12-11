@@ -3,7 +3,7 @@
 /* ---------- TALK: AI role-play with recasts, hints, missions ---------- */
 let recommendedTalkNext = null;
 function recommendedQuestionCard(){
-  const unit = currentUnit(), preferred = [unit.tag, ...(S.settings.interests || []).filter(t=>t!==unit.tag)];
+  const unit = nextRotationUnit(buildCurriculum()), preferred = [unit.tag, ...(S.settings.interests || []).filter(t=>t!==unit.tag)];
   let pool = preferred.flatMap(tag=>PROMPTS.filter(p=>p.tag===tag && p.lvl===unit.lvl));
   if (!pool.length) pool = PROMPTS.filter(p=>p.lvl===unit.lvl);
   if (!pool.length) return h("div");
@@ -14,7 +14,7 @@ function recommendedQuestionCard(){
     const go = () => {
       if (llm.engine) { recommendedTalkNext = q; location.hash = "#talk"; return; }
       openSheet("말하기 시작", inner => inner.append(h("p",{class:"ctx"},"이 질문으로 AI와 대화하려면 먼저 이 기기에서 AI를 준비해야 해요. AI 없이 카페 주문을 고르는 별도 연습도 할 수 있어요."),
-        h("button",{class:"primary",type:"button",onclick:()=>{ closeSheet(); location.hash="#talk"; }},"AI 준비하기"),
+        h("button",{class:"primary",type:"button",onclick:()=>{ recommendedTalkNext=q; closeSheet(); location.hash="#talk"; }},"AI 준비하기"),
         h("button",{class:"ghost",type:"button",onclick:()=>{ closeSheet(); location.hash="#guided"; }},"AI 없이 카페 주문 연습")));
     };
     box.replaceChildren(h("p",{class:"eyebrow"},"선택 · 말하기 연습"), h("h2",{id:"question-title",class:"sec-h"},`${q.tag} 이야기`),
@@ -28,7 +28,6 @@ function viewTalk(app, preferredTag){
     const q = recommendedTalkNext; recommendedTalkNext = null;
     return startTalk({tag:q.tag,lvl:q.lvl,t:q.tag+" 이야기",d:q.ko,persona:"a friendly English conversation partner",setting:"Discuss the learner's answer to the opening question.",missions:["질문에 답하기","이유나 예시 말하기"]}, q);
   }
-  recommendedTalkNext = null;
   const m = mascot(80); speaker = m; S.practiceMode = "talk";
   app.append(practiceSwitch("talk"), h("p",{class:"eyebrow"},"AI 상황극"), h("section",{class:"greet"}, m, h("div",{class:"bubble"}, h("b",{},"말로 써 봐야 남아!"), "상황을 고르면 내가 역할을 맡을게. 틀려도 괜찮아, 힌트 주고 다시 말할 기회를 줄게.")),
     h("p",{class:"practice-purpose"},"배운 표현을 상황에 맞게 직접 말하고 대화를 이어 가는 연습이에요."),
@@ -37,12 +36,13 @@ function viewTalk(app, preferredTag){
   const list = h("div",{class:"scen"});
   const li = LEVELS.indexOf(myLevel());
   const distance = sc => Math.abs(LEVELS.indexOf(sc.lvl)-li);
-  [...SCENARIOS].sort((a,b)=>Number(b.tag===preferredTag)-Number(a.tag===preferredTag) || distance(a)-distance(b)).forEach(sc => list.append(h("button",{onclick:()=>startTalk(sc)}, h("span",{class:"lvl"}, sc.lvl), h("div",{}, h("div",{class:"t"}, sc.t), h("div",{class:"d"}, sc.d + (sc.lvl===myLevel() ? " · 내 레벨" : ""))), h("span",{class:"mono muted","aria-hidden":"true"},"→"))));
+  [...SCENARIOS].sort((a,b)=>distance(a)-distance(b) || Number(b.tag===preferredTag)-Number(a.tag===preferredTag)).forEach(sc => list.append(h("button",{onclick:()=>startTalk(sc)}, h("span",{class:"lvl"}, sc.lvl), h("div",{}, h("div",{class:"t"}, sc.t), h("div",{class:"d"}, sc.d + (sc.lvl===myLevel() ? " · 내 레벨" : ""))), h("span",{class:"mono muted","aria-hidden":"true"},"→"))));
   const guided = h("button",{class:"cta alt",type:"button",onclick:()=>{ location.hash="#guided"; }},
     h("div",{}, h("b",{},"카페에서 주문 연습"), h("span",{},"AI 준비 없이 듣고 대답을 골라요")),
     h("span",{class:"arrow","aria-hidden":"true"},"→"));
   app.append(setup, guided, list);
-  const gate = () => list.querySelectorAll("button").forEach(b => b.disabled = !llm.engine);
+  const gate = () => { list.querySelectorAll("button").forEach(b => b.disabled = !llm.engine);
+    if (llm.engine && recommendedTalkNext && document.contains(setup)) { app.replaceChildren(); viewTalk(app,preferredTag); } };
   gate();
   renderSetup(setup, gate);
 }
@@ -198,9 +198,11 @@ function startTalk(sc, opening){
   hintBtn.onclick = async () => {
     if (!talk || talk.busy || !talk.active) return;
     if (talk.pendingFix) { toast("힌트를 보고 고쳐서 다시 말해 보세요."); return; }
-    if (!lastSugg.length && opening && llm.engine) {
+    if (!lastSugg.length && llm.engine) {
       const active = talk; active.busy = true; hintBtn.disabled = true; send.disabled = true;
-      try { const r = await llmJSON("Give a Korean learner two short, natural example answers to the English question. Return JSON with an array named suggestions.", opening.en);
+      try { const question = [...active.turns].reverse().find(t=>t.role==="ai")?.text || "";
+        if (!question) throw new Error("no question");
+        const r = await llmJSON("Give a Korean learner two short, natural example answers to the English question. Return JSON with an array named suggestions.", question);
         if (talk !== active || !active.active) return;
         lastSugg = (Array.isArray(r && r.suggestions) ? r.suggestions : []).filter(x=>typeof x === "string" && x.trim()).slice(0,2);
       } catch(e) {} finally { active.busy = false; if (talk === active && active.active) { hintBtn.disabled = false; send.disabled = false; } }
@@ -287,7 +289,8 @@ function startTalk(sc, opening){
     } catch(e) {
       if (talk !== activeTalk || !activeTalk.active) return;
       if (e && e.code === "no_engine") { toast("먼저 AI 모델을 준비해 주세요."); endTalk(true); return; }
-      toast("AI가 답하지 못했어요. 다시 보내 주세요.");
+      toast(userText ? "AI가 답하지 못했어요. 다시 보내 주세요." : "첫 질문을 불러오지 못했어요. 다시 시도해 주세요.");
+      if (!userText) { const retry=h("button",{class:"ghost",type:"button",onclick:()=>{retry.remove();turn("");}},"첫 질문 다시 불러오기"); chat.append(retry); }
       if (userText) { talk.turns.pop(); if (speechMs > 0) talk.speech.pop(); chat.lastChild && chat.lastChild.remove(); ta.value = userText; if (spoken) { ta.dataset.voiceInput = "1"; again.hidden = !caps.dict; } if (speechMs > 0) ta.dataset.speechMs = String(speechMs); }
     } finally {
       activeTalk.busy = false;

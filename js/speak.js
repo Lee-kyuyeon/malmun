@@ -35,8 +35,8 @@ function speakMetrics(answer, targets, lvl, speechMs){
 
 function taskSpeakout(box, step){
   const unit = unitById(step.id) || currentUnit();
-  const q = promptFor(unit), targets = speakTargets(unit), t0 = Date.now();
-  header(box, `${SPEAK_SECONDS}초 동안 말해 볼래?`, "think");
+  const q = promptFor(unit), targets = speakTargets(unit, ['A1','A2'].includes(unit.lvl) ? 2 : 3), t0 = Date.now();
+  header(box, unit.lvl === 'A1' ? "짧은 문장으로 말해 볼래?" : unit.lvl === 'A2' ? "한두 문장으로 말해 볼래?" : `${SPEAK_SECONDS}초 동안 말해 볼래?`, "think");
   box.append(h("p",{class:"prompt-en"}, q.en), h("p",{class:"ctx"}, q.ko));
   if (targets.length) box.append(h("div",{class:"speak-targets"}, h("div",{class:"ctx"},"이 단원 표현을 넣어 봐"),
     ...targets.map(c => h("div",{class:"st","data-en":c.en}, h("b",{}, c.en), h("small",{}, c.ko)))));

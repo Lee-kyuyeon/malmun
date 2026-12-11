@@ -251,3 +251,21 @@ const EPISODES = [
     tip:"pull forward = 앞당기다(반대는 push back). that's on you two = 너희 둘 책임이다. 'Not you, obviously'를 놓치면 안 돼요."}
   ]}
 ];
+/* 짧은 초급 듣기: 기존 녹음된 표현을 사용한다. 기존 해외살이 순서와 기록 ID는 유지한다. */
+EPISODES.push(
+ {id:"beginner-a1",t:"짧게 듣고 답하기",d:"카페와 일상에서 짧은 질문 알아듣기",lvl:"A1",cast:{partner:{name:"상대방",v:"af_heart"}},scenes:[
+  {place:"카페",ctx:"음료를 고르고 있어요.",lines:[{who:"partner",en:"Hot or iced?",ko:"따뜻한 거요, 아이스요?"}],q:"무엇을 묻고 있나요?",keys:["hot","iced"],opts:[["따뜻한 음료와 아이스 음료 중 무엇을 원하는지",true],["어디에 사는지","음료의 온도를 묻고 있어요."],["몇 시에 만나는지","시간이 아니라 음료를 묻고 있어요."]],tip:"hot은 따뜻한, iced는 차가운 음료를 뜻해요."},
+  {place:"카페",ctx:"주문한 음료를 받을 차례예요.",lines:[{who:"partner",en:"For here or to go?",ko:"드시고 가세요, 포장하세요?"}],q:"무엇을 묻고 있나요?",keys:["here","to go"],opts:[["매장에서 마실지 가져갈지",true],["커피가 맛있는지","먹는 장소를 물었어요."],["버스가 언제 오는지","버스에 대한 질문은 아니에요."]],tip:"for here는 매장에서, to go는 포장이에요."},
+  {place:"처음 만난 자리",ctx:"새로 만난 사람과 인사해요.",lines:[{who:"partner",en:"Where are you from?",ko:"어디서 왔어요?"}],q:"상대가 알고 싶은 것은 무엇인가요?",keys:["where","from"],opts:[["어디에서 왔는지",true],["무엇을 주문할지","출신이나 온 곳을 물었어요."],["몇 시에 출발하는지","시간을 묻지는 않았어요."]],tip:"Where are you from?은 어디서 왔는지 묻는 말이에요."}
+ ]},
+ {id:"beginner-a2",t:"질문 듣고 뜻 고르기",d:"약속과 이동에 관한 질문 이해하기",lvl:"A2",cast:{partner:{name:"상대방",v:"af_heart"}},scenes:[
+  {place:"친구와 대화",ctx:"친구가 근황을 물어요.",lines:[{who:"partner",en:"How was your weekend?",ko:"주말 어땠어?"}],q:"친구는 무엇을 묻나요?",keys:["weekend"],opts:[["주말이 어땠는지",true],["어디에 주차했는지","주말에 대해 물었어요."],["오늘 몇 시에 자는지","지난 주말을 물었어요."]],tip:"How was your weekend?은 지난 주말을 묻는 질문이에요."},
+  {place:"길 찾기",ctx:"친구가 목적지까지 가는 방법을 묻습니다.",lines:[{who:"partner",en:"Is it within walking distance?",ko:"걸어갈 수 있는 거리인가요?"}],q:"친구가 확인하려는 것은?",keys:["walking distance"],opts:[["걸어갈 수 있는 거리인지",true],["택시가 비싼지","도보로 갈 수 있는지 묻고 있어요."],["음식점이 열었는지","이동 거리에 대한 질문이에요."]],tip:"within walking distance는 걸어갈 수 있는 거리라는 뜻이에요."},
+  {place:"식당",ctx:"주문할 때 직원에게 묻는 말을 들었어요.",lines:[{who:"partner",en:"Can I pay by card?",ko:"카드로 계산해도 돼요?"}],q:"무엇을 묻는 말인가요?",keys:["pay","card"],opts:[["카드로 결제할 수 있는지",true],["메뉴를 바꿀 수 있는지","결제 방법을 물었어요."],["음식을 포장할 수 있는지","카드 결제에 관한 질문이에요."]],tip:"pay by card는 카드로 결제하다는 뜻이에요."}
+ ]},
+ {id:"advanced-c1",t:"회의에서 숨은 뜻 듣기",d:"완곡한 반론과 일정 제안 이해하기",lvl:"C1",cast:{partner:{name:"동료",v:"af_heart"}},scenes:[
+  {place:"회의",ctx:"동료가 제안에 의견을 덧붙입니다.",lines:[{who:"partner",en:"I'd like to push back on that a little, if I may.",ko:"괜찮다면 그 부분에 조금 반론을 제기하고 싶어요."}],q:"동료의 의도는 무엇인가요?",keys:["push back"],opts:[["정중하게 반대 의견을 말하려 한다",true],["제안에 완전히 동의한다","push back은 반론을 제기하는 표현이에요."],["회의를 취소한다","회의 취소가 아니라 의견에 대한 반응이에요."]],tip:"push back은 의견에 반론을 제기한다는 뜻이에요."},
+  {place:"회의",ctx:"팀이 계획에 대해 이야기하고 있습니다.",lines:[{who:"partner",en:"To be perfectly honest, the timeline seems a bit ambitious.",ko:"아주 솔직히 말하면 일정이 좀 무리해 보여요."}],q:"동료가 우려하는 것은?",keys:["timeline","ambitious"],opts:[["일정이 지나치게 빠듯할 수 있다",true],["팀이 너무 일찍 끝낼 것이다","일정이 무리일 수 있다는 우려예요."],["일정이 이미 연기됐다","일정을 평가하고 있을 뿐 변경을 발표하지는 않았어요."]],tip:"ambitious는 여기서 달성하기 빠듯하다는 뉘앙스예요."},
+  {place:"회의",ctx:"논의를 마무리하기 전 동료가 말합니다.",lines:[{who:"partner",en:"I'm keen to hear what others think before we commit.",ko:"확정하기 전에 다른 분들 생각을 꼭 듣고 싶어요."}],q:"동료는 언제 다른 의견을 듣고 싶어 하나요?",keys:["before we commit"],opts:[["결정을 확정하기 전에",true],["결정을 이미 실행한 뒤에","before we commit은 확정하기 전이에요."],["다음 해까지 미루고 나서","다른 의견을 먼저 듣자는 말이에요."]],tip:"before we commit은 결정을 확정하기 전이라는 뜻이에요."}
+ ]}
+);

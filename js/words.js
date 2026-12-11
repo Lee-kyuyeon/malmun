@@ -124,7 +124,10 @@ function goalDaily(){ const days = goalDays(); if (!days) return null;
   return Math.max(3, Math.min(40, Math.ceil(left / Math.max(1, Math.floor(days * .85))))); }
 /* the next words of the chosen course that are not in the notebook yet */
 function vocabNext(n){ const out = [];
-  for (const w of activeCourse().words) { if (out.length >= n) break; if (WORDS[w] && !(S.words && S.words[w])) out.push(w); } return out; }
+  const course=activeCourse();
+  const levelWords = course.id === "basic" ? new Set(DECK.filter(c=>c.lvl===myLevel()).flatMap(c=>toks(c.en)).map(lookupTok).filter(Boolean).map(e=>e.w)) : null;
+  const order = levelWords ? [...course.words.filter(w=>levelWords.has(w)),...course.words.filter(w=>!levelWords.has(w))] : course.words;
+  for (const w of order) { if (out.length >= n) break; if (WORDS[w] && !(S.words && S.words[w])) out.push(w); } return out; }
 function courseAdd(w){ S.words = S.words || {}; if (!S.words[w]) S.words[w] = {added:Date.now(), src:null, misses:0, auto:true, stage:0, course:true}; }
 function vocabProgress(){ const all = activeCourse().words.filter(w => WORDS[w]);
   const met = wordMet;

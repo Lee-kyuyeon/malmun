@@ -962,6 +962,7 @@ function viewHome(app){
       h("p",{class:"ctx"}, sessionDone ? "기본 학습 1회 완료! 추가 연습은 자유롭게 골라요." : "한 번의 학습을 내 속도에 맞춰 진행해요.")),
       h("span",{class:"chip"+(sessionDone ? " ok" : "")}, sessionDone ? "학습 완료" : "기본 학습 1회")),
     h("div",{class:"learning-focus"}, h("span",{}, pending ? "이어서 할 학습" : "코스에서 익히는 것"), h("b",{}, focusTitle), h("p",{}, focusDescription),
+      !pending && homeLesson && !unit.completedTask && homeLesson.cards.filter(id=>!S.cards[id]).length>sessionNew ? h("small",{},"상황 연습에 필요한 표현을 먼저 익힌 뒤 상황 연습을 진행해요.") : "",
       !pending ? h("small",{}, "이전 표현의 복습과 다른 단원 표현이 함께 나올 수 있어요.") : ""),
     h("button",{class:"cta",type:"button",onclick:()=>{ sfx("tap"); resumeSessionNext = !!pending; location.hash="#learn"; }},
       h("div",{}, h("b",{}, pending ? (pending.i >= pending.steps.length ? "학습 결과 보기" : `${pending.i+1}/${pending.steps.length}부터 이어하기`) : sessionDone ? "한 번 더 연습하기" : S.sessions ? "오늘 학습 시작하기" : "첫 학습 시작하기"),
@@ -1000,13 +1001,13 @@ function viewHome(app){
    or the unit's role-play when listening was done more recently and this browser can run the AI */
 function nextPracticeCard(){
   const eps = (S.ear && S.ear.eps) || {}, lastListen = Math.max(0, ...Object.values(eps).map(r=>r.t||0));
-  const ep = EPISODES.find((e,i) => epUnlocked(i) && !eps[e.id]);
-  const u = currentUnit(), aiOk = "gpu" in navigator && llm.gpu !== null;
+  const ep = EPISODES.map((e,i)=>({e,i})).filter(({e,i})=>epUnlocked(i) && !eps[e.id] && LEVELS.indexOf(e.lvl)<=LEVELS.indexOf(myLevel())).sort((a,b)=>LEVELS.indexOf(b.e.lvl)-LEVELS.indexOf(a.e.lvl))[0]?.e;
+  const u = nextRotationUnit(buildCurriculum()), aiOk = "gpu" in navigator && llm.gpu !== null;
   const talkFirst = aiOk && (!ep || lastListen > (S.lastTalkT||0));
   const card = (mode, b, sub, go) => h("button",{class:"cta alt next-practice","data-cta":mode,onclick:()=>{ sfx("tap"); S.practiceMode = mode; save(); go(); }},
     h("div",{}, h("small",{class:"np-k"}, mode === "listen" ? "선택 · 듣기 연습" : "선택 · 말하기 연습"), h("b",{}, b), h("span",{}, sub)), h("span",{class:"arrow","aria-hidden":"true"},"→"));
   if (!talkFirst && ep) { const i = EPISODES.indexOf(ep), er = earRate();
-    return card("listen", `해외살이 Day ${i+1} · ${ep.t}`, er==null ? "자막 없이 듣고, 들은 대로 움직여 봐요" : `처음 듣기 ${er}% · 자막 없이 듣고 움직이기`, () => { location.hash = "#abroad"; }); }
+    return card("listen", ep.id.startsWith("beginner-") || ep.id === "advanced-c1" ? `${ep.lvl} 듣기 · ${ep.t}` : `해외살이 Day ${i+1} · ${ep.t}`, er==null ? "자막 없이 듣고, 들은 대로 움직여 봐요" : `처음 듣기 ${er}% · 자막 없이 듣고 움직이기`, () => { location.hash = "#abroad"; }); }
   if (talkFirst && u.scen) return card("talk", `AI 상황극 · ${u.scen.t}`, `${u.tag} 단원에서 배운 표현을 말로 써 보기`, () => { location.hash = "#talk"; });
   return card("listen", "앵두와 해외살이", "다시 들으면 처음보다 훨씬 잘 들려요", () => { location.hash = "#abroad"; });
 }
@@ -1014,7 +1015,7 @@ function nextPracticeCard(){
 /* ---------- LEARN: build a 5-minute interleaved session ---------- */
 /* Rotation is advanced only after a completed automatic session introduced new expressions. */
 function nextRotationUnit(curriculum){
-  const level = myLevel(), candidates = curriculum.units.filter(u=>u.lvl===level && !u.complete && (u.cards.some(id=>!S.cards[id]) || (u.hasTask && u.expressionComplete && !u.completedTask)));
+  const level = myLevel(), candidates = curriculum.units.filter(u=>u.lvl===level && (u.cards.some(id=>!S.cards[id]) || (!u.complete && u.hasTask && u.expressionComplete && !u.completedTask)));
   if (!candidates.length) return curriculum.units[curriculum.cur];
   const last = S.rotation && S.rotation[level];
   const i = candidates.findIndex(u=>u.id===last);
@@ -1027,8 +1028,6 @@ function sessionNewPool(curriculum, from){
 function buildSession(){
   const k = dayKey(); if (S.newDay !== k) { S.newDay = k; S.newCount = 0; }
   const maxCards = goal() <= 10 ? 2 : goal() <= 30 ? 4 : 10;
-  const due = dueList().slice(0, Math.min(8, maxCards));
-  const newBudget = Math.max(0, Math.min(NEW_PER_DAY - S.newCount, maxCards - due.length));
   /* new chunks come from the chosen/current unit, then the following units, then the learner's own saved chunks */
   const cur = buildCurriculum(); let from = cur.units.indexOf(nextRotationUnit(cur)), selectedManually = false;
   if (S.focusUnit) { const fi = cur.units.findIndex(u=>u.id===S.focusUnit); if (fi > -1) { from = fi; selectedManually = true; } S.focusUnit = null; }
@@ -1041,6 +1040,9 @@ function buildSession(){
   const group = nextExpressionGroup(cur.units[from]);
   const groupPool = group ? unitPool.filter(c=>group.cards.includes(c.id)) : [];
   const freshPool = lesson && !cur.units[from].completedTask ? lessonPool : group ? groupPool : unitPool.length || selectedManually ? unitPool : pool.filter(c=>cur.units[from] && c.lvl===cur.units[from].lvl);
+  const reserve = selectedManually && freshPool.length && S.newCount < NEW_PER_DAY ? 1 : 0;
+  const due = dueList().slice(0, Math.min(8, maxCards-reserve));
+  const newBudget = Math.max(0, Math.min(NEW_PER_DAY - S.newCount, maxCards - due.length));
   const fresh = freshPool.slice(0, Math.min(4, newBudget)).map(c=>c.id);
   let extra = [];
   const minimum = Math.min(5, maxCards);
@@ -1062,7 +1064,7 @@ function buildSession(){
   if (due.length || fresh.length) fixed.push({type:"firstspeak", id:due[0] || fresh[0]});
   /* once a day, a 30-second answer closes the session when the unit has enough known chunks to build one */
   if (unit && S.speakDay !== k && speakReady(unit)) fixed.push({type:"speakout", id:unit.id});
-  if (unit && lesson && fixed.length && (!unit.completedTask || selectedManually)) lesson.turns.forEach((_,turn)=>fixed.push({type:"scene",id:unit.id,turn}));
+  if (unit && lesson && fixed.length && lesson.cards.every(id=>S.cards[id] || fresh.includes(id)) && (!unit.completedTask || selectedManually)) lesson.turns.forEach((_,turn)=>fixed.push({type:"scene",id:unit.id,turn}));
   return {steps: fixed, i:0, combo:0, xp:0, right:0, total:0, misses:{}, retried:new Set(), started:Date.now(), done:false, rotationUnit:!selectedManually && fresh.length && unit && fresh.some(id=>unit.cards.includes(id)) ? unit.id : null, unit: unit && {id:unit.id, complete:unit.complete, lvl:unit.lvl}};
 }
 /* due words first (most-missed, most frequent), then new ones within today's limit; a new word is met, then checked a few steps later */

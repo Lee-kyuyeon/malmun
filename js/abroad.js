@@ -35,10 +35,12 @@ function viewAbroad(app){
   abroad = null; S.practiceMode = "listen";
   app.append(practiceSwitch("listen"));
   const ear = S.ear || {}, rate = earRate();
+  const recommended = EPISODES.map((e,i)=>({e,i})).filter(({e,i})=>epUnlocked(i) && LEVELS.indexOf(e.lvl)<=LEVELS.indexOf(myLevel()) && !(ear.eps||{})[e.id]).sort((a,b)=>LEVELS.indexOf(b.e.lvl)-LEVELS.indexOf(a.e.lvl))[0];
   /* a travel diary, not a syllabus: a boarding pass on top, then the days of the stay as stops on a route */
-  const done = EPISODES.filter(e => S.ear && S.ear.eps && S.ear.eps[e.id]).length;
+  const done = EPISODES.filter(e => !e.id.startsWith("beginner-") && e.id !== "advanced-c1" && S.ear && S.ear.eps && S.ear.eps[e.id]).length;
   app.append(h("p",{class:"eyebrow trip-eyebrow"},"귀 트이기 · 앵두와 해외살이"));
   app.append(h("p",{class:"practice-purpose"}, "상황 속 대화를 듣고 알맞게 답하며, 실제로 들리는 영어를 이해하는 연습이에요."));
+  if (recommended) app.append(h("button",{class:"cta alt",type:"button",onclick:()=>startEpisode(recommended.e)},h("div",{},h("small",{},`${myLevel()} 기준 추천 · ${recommended.e.lvl}`),h("b",{},recommended.e.t),h("span",{},recommended.e.d)),h("span",{class:"arrow","aria-hidden":"true"},"→")));
   app.append(h("section",{class:"pass","aria-label":`서울에서 시애틀, 체류 ${done+1}일째`},
     h("div",{class:"pass-main"},
       h("div",{class:"pass-row"}, h("div",{}, h("b",{},"ICN"), h("span",{},"서울")), h("div",{class:"pass-plane","aria-hidden":"true"},"✈"), h("div",{}, h("b",{},"SEA"), h("span",{},"시애틀"))),
@@ -52,9 +54,9 @@ function viewAbroad(app){
     const state = rec ? "done" : open ? "open" : "fog";
     route_.append(h("li",{class:"stop "+state},
       h("span",{class:"pin","aria-hidden":"true"}, EP_ICON[e.id] || "📍"),
-      h("button",{class:"postcard",type:"button","data-ep":e.id,disabled:!open,"aria-label":`Day ${i+1} ${e.t}${rec ? `, ${rec.best}/${e.scenes.length} 장면 귀로 해결` : open ? "" : ", 아직 못 가 본 곳"}`,
+      h("button",{class:"postcard",type:"button","data-ep":e.id,disabled:!open,"aria-label":`${e.id.startsWith("beginner-") || e.id === "advanced-c1" ? e.lvl+" 짧은 듣기" : "Day "+(i+1)} ${e.t}${rec ? `, ${rec.best}/${e.scenes.length} 장면 귀로 해결` : open ? "" : ", 아직 못 가 본 곳"}`,
         onclick:()=>{ sfx("tap"); startEpisode(e); }},
-        h("span",{class:"day"}, `DAY ${i+1} · ${e.lvl}`),
+        h("span",{class:"day"}, e.id.startsWith("beginner-") || e.id === "advanced-c1" ? `${e.lvl} · 짧은 듣기` : `DAY ${i+1} · ${e.lvl}`),
         h("b",{class:"pc-t"}, e.t),
         h("span",{class:"pc-d"}, open ? e.d : "앞 이야기를 들으면 갈 수 있어요"),
         rec ? h("span",{class:"pc-stamp"}, `귀로 해결 ${rec.best}/${e.scenes.length}`) : open ? h("span",{class:"pc-go"}, "들으러 가기 →") : "")));
@@ -148,11 +150,11 @@ function renderEpisodeEnd(){
   ear.eps[e.id] = {best: Math.max(clean, prev ? prev.best : 0), plays: (prev ? prev.plays : 0) + 1, t: Date.now()};
   const xp = addXP(clean * 4 + (total - clean) * 2); track("listen", total); track("abroad_scene", total); checkBadges(); save();
   const m = mascot(110, clean >= total - 1 ? "happy" : "idle");
-  const idx = EPISODES.indexOf(e), nextEp = EPISODES[idx+1];
-  app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"}, `${idx+1}화 · ${e.t}`),
+  const idx = EPISODES.indexOf(e), nextEp = e.id.startsWith("beginner-") ? null : EPISODES[idx+1]?.id.startsWith("beginner-") ? null : EPISODES[idx+1];
+  app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"}, e.id.startsWith("beginner-") || e.id === "advanced-c1" ? `${e.lvl} 듣기 · ${e.t}` : `${idx+1}화 · ${e.t}`),
     h("h1",{class:"title"}, clean === total ? "전부 귀로 알아들었어!" : `${total}장면 중 ${clean}장면을 자막 없이!`),
     h("p",{class:"muted"}, `+${xp} XP${earRate() == null ? "" : " · 처음 듣기 " + earRate() + "%"}`),
-    h("p",{class:"ctx"}, clean === total ? "실제로 시애틀에 있었어도 문제없었을 거야." : "같은 에피소드를 내일 다시 들어 봐. 두 번째엔 훨씬 잘 들려. 외국에서도 같은 말을 여러 번 들으면서 귀가 트여.")));
+    h("p",{class:"ctx"}, clean === total ? "이번 장면의 핵심을 도움 없이 알아들었어요." : "같은 에피소드를 다시 들으며 필요한 부분에 도움을 사용해 보세요.")));
   const recap = h("section",{class:"card-s",style:"display:block"}, h("h2",{class:"sec-h"},"오늘 들은 말"), h("p",{class:"tapnote"},"모르는 단어를 눌러 단어장에 담아요"));
   e.scenes.forEach(sc => sc.lines.forEach(l => recap.append(h("div",{class:"sub-line"}, h("div",{class:"row",style:"justify-content:space-between;flex-wrap:nowrap"}, h("p",{class:"prompt-en",style:"margin:0"}, tapText(l.en, {en:l.en, ko:l.ko})), speakBtn(l.en, "듣기")), h("p",{class:"ctx"}, l.ko)))));
   app.append(recap);
