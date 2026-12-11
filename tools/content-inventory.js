@@ -34,7 +34,9 @@ if(process.argv.includes('--check-ledger')) {
     if(!e || crypto.createHash('sha256').update(JSON.stringify(e)).digest('hex')!==review.sha256) errors.push('changed listening episode: '+review.id); }
   const exampleSeen=new Set();for(const review of ledger.word_examples||[]) {if(exampleSeen.has(review.id)) errors.push('duplicate word example: '+review.id);exampleSeen.add(review.id);const e=rows.find(x=>x.id===review.id && x.kind==='word_example');
     if(!e || crypto.createHash('sha256').update(JSON.stringify([e.en,e.ko,e.headword])).digest('hex')!==review.sha256) errors.push('changed word example: '+review.id); }
-  console.log(JSON.stringify({expressions_reviewed:seen.size,expressions:DECK.length,expressions_unreviewed:DECK.length-seen.size,prompts_reviewed:promptSeen.size,prompts:PROMPTS.length,scenes_reviewed:sceneSeen.size,scenes:Object.keys(SCENE_LESSONS).length,listening_reviewed:listeningSeen.size,listening:EPISODES.length,word_examples_reviewed:exampleSeen.size,word_examples:rows.filter(r=>r.kind==='word_example').length,errors},null,2));
+  const wordSeen=new Set();for(const review of ledger.words||[]) {if(wordSeen.has(review.id)) errors.push('duplicate word: '+review.id);wordSeen.add(review.id);const e=WORDS[review.id];
+    if(!e || crypto.createHash('sha256').update(JSON.stringify([e.w,e.ko,e.pos,e.forms||[]])).digest('hex')!==review.sha256) errors.push('changed word: '+review.id); }
+  console.log(JSON.stringify({expressions_reviewed:seen.size,expressions:DECK.length,expressions_unreviewed:DECK.length-seen.size,prompts_reviewed:promptSeen.size,prompts:PROMPTS.length,scenes_reviewed:sceneSeen.size,scenes:Object.keys(SCENE_LESSONS).length,listening_reviewed:listeningSeen.size,listening:EPISODES.length,word_examples_reviewed:exampleSeen.size,word_examples:rows.filter(r=>r.kind==='word_example').length,words_reviewed:wordSeen.size,words:Object.keys(WORDS).length,errors},null,2));
   if(errors.length) process.exitCode=1;
 }
 else if(process.argv.includes('--summary')) {const counts={};rows.forEach(r=>counts[r.kind]=(counts[r.kind]||0)+1);console.log(JSON.stringify({total:rows.length,counts},null,2));}

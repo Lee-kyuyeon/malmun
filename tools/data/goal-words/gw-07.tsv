@@ -1,6 +1,6 @@
 emperor	명사	황제	The emperor lived in a huge palace.	황제는 거대한 궁전에 살았어요.
 empirical	형용사	경험적인, 실증적인	We need empirical evidence.	실증적인 증거가 필요해요.
-encode	동사	암호화하다, 부호화하다	The data is encoded for safety.	데이터는 안전을 위해 암호화돼요.
+encode	동사	암호화하다, 부호화하다	The data is encoded in UTF-8.	데이터는 UTF-8로 부호화돼요.
 enormously	부사	엄청나게	The book was enormously popular.	그 책은 엄청나게 인기 있었어요.
 entity	명사	독립체	The two companies are separate entities.	두 회사는 별개의 법인이에요.
 entrant	명사	참가자, 신입	There were fifty entrants in the contest.	대회 참가자가 50명이었어요.
@@ -82,7 +82,7 @@ integration	명사	통합	The integration of the two systems took months.	두 �
 intensity	명사	강도	Increase the intensity of your workout.	운동 강도를 높이세요.
 intensive	형용사	집중적인	I took an intensive English course.	영어 집중 과정을 들었어요.
 interact	동사	상호 작용하다	Kids learn by interacting with others.	아이들은 다른 사람과 어울리며 배워요.
-interestingly	부사	흥미롭게도	Interestingly, cats sleep sixteen hours a day.	흥미롭게도 고양이는 하루 16시간을 자요.
+interestingly	부사	흥미롭게도	Interestingly, many cats sleep for many hours a day.	흥미롭게도 많은 고양이는 하루에 여러 시간 잠을 자요.
 interface	명사	인터페이스	The app has a simple interface.	그 앱은 화면 구성이 간단해요.
 interviewer	명사	면접관	The interviewer asked about my goals.	면접관이 제 목표에 대해 물었어요.
 invasion	명사	침략, 침해	That's an invasion of privacy.	그건 사생활 침해예요.
@@ -97,7 +97,7 @@ lever	명사	지렛대, 레버	Pull the lever to open the door.	레버를 당겨
 lexical	형용사	어휘의	This test checks lexical knowledge.	이 시험은 어휘 지식을 확인해요.
 liable	형용사	책임이 있는, ~하기 쉬운	You're liable for any damage.	손상이 생기면 책임지셔야 해요.
 likelihood	명사	가능성	There's a high likelihood of rain.	비 올 가능성이 높아요.
-limb	명사	팔다리	He broke a limb in the fall.	그는 넘어져서 팔다리가 부러졌어요.
+limb	명사	팔다리	He broke a limb in the fall.	그는 넘어져서 팔이나 다리 중 한 곳이 부러졌어요.
 linear	형용사	직선의, 선형의	The story isn't told in a linear way.	그 이야기는 시간 순서대로 전개되지 않아요.
 linguistics	명사	언어학	She studied linguistics in college.	그녀는 대학에서 언어학을 공부했어요.
 liver	명사	간	Too much alcohol hurts your liver.	술을 많이 마시면 간이 상해요.
@@ -148,7 +148,7 @@ nominal	형용사	명목상의, 아주 적은	There's a nominal fee for entry.	�
 nonlinear	형용사	비선형의	The film has a nonlinear story.	그 영화는 이야기가 시간 순서대로 흘러가지 않아요.
 notation	명사	표기법	Music notation can be hard to read.	악보 표기법은 읽기 어려울 수 있어요.
 novice	명사	초보자	I'm a novice at cooking.	저는 요리 초보예요.
-nucleus	명사	핵	The nucleus is the center of the cell.	핵은 세포의 중심이에요.
+nucleus	명사	핵	A cell’s nucleus contains genetic material.	세포의 핵에는 유전 물질이 들어 있어요.
 null	형용사	무효의	The contract is null and void.	그 계약은 무효예요.
 numerical	형용사	수의, 숫자로 된	List them in numerical order.	숫자 순서대로 적으세요.
 nutrient	명사	영양소	Vegetables are full of nutrients.	채소에는 영양소가 가득해요.
@@ -156,7 +156,7 @@ objection	명사	반대	Does anyone have any objections?	반대 의견 있는 �
 obscure	형용사	잘 알려지지 않은	He loves obscure indie bands.	그는 잘 알려지지 않은 인디 밴드를 좋아해요.
 observer	명사	관찰자	A careful observer will notice the difference.	꼼꼼히 보는 사람은 차이를 알아챌 거예요.
 offspring	명사	자손, 새끼	The cat had five offspring.	고양이가 새끼를 다섯 마리 낳았어요.
-onset	명사	시작, 발병	Take the medicine at the onset of symptoms.	증상이 시작되면 약을 드세요.
+onset	명사	시작, 발병	Symptoms appeared at the onset of the illness.	병이 시작될 때 증상이 나타났어요.
 onwards	부사	~부터 계속	The shop is open from nine onwards.	그 가게는 9시부터 열어요.
 optical	형용사	시각의, 광학의	It's just an optical illusion.	그건 그냥 착시예요.
 optimal	형용사	최적의	What's the optimal time to study?	공부하기 가장 좋은 시간이 언제예요?
@@ -177,7 +177,7 @@ pathway	명사	경로, 길	Follow the pathway to the lake.	호수로 가는 길�
 periodic	형용사	주기적인	The car needs periodic checks.	차는 주기적으로 점검해야 해요.
 peripheral	형용사	주변의	It's a peripheral issue.	그건 부차적인 문제예요.
 pest	명사	해충	Mice are a common pest.	쥐는 흔한 해로운 동물이에요.
-pesticide	명사	살충제, 농약	Wash fruit to remove pesticides.	농약을 없애려면 과일을 씻으세요.
+pesticide	명사	살충제, 농약	Washing fruit can remove some pesticide residue.	과일을 씻으면 일부 농약 잔류물을 제거할 수 있어요.
 phenomenal	형용사	경이적인	Her performance was phenomenal.	그녀의 공연은 경이로웠어요.
 philosopher	명사	철학자	Socrates was a Greek philosopher.	소크라테스는 그리스 철학자였어요.
 philosophical	형용사	철학적인	We had a philosophical discussion.	우리는 철학적인 토론을 했어요.
@@ -265,7 +265,7 @@ simultaneously	부사	동시에	Two phones rang simultaneously.	전화 두 대�
 singular	명사·형용사	단수(의)	"Mouse" is singular; "mice" is plural.	"Mouse"는 단수, "mice"는 복수예요.
 slab	명사	평판, 두꺼운 조각	The table is a slab of marble.	그 탁자는 대리석 판이에요.
 slash	동사·명사	대폭 줄이다, 사선	The store slashed its prices.	그 가게는 가격을 대폭 내렸어요.
-slavery	명사	노예 제도	Slavery ended in the US in 1865.	미국의 노예 제도는 1865년에 끝났어요.
+slavery	명사	노예 제도	The US adopted the 13th Amendment on slavery in 1865.	미국은 1865년에 노예 제도에 관한 수정헌법 제13조를 채택했어요.
 sniff	동사	킁킁거리다	The dog sniffed my bag.	개가 제 가방을 킁킁거렸어요.
 socialize	동사	어울리다	I like to socialize after work.	저는 퇴근 후 사람들과 어울리는 걸 좋아해요.
 socially	부사	사회적으로	He's socially awkward.	그는 사람들과 어울리는 걸 어색해해요.
@@ -331,7 +331,7 @@ trivial	형용사	사소한	Don't worry about trivial things.	사소한 일로 �
 tumor	명사	종양	The tumor was not cancer.	그 종양은 암이 아니었어요.
 turbulent	형용사	격동의, 난기류의	The flight was turbulent.	비행 중에 많이 흔들렸어요.
 tutor	명사·동사	과외 선생님, 가르치다	I tutor high school students in English.	저는 고등학생들에게 영어 과외를 해요.
-undergraduate	명사	학부생	She's an undergraduate at Seoul University.	그녀는 서울대 학부생이에요.
+undergraduate	명사	학부생	She's an undergraduate at Seoul National University.	그녀는 서울대 학부생이에요.
 underneath	전치사·부사	~의 밑에	The cat is underneath the bed.	고양이가 침대 밑에 있어요.
 unintelligible	형용사	이해할 수 없는	His handwriting is unintelligible.	그의 글씨는 알아볼 수가 없어요.
 unity	명사	통일, 단결	The team showed great unity.	그 팀은 강한 단결력을 보여 줬어요.
