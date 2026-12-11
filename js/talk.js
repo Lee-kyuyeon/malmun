@@ -191,7 +191,7 @@ function startTalk(sc, opening){
   const hf = h("input",{type:"checkbox",class:"switch",id:"hf-toggle",role:"switch"}); hf.checked = !!S.settings.handsfree;
   hf.onchange = () => { S.settings.handsfree = hf.checked; save(); sfx("tap"); toast(hf.checked ? "AI가 말을 마치면 바로 들을게요" : "핸즈프리를 껐어요"); };
   app.append(historyBtn, chat, status, h("div",{class:"composer talk-composer"}, sugg, h("div",{class:"answer"}, ta, mic, again), h("div",{class:"row"}, send, hintBtn),
-    h("p",{class:"ctx"},"말한 내용을 확인하고 보내세요. 인식이 다르면 직접 고치거나 다시 말할 수 있어요."),
+    h("p",{class:"ctx"},"말이 끝나면 마이크를 다시 누르거나 잠시 기다려요. 인식된 내용을 수정하거나 다시 말한 뒤 보내세요."),
     caps.dict ? h("label",{class:"hf",for:"hf-toggle"}, hf, "핸즈프리: AI가 말을 마치면 자동으로 듣기") : "", finishBtn));
   send.style.width = "auto"; send.style.flex = "1";
   let lastSugg = [];

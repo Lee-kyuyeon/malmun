@@ -1267,7 +1267,7 @@ function answerBox(box, ph, onSubmit, opts={}){
   again.hidden = true;
   again.onclick = () => { if (!ta.disabled && !rec && caps.dict) mic.recordAgain(); };
   ta._onSpoken = () => { again.hidden = !caps.dict || ta.disabled; };
-  box.append(h("div",{class:"answer"}, mic, caps.dict ? h("p",{class:"mic-hint"}, "인식된 답을 확인한 뒤 확인을 눌러요.") : "", ta, again));
+  box.append(h("div",{class:"answer"}, mic, caps.dict ? h("p",{class:"mic-hint"}, "마이크를 눌러 말하고, 끝나면 다시 누르거나 잠시 기다려요. 인식된 답을 확인한 뒤 제출해요.") : "", ta, again));
   actionBar(send);
   if (!matchMedia("(pointer:coarse)").matches && !caps.dict) ta.focus();
   return ta;
