@@ -20075,7 +20075,7 @@
     },
     {
       "id": "word:killer:example",
-      "sha256": "54fbe897133a9530dbb94d603c71386cddd5954ebd00d99595479ea573c234ce"
+      "sha256": "4084d0779f34f523f900b304ae27a51c4b8ae6242a15e08a219c69bfade2fb78"
     },
     {
       "id": "word:killer:example2",
@@ -20204,6 +20204,406 @@
     {
       "id": "word:belief:example2",
       "sha256": "6ce9d8f6a4ed48d711801e43c50d4a973251e97d2926d51eaf02fd1ac49995d5"
+    },
+    {
+      "id": "word:bind:example",
+      "sha256": "860a0bf22d3db468bd8fdeaf3749d53e17f8301495cc7cc0f9ad3f041ae9d848"
+    },
+    {
+      "id": "word:bind:example2",
+      "sha256": "97429706b9304f152ff125bc5f37e198272a00e040b67a6f789403c018056ebf"
+    },
+    {
+      "id": "word:carefully:example",
+      "sha256": "dd0ccb183aa0a118923f7bed9ac980dfd21587c5a58fabc07f9f23f8570bfa66"
+    },
+    {
+      "id": "word:closing:example",
+      "sha256": "9b06ccb670b8f28e6f6dcec242098436c26e724cc27d4ef687681fa8bcc58c36"
+    },
+    {
+      "id": "word:contrast:example",
+      "sha256": "0b6c621fda7633ff9ca0ba3ac93a41ada16c2910def549f7a4788095d1d349c6"
+    },
+    {
+      "id": "word:contrast:example2",
+      "sha256": "087e86b816bf2c3ef3f65ec2a28db74ec0e8cd0e0c3f115ec9ef52c62f552d2f"
+    },
+    {
+      "id": "word:elsewhere:example",
+      "sha256": "f456f8e9fca8d78e82219186afad3b231afaa06f559a5ab211ef1e5352d550d3"
+    },
+    {
+      "id": "word:elsewhere:example2",
+      "sha256": "0eacbe96909f5560f1d2ef46d738ad0c3d7102c31f8c2b227a87d7da1c0a8c86"
+    },
+    {
+      "id": "word:founder:example",
+      "sha256": "9f1fa771e15a483c86601af929db59a44b466ea96234d56a6ec4534961563449"
+    },
+    {
+      "id": "word:founder:example2",
+      "sha256": "3c04691e73b6be5ea54ff900b983482c3339dbdd380f3b403bed41fd7d0ab9c4"
+    },
+    {
+      "id": "word:hill:example",
+      "sha256": "bafa27e2b995e02c8401f15fda8f243b6b437112da7e14ca039ec172455d4866"
+    },
+    {
+      "id": "word:hill:example2",
+      "sha256": "21c31efd223b2895b9a0473251abedff715e5bff1de4cb2e15585f75dce80636"
+    },
+    {
+      "id": "word:hip:example",
+      "sha256": "0cadc218f7b860d139633166ade4c01eece818c437c33b471f84bed25d6b4066"
+    },
+    {
+      "id": "word:hip:example2",
+      "sha256": "ba6002deccb8fae470b92cf9f23c8a697cadd29a9b39184b4ae5bd476ec9999f"
+    },
+    {
+      "id": "word:infrastructure:example",
+      "sha256": "f0c5f9766565516bbaa5a4b278aca904bab2156e4519517adb4ea72c5c746b7f"
+    },
+    {
+      "id": "word:infrastructure:example2",
+      "sha256": "77b0f78467246e55a782361e0afde6fa032e2c7754a3cc7c17d955cf2fafad0d"
+    },
+    {
+      "id": "word:loose:example",
+      "sha256": "00429d6042e6d6fce20b2bc0769058b238d60b164689d26af557a966e0c50107"
+    },
+    {
+      "id": "word:loose:example2",
+      "sha256": "4b807e1936ab074488e6d25a289cea430261c545836d58acbd522775530ccb6d"
+    },
+    {
+      "id": "word:moral:example",
+      "sha256": "4f807af23721af2ef1fa9ac3de9f7e08b9db00f88310b020fb5c8e6009271522"
+    },
+    {
+      "id": "word:moral:example2",
+      "sha256": "4bcec77420433173d3b59382fc0dce00382d22193690b1018c2f5b8d0434be60"
+    },
+    {
+      "id": "word:offensive:example",
+      "sha256": "4d3ee9e5e1a1ef37f7c36dfe61b7dd340a9c822ef4b2e6f77785b8d4b035c01b"
+    },
+    {
+      "id": "word:offensive:example2",
+      "sha256": "05e4b1d95457ba6ac0b91d04b4783d1169d6e1979a8108482e9a5a6e8742209a"
+    },
+    {
+      "id": "word:poverty:example",
+      "sha256": "a60aeed0f9c4c009fd56142626e5f5d7030a477747e7effa5620d14fcf04ec60"
+    },
+    {
+      "id": "word:poverty:example2",
+      "sha256": "5082e5f5135c932c150284fe18138eafdff343b17a8add194b2f4a78c5fc8468"
+    },
+    {
+      "id": "word:qualify:example",
+      "sha256": "fc40cea2832587f0290efe45be59a279fe22acc28b66db2c36204c1858f3b002"
+    },
+    {
+      "id": "word:qualify:example2",
+      "sha256": "f138ff1de11398dc6d0c0db169fb1b7779204d57a49f288f25174416101c2092"
+    },
+    {
+      "id": "word:railway:example",
+      "sha256": "1ba8ca3ccd6cf83bf758379f9e75b788747e96e7fb7af467a419378893a5d53c"
+    },
+    {
+      "id": "word:railway:example2",
+      "sha256": "957c4848389e1a06f9e7cd901c54fa42dfb898e4a589ae930c16ce4c4c6eb6a7"
+    },
+    {
+      "id": "word:ridiculous:example",
+      "sha256": "2aec9f1ce2177301765b543321e439d3de5a8fb10f249b141796c26f6d7e9bb1"
+    },
+    {
+      "id": "word:ridiculous:example2",
+      "sha256": "93137fbf16e2ad6b6fcfb3f0f3a678aa6bcb5a2318ef9d5687c3b7e81ba97e86"
+    },
+    {
+      "id": "word:server:example",
+      "sha256": "c09c37c6b7884c7111e739b9b1117ef8f6c93d40902bf60692843748d5a8811a"
+    },
+    {
+      "id": "word:server:example2",
+      "sha256": "e0fea0005ec5f628fffa415f0b0292b8e8979ae3e5715f00ae3c6a43ac3a1423"
+    },
+    {
+      "id": "word:shock:example",
+      "sha256": "7733d646a100135b0ba0f86bc3c794d5d7b771405b5cd89715a600a988ac0943"
+    },
+    {
+      "id": "word:silence:example",
+      "sha256": "b5328c903f1d480b297052869cc4bce0a367c9208d17cfbb0c547a20ca77c931"
+    },
+    {
+      "id": "word:superior:example",
+      "sha256": "1451f99ae1d9baa6df2b4d666890e97c0e34803a28079548f4b09f9167fa580d"
+    },
+    {
+      "id": "word:superior:example2",
+      "sha256": "f787f1497b82fe9f18d82ddadb8a841e45997fd8880a68c105413bc907c3a5aa"
+    },
+    {
+      "id": "word:supporter:example",
+      "sha256": "5b429dcdf8aed2b497516b8cfe5876573a72675cce426b0425ac6f936f3768b0"
+    },
+    {
+      "id": "word:supporter:example2",
+      "sha256": "f0e214a750bc37de116d2e8e39b0bfaf4d66e8153b836507c56e40b6191a7ed5"
+    },
+    {
+      "id": "word:thick:example",
+      "sha256": "753f4c6126b7a15e4d35493e0d1cacbfebe68e4242533abd7e7239076bc6c88e"
+    },
+    {
+      "id": "word:thick:example2",
+      "sha256": "96818d3a8a90d87b4106f842ac209a50e7d5120396b20c1b5555a73d026f65a9"
+    },
+    {
+      "id": "word:ton:example",
+      "sha256": "8df1c14458d071b55b5f8fe8680e87ae47e7ec370bacded957299316ab94d514"
+    },
+    {
+      "id": "word:ton:example2",
+      "sha256": "6d9370128e999b2fe5255cd34f771484966549d7a8865964723ae7d504d04178"
+    },
+    {
+      "id": "word:transition:example",
+      "sha256": "54b0e1b289063f266622d53be2abf211fc66dd04530ef8e61e14be63accc3184"
+    },
+    {
+      "id": "word:transition:example2",
+      "sha256": "d55deca76deeb4b01b7f5a5fcdaa0acd0bb461647ccbd02b5acf19db136504b6"
+    },
+    {
+      "id": "word:violent:example",
+      "sha256": "ec4b0941aa277a2181891408c9946edacbaba4b57b762ac13eaaff587ca19861"
+    },
+    {
+      "id": "word:violent:example2",
+      "sha256": "1eac1f4c6cd98a1e502d131c0f12d6b330ea771da36ec441729ca4a553c54b3b"
+    },
+    {
+      "id": "word:voter:example",
+      "sha256": "8f022756b5f6c62f63a467b696fd22b4fb7a1c744f6899e708068ae1260b13ca"
+    },
+    {
+      "id": "word:voter:example2",
+      "sha256": "8d8160ad7396136b2ea97ed95a498eba447e867c02da41abf13dffcd1bdb7df8"
+    },
+    {
+      "id": "word:acid:example",
+      "sha256": "38e9dd23f2308166e8bd86fc517dd81f4aeb203503808785d6fa2976ce171ed3"
+    },
+    {
+      "id": "word:acid:example2",
+      "sha256": "675478238331cd4832aa0798b40f92f3f278877c82815d7fd48d05143700da92"
+    },
+    {
+      "id": "word:actress:example",
+      "sha256": "8dae9f4cad18105c3083fc2fa68bd5af39d5803c273fbf829f674d353c08a286"
+    },
+    {
+      "id": "word:actress:example2",
+      "sha256": "59336742fd201fbd248be67942c3fbe294b2e34c75015f65d9df76e740b7d6cf"
+    },
+    {
+      "id": "word:administrative:example",
+      "sha256": "c8ac82991bd41fe620a018c446213af3f7666387881f9383320668e279ea5f27"
+    },
+    {
+      "id": "word:administrative:example2",
+      "sha256": "203e933a5ba6be51880637b1115d37ba65756aa5f6225216dc074de5e99de825"
+    },
+    {
+      "id": "word:alongside:example",
+      "sha256": "dd1807cd90128da208a9d56d8a91de6821616d7af19c3a16eead274050022e9e"
+    },
+    {
+      "id": "word:alongside:example2",
+      "sha256": "ee4f31a2e62fc5bc29ea6f2b444c9cc1643cc9eb5568de129ababd483be4d7f4"
+    },
+    {
+      "id": "word:angel:example",
+      "sha256": "161d4afc302d8ee0c0208b696ffaa851f4ed2be9c1fe406202db7f3c79565544"
+    },
+    {
+      "id": "word:angel:example2",
+      "sha256": "8b89542cc7322f4a1f32f92a5c7c2df26385b8cac63d55cda5d4c811a23c0e20"
+    },
+    {
+      "id": "word:anxiety:example",
+      "sha256": "f3622e157cda342ea90c461737f76d8628699ca8efce6457ec01f58664ced990"
+    },
+    {
+      "id": "word:anxiety:example2",
+      "sha256": "a9d66c15bce03a531ac45bb1209d2b770e04aa11b5bc8a5c6a6a77606fb3493b"
+    },
+    {
+      "id": "word:bonus:example",
+      "sha256": "daad269ef261ed8b0a62ce845f09845179a9fa3ef412201dbd62060c4a42f374"
+    },
+    {
+      "id": "word:bonus:example2",
+      "sha256": "76ca90b48759d080f8f32af1f3715710efc2c23e83a8be0b212e9d428bbbf9df"
+    },
+    {
+      "id": "word:charity:example",
+      "sha256": "c6e550e5a46a92dddd4d4a063930d78d9068103e45deff2342e472058aea4eb2"
+    },
+    {
+      "id": "word:charity:example2",
+      "sha256": "4e2ad2d38093071d18dbb9f81178adf2e85e67061b3e04b29bb8995075ccc674"
+    },
+    {
+      "id": "word:curious:example",
+      "sha256": "60fdf3c0314f8cf18e48fdbdfbd3c4b93c378f295d6c1aeb4c3baec15b59eba3"
+    },
+    {
+      "id": "word:curious:example2",
+      "sha256": "9921cb38a317594cb4bc0c114c0a03d8f06d4b96b7b3c216fbf84354140d7013"
+    },
+    {
+      "id": "word:encourage:example",
+      "sha256": "28cffaac9308b0771182575f891560735cae2b094b7744123ed38ec77b1003ce"
+    },
+    {
+      "id": "word:encourage:example2",
+      "sha256": "60308ff37b7893e953a19ec750064473c627b5752b76a9da1321ce7467ba2cd8"
+    },
+    {
+      "id": "word:enforcement:example",
+      "sha256": "098cfd92e155526304655482b18887c821879046a8c1144815ef2a8f3ed1294a"
+    },
+    {
+      "id": "word:enforcement:example2",
+      "sha256": "326218188a8294abd7b5d011f25aedd516c4b853833294deb3ec1152a8c4e405"
+    },
+    {
+      "id": "word:flash:example",
+      "sha256": "e50c4e30ca89e67704a503d834e4e4145af1be4234015f7bdeda38e04d28ed5a"
+    },
+    {
+      "id": "word:flash:example2",
+      "sha256": "6b7420d62328bcad25180feaa1a4b84cd5d281c6381bd1a56cea6d2f8287ebef"
+    },
+    {
+      "id": "word:formula:example",
+      "sha256": "ef357401acd4161cbdc94aa58ba332063f2b71a68a41350ab7748af3309c9b7a"
+    },
+    {
+      "id": "word:formula:example2",
+      "sha256": "f3e0925eb224d99be6ec027d68b68a507caaf954b2fc10f8d238b3f020bf9397"
+    },
+    {
+      "id": "word:fort:example",
+      "sha256": "faac9abde7270c9ab07c1f3681123538d8ddeaf22d966ecd892b9de65af217d7"
+    },
+    {
+      "id": "word:fort:example2",
+      "sha256": "b426ee308463cc758498ea97bd83dc41eb6f9822febe7e0d2db5e26fd30b14b5"
+    },
+    {
+      "id": "word:gray:example",
+      "sha256": "d75cb563d36a37694708d0f2e8969886bd3c3a10b833e160b28b9175b56446a0"
+    },
+    {
+      "id": "word:gray:example2",
+      "sha256": "095b3af6c9139da6710bbb14579a04eb92f0c3ec61245cf0288dc9f20e0050b7"
+    },
+    {
+      "id": "word:gross:example",
+      "sha256": "c923b968bf8997e63756addee77bdc9c31da456a840225faa887fe428a6955fa"
+    },
+    {
+      "id": "word:gross:example2",
+      "sha256": "82868b32a906fb487e73045cbd19a329b2621dc178f4163fb020ff4904ae9947"
+    },
+    {
+      "id": "word:inform:example",
+      "sha256": "97d2750337fc4dffd23e5bfc6d7b9bcfe9e652b1ae4e3638e6ee393dcbc29dfc"
+    },
+    {
+      "id": "word:inform:example2",
+      "sha256": "f0db86eb3f074550649e1b96e407400f4be0ab1161631d2b76ccd8fe8b193176"
+    },
+    {
+      "id": "word:innocent:example",
+      "sha256": "f38b13cb37d3d79feb6e4c656ea13b993e1ae7bfb81555b25d8a51305925994f"
+    },
+    {
+      "id": "word:innocent:example2",
+      "sha256": "43fe45b4556e85d905ec7211f7afc480055ba0f7e7d79d1bc9778d6eab5871d2"
+    },
+    {
+      "id": "word:mystery:example",
+      "sha256": "059cb9faa1a48e5c2ae687fa7f9934b6839b09f497e50086c50ba025dc9f8609"
+    },
+    {
+      "id": "word:palace:example",
+      "sha256": "67710aa0e0cc8100eef1358fae21903177cb8fa5e040af04840220e24a960e66"
+    },
+    {
+      "id": "word:penalty:example",
+      "sha256": "3f6d818f590357d1a754758c44eaa8ba1cb21beda45129a4496a5f6e78ef9cbf"
+    },
+    {
+      "id": "word:penalty:example2",
+      "sha256": "b4097cd3faf7c5aa5cff3c8972da63dfcc40a09c5ce10598833f148f8cf495a2"
+    },
+    {
+      "id": "word:protest:example",
+      "sha256": "1d3eb405a22e86b7b244bdc592017bbe5f0731abdf1eb1e9c877f7b357e1c13f"
+    },
+    {
+      "id": "word:protest:example2",
+      "sha256": "111f9d20fcae82f49b1221eb853d9df31c278aa389521acfdf4daf085a17b36f"
+    },
+    {
+      "id": "word:publication:example",
+      "sha256": "4beef0cdda714f341b101aec311ed22a2b628ae7a7e9d0271c559022f8cbd90e"
+    },
+    {
+      "id": "word:publication:example2",
+      "sha256": "cdf0d962501a0c092cf0a0d7be48f8976ed1b3a1775861c6fdd638863ce1c700"
+    },
+    {
+      "id": "word:rating:example",
+      "sha256": "e5ebc453402a79eb73d523ab63691591ec106dc2075d555410a355437bb29071"
+    },
+    {
+      "id": "word:rating:example2",
+      "sha256": "7032dbde5e03fbfb8401b72ce959f62fbff45d2890eca463622cda47b4e19e51"
+    },
+    {
+      "id": "word:respectively:example",
+      "sha256": "32986b26227c42e2a7f05b55216fc479d31bab42fba53da86301bd403b719761"
+    },
+    {
+      "id": "word:respectively:example2",
+      "sha256": "828fa193095cc3c33f9b539868bb60cdc139c0ccc1451c345f782633d81f3d4a"
+    },
+    {
+      "id": "word:silent:example",
+      "sha256": "c4871ed80dd80bf55652e6bb6f814e761267602248897cd1eea1b1db745916e1"
+    },
+    {
+      "id": "word:successfully:example",
+      "sha256": "3237293316b234fa9f4ac01de6eee9bd66648ed1ab7294bfe6f6d21935a65aec"
+    },
+    {
+      "id": "word:successfully:example2",
+      "sha256": "89f67a901a23b12d4badcbda4ac0e98830beaf767b4f0c437dc1889aa025b2cb"
+    },
+    {
+      "id": "word:uncle:example",
+      "sha256": "4dbc70d703d66b6c10ba1e3b55a16925ad4c68b9aec2425671a06d64031474c7"
     }
   ]
 }

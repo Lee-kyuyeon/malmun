@@ -4324,7 +4324,7 @@ W("harm","명사·동사","해, 해치다",3,{f:"harms harmed harming",e:{en:"Th
 W("household","명사·형용사","가정(의)",3,{f:"households",e:{en:"We share the household chores.",ko:"우리는 집안일을 나눠서 해."}});
 W("immigration","명사","이민, 출입국 심사",3,{f:"immigrations",e:{en:"We waited an hour at immigration.",ko:"출입국 심사에서 한 시간 기다렸어."}});
 W("impressive","형용사","인상적인",3,{e:{en:"Your English is impressive.",ko:"네 영어 실력 인상적이야."}});
-W("killer","명사·형용사","살인자, 엄청난",3,{f:"killers",e:{en:"This song is a killer.",ko:"이 노래 끝내줘."}});
+W("killer","명사·형용사","살인자, 엄청난",3,{f:"killers",e:{en:"This song is killer.",ko:"이 노래 끝내줘."}});
 W("lesson","명사","수업, 교훈",3,{f:"lessons",e:{en:"I learned my lesson.",ko:"교훈을 얻었어."}});
 W("membership","명사","회원 자격",3,{f:"memberships",e:{en:"How much is a gym membership?",ko:"헬스장 회원권 얼마예요?"}});
 W("mirror","명사","거울",3,{f:"mirrors",e:{en:"Look in the mirror.",ko:"거울 좀 봐."}});
@@ -4349,7 +4349,7 @@ W("elsewhere","부사","다른 곳에서",3,{e:{en:"Let's look elsewhere.",ko:"�
 W("founder","명사","창립자",3,{f:"founders",e:{en:"She's the founder of the company.",ko:"그녀는 그 회사의 창립자야."}});
 W("hill","명사","언덕",3,{f:"hills",e:{en:"The house is at the top of the hill.",ko:"그 집은 언덕 꼭대기에 있어."}});
 W("hip","명사·형용사","엉덩이, 힙한",3,{f:"hips",e:{en:"This neighborhood is really hip.",ko:"이 동네 정말 힙해."}});
-W("infrastructure","명사","기반 시설",3,{f:"infrastructures",e:{en:"The city needs better infrastructure.",ko:"그 도시는 기반 시설이 더 필요해."}});
+W("infrastructure","명사","기반 시설",3,{f:"infrastructures",e:{en:"The city needs better infrastructure.",ko:"그 도시에는 더 나은 기반 시설이 필요해."}});
 W("loose","형용사","헐렁한, 느슨한",3,{e:{en:"These pants are a bit loose.",ko:"이 바지 좀 헐렁해."}});
 W("moral","형용사·명사","도덕적인, 교훈",3,{f:"morals",e:{en:"What's the moral of the story?",ko:"그 이야기의 교훈이 뭐야?"}});
 W("offensive","형용사","불쾌한",3,{e:{en:"That joke was offensive.",ko:"그 농담은 불쾌했어."}});
