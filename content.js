@@ -4595,10 +4595,10 @@ W("divorce","명사·동사","이혼, 이혼하다",3,{f:"divorces divorced divo
 W("extraordinary","형용사","비범한, 놀라운",3,{e:{en:"She's an extraordinary person.",ko:"그녀는 비범한 사람이야."}});
 W("fate","명사","운명",3,{f:"fates",e:{en:"Maybe it was fate.",ko:"아마 운명이었나 봐."}});
 W("frequency","명사","빈도",3,{f:"frequencies",e:{en:"The frequency of buses is low at night.",ko:"밤엔 버스 배차 간격이 길어."}});
-W("gene","명사","유전자",3,{f:"genes",e:{en:"It runs in our genes.",ko:"그건 우리 집안 내력이야."}});
+W("gene","명사","유전자",3,{f:"genes",e:{en:"It is in our genes.",ko:"그건 우리 유전자에 있어."}});
 W("glory","명사","영광",3,{f:"glories",e:{en:"They returned in glory.",ko:"그들은 영광스럽게 돌아왔어."}});
 W("headquarters","명사","본사",3,{f:"",e:{en:"The company's headquarters is in Seoul.",ko:"그 회사 본사는 서울에 있어."}});
-W("heritage","명사","유산",3,{f:"heritages",e:{en:"It's a world heritage site.",ko:"그곳은 세계 문화유산이야."}});
+W("heritage","명사","유산",3,{f:"heritages",e:{en:"It's a world heritage site.",ko:"그곳은 세계유산이야."}});
 W("initiative","명사","계획, 주도권",3,{f:"initiatives",e:{en:"She took the initiative.",ko:"그녀가 먼저 나섰어."}});
 W("landscape","명사","풍경",3,{f:"landscapes",e:{en:"The landscape here is beautiful.",ko:"여기 풍경이 아름다워."}});
 W("logic","명사","논리",3,{f:"logics",e:{en:"I don't follow your logic.",ko:"네 논리를 이해 못 하겠어."}});
