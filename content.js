@@ -4080,7 +4080,7 @@ W("dedicate","동사","바치다, 헌신하다",2,{f:"dedicates dedicated dedica
 W("definition","명사","정의, 뜻",2,{f:"definitions",e:{en:"What's the definition of this word?",ko:"이 단어의 정의가 뭐예요?"}});
 W("favor","명사","호의, 부탁",2,{f:"favors",e:{en:"Can you do me a favor?",ko:"부탁 하나 들어줄래?"}});
 W("frame","명사","틀, 액자",2,{f:"frames",e:{en:"I need a frame for this photo.",ko:"이 사진 넣을 액자가 필요해."}});
-W("independence","명사","독립",2,{f:"",e:{en:"Living alone gave me independence.",ko:"혼자 살면서 독립심이 생겼어."}});
+W("independence","명사","독립",2,{f:"",e:{en:"Living alone gave me independence.",ko:"혼자 살면서 독립성을 얻었어."}});
 W("institution","명사","기관",2,{f:"institutions",e:{en:"It's a respected institution.",ko:"그곳은 존경받는 기관이야."}});
 W("kiss","동사·명사","입 맞추다, 키스",2,{f:"kisses kissed kissing",e:{en:"She kissed her baby goodnight.",ko:"그녀는 아기에게 잘 자라고 입 맞췄어."}});
 W("plot","명사","줄거리",2,{f:"plots",e:{en:"The plot was hard to follow.",ko:"줄거리를 따라가기 어려웠어."}});
@@ -4105,7 +4105,7 @@ W("occur","동사","발생하다, 떠오르다",2,{f:"occurred occurs occured oc
 W("opposition","명사","반대",2,{f:"oppositions",e:{en:"There was strong opposition to the plan.",ko:"그 계획에 강한 반대가 있었어."}});
 W("permanent","형용사","영구적인",2,{e:{en:"Is this a permanent job?",ko:"이거 정규직이에요?"}});
 W("representative","명사","대표자, 담당자",2,{f:"representatives",e:{en:"A customer service representative will help you.",ko:"고객 서비스 담당자가 도와드릴 거예요."}});
-W("scheme","명사","계획, 음모",2,{f:"schemes",e:{en:"It sounds like a scam scheme.",ko:"사기 수법처럼 들려."}});
+W("scheme","명사","계획, 음모",2,{f:"schemes",e:{en:"It sounds like a dishonest scheme.",ko:"부정한 계획처럼 들려."}});
 W("shift","명사·동사","교대 근무, 바꾸다",2,{f:"shifts shifted shifting",e:{en:"I work the night shift.",ko:"난 야간 근무를 해."}});
 W("storage","명사","저장 공간, 보관",2,{f:"storages",e:{en:"My phone is out of storage.",ko:"폰 저장 공간이 꽉 찼어."}});
 W("tank","명사","탱크, 통",2,{f:"tanks",e:{en:"Fill up the tank, please.",ko:"기름 가득 채워 주세요."}});
@@ -4116,7 +4116,7 @@ W("asset","명사","자산",2,{f:"assets",e:{en:"She's a real asset to the team.
 W("basketball","명사","농구",2,{f:"basketballs",e:{en:"We play basketball on weekends.",ko:"주말마다 농구를 해."}});
 W("combat","명사·동사","전투, 싸우다",2,{f:"combats combated combating",e:{en:"We need to combat fake news.",ko:"가짜 뉴스와 싸워야 해."}});
 W("constitution","명사","헌법, 체질",2,{f:"constitutions",e:{en:"The constitution protects free speech.",ko:"헌법은 표현의 자유를 보호해."}});
-W("consumer","명사","소비자",2,{f:"consumers",e:{en:"Consumers want cheaper prices.",ko:"소비자들은 더 싼 가격을 원해."}});
+W("consumer","명사","소비자",2,{f:"consumers",e:{en:"Consumers want better prices.",ko:"소비자들은 더 싼 가격을 원해."}});
 W("creation","명사","창작, 창조",2,{f:"creations",e:{en:"This dish is the chef's own creation.",ko:"이 요리는 셰프의 창작 요리야."}});
 W("define","동사","정의하다",2,{f:"defines defined defining",e:{en:"How would you define success?",ko:"성공을 어떻게 정의하겠어?"}});
 W("depression","명사","우울증, 불황",2,{f:"depressions",e:{en:"She's been dealing with depression.",ko:"그녀는 우울증을 겪고 있어."}});
@@ -4200,7 +4200,7 @@ W("raw","형용사","날것의",2,{e:{en:"Do you eat raw fish?",ko:"회 먹어?"
 W("reform","명사·동사","개혁, 개혁하다",2,{f:"reforms reformed reforming",e:{en:"The school needs reform.",ko:"학교는 개혁이 필요해."}});
 W("respond","동사","응답하다",2,{f:"responds responded responding",e:{en:"She hasn't responded yet.",ko:"그녀가 아직 답장을 안 했어."}});
 W("retirement","명사","은퇴",2,{f:"retirements",e:{en:"He's enjoying his retirement.",ko:"그는 은퇴 생활을 즐기고 있어."}});
-W("sample","명사","샘플, 견본",2,{f:"samples",e:{en:"Can I try a sample?",ko:"맛보기 하나 먹어 봐도 돼요?"}});
+W("sample","명사","샘플, 견본",2,{f:"samples",e:{en:"Can I try a sample?",ko:"샘플을 써 봐도 돼요?"}});
 W("secondary","형용사","부차적인, 중등의",2,{e:{en:"Price is a secondary concern.",ko:"가격은 부차적인 문제야."}});
 W("solar","형용사","태양의",2,{e:{en:"We installed solar panels.",ko:"우리는 태양광 패널을 설치했어."}});
 W("somehow","부사","어떻게든, 왠지",2,{e:{en:"Somehow, we made it on time.",ko:"어떻게든 제시간에 도착했어."}});
@@ -4255,7 +4255,7 @@ W("wise","형용사","현명한",2,{e:{en:"That was a wise decision.",ko:"현명
 W("aged","형용사","~세의",2,{e:{en:"Children aged five and under are free.",ko:"5세 이하 어린이는 무료예요."}});
 W("approval","명사","승인",2,{f:"approvals",e:{en:"I need my manager's approval.",ko:"매니저 승인이 필요해."}});
 W("aspect","명사","측면",2,{f:"aspects",e:{en:"Consider every aspect of the problem.",ko:"문제의 모든 측면을 생각해 봐."}});
-W("bread","명사","빵",2,{f:"breads",e:{en:"I bought some fresh bread.",ko:"갓 구운 빵을 샀어."}});
+W("bread","명사","빵",2,{f:"breads",e:{en:"I bought some fresh bread.",ko:"신선한 빵을 샀어."}});
 W("convention","명사","대회, 관습",2,{f:"conventions",e:{en:"We're going to a comic convention.",ko:"만화 박람회에 가."}});
 W("engineer","명사","엔지니어",2,{f:"engineers",e:{en:"My sister is a software engineer.",ko:"언니는 소프트웨어 엔지니어야."}});
 W("equivalent","명사·형용사","상응하는 것",2,{f:"equivalents",e:{en:"Is there a Korean equivalent?",ko:"한국어로 비슷한 말이 있어?"}});
@@ -4279,7 +4279,7 @@ W("highway","명사","고속도로",3,{f:"highways",e:{en:"Traffic on the highwa
 W("historic","형용사","역사적으로 중요한",3,{e:{en:"It was a historic moment.",ko:"역사적인 순간이었어."}});
 W("hunt","동사","사냥하다, 찾아다니다",3,{f:"hunts hunted hunting",e:{en:"I'm hunting for a new apartment.",ko:"새집을 찾아다니고 있어."}});
 W("improvement","명사","개선",3,{f:"improvements",e:{en:"There's been a big improvement.",ko:"많이 나아졌어."}});
-W("inch","명사","인치",3,{f:"inches",e:{en:"The screen is six inches wide.",ko:"화면은 6인치야."}});
+W("inch","명사","인치",3,{f:"inches",e:{en:"The screen is six inches wide.",ko:"화면의 폭은 6인치야."}});
 W("initially","부사","처음에는",3,{e:{en:"Initially, I didn't like it.",ko:"처음엔 별로였어."}});
 W("jury","명사","배심원단",3,{f:"juries",e:{en:"The jury reached a verdict.",ko:"배심원단이 평결을 내렸어."}});
 W("korean","형용사·명사","한국의, 한국어",3,{f:"koreans",e:{en:"Can you speak Korean?",ko:"한국어 할 줄 알아요?"}});
@@ -4317,7 +4317,7 @@ W("clothing","명사","의류",3,{f:"clothings",e:{en:"The store sells outdoor c
 W("complicated","형용사","복잡한",3,{e:{en:"It's complicated.",ko:"복잡해."}});
 W("confuse","동사","혼동하다, 헷갈리게 하다",3,{f:"confuses confused confusing",e:{en:"I always confuse those two words.",ko:"그 두 단어는 늘 헷갈려."}});
 W("consequence","명사","결과",3,{f:"consequences",e:{en:"Think about the consequences.",ko:"결과를 생각해 봐."}});
-W("defend","동사","방어하다",3,{f:"defends defended defending",e:{en:"You don't have to defend yourself.",ko:"변명할 필요 없어."}});
+W("defend","동사","방어하다",3,{f:"defends defended defending",e:{en:"You don't have to defend yourself.",ko:"스스로를 변호할 필요 없어."}});
 W("everyday","형용사","일상의",3,{e:{en:"These are everyday expressions.",ko:"이건 일상 표현이야."}});
 W("format","명사","형식",3,{f:"formats",e:{en:"What format should the file be in?",ko:"파일은 어떤 형식이어야 해요?"}});
 W("harm","명사·동사","해, 해치다",3,{f:"harms harmed harming",e:{en:"There's no harm in asking.",ko:"물어봐서 손해 볼 건 없어."}});
