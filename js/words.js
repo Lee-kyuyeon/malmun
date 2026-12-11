@@ -29,6 +29,8 @@ function diffView(best){
 /* ---------- WORDS: the learner's missed words → word notebook (frequency first, word parts for long words) ---------- */
 const FUNC_WORDS = new Set("i me my mine you your yours we our us he him his she her it its they them their a an the to of in on at for with and or but is am are was were be been being does did done have has had having will would can could should shall may might must this that these those there here what where when how who whom which why not no so up out about as by from if then than too very just let s ll d ve re t m into over under after before again all any some each every both more most less much many own same such only also yet still even now well get got gotten going gone came took made put say said see seen give know want need like one two three ten seven first oh hi hey yes please getting other off another myself yourself".split(" "));
 const WORD_FORM = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => WORD_FORM.set(f, w)));
+/* "lives" is also a form of "life"; keep the existing verb lookup until context-aware disambiguation is available. */
+if (WORDS.live) WORD_FORM.set("lives", WORDS.live);
 const BAND_KO = {1:"자주 씀 · 상위 1,000", 2:"꽤 씀 · 상위 3,000", 3:"가끔 씀"};
 function wordEntry(w){ return WORDS[w] || (S.wordCache||{})[w] || null; }
 function lookupTok(t){ t = t.replace(/'s$/,""); if (WORD_IGNORE.includes(t) || FUNC_WORDS.has(t)) return null; return WORD_FORM.get(t) || (S.wordCache||{})[t] || null; }

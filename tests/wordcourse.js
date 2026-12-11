@@ -37,7 +37,7 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   ok('already_know', known.stage === 3 && known.card && !known.left, known);
 
   // example-sentence cloze for a course word with no deck chunk
-  const cz = await p.evaluate(() => { const w = VOCAB_ORDER.find(x => WORDS[x].e && !DECK.some(c => toks(c.en).includes(x))); courseAdd(w); S.words[w].stage = 2; S.cards['w:' + w] = { due: 0, s: 2, d: 5, reps: 2, lapses: 0, last: 0 };
+  const cz = await p.evaluate(() => { const w = VOCAB_ORDER.find(x => WORDS[x].e && !DECK.some(c => toks(c.en).some(t => [x, ...WORDS[x].forms].includes(t.replace(/'s$/, ''))))); courseAdd(w); S.words[w].stage = 2; S.cards['w:' + w] = { due: 0, s: 2, d: 5, reps: 2, lapses: 0, last: 0 };
     session = { steps: [{ type: 'wordcloze', id: 'w:' + w }], i: 0, combo: 0, xp: 0, right: 0, total: 0, misses: {}, retried: new Set(), started: Date.now(), done: false }; renderStep();
     return { w, ex: WORDS[w].e.en, blank: !!document.querySelector('.blank'), ko: document.querySelector('.prompt-ko')?.textContent, srcKo: WORDS[w].e.ko }; });
   ok('example_cloze', cz.blank && cz.ko === cz.srcKo, cz);

@@ -193,7 +193,7 @@ const SCENE_LESSONS = {
   "A2·감정·의견": {id:"A2·감정·의견",goal:"시험에 대한 걱정을 말하고 상대에게 공감하기",cards:["c33","x19dlcnu","x1bx2hi9"],turns:[
     {en:"How do you feel about tomorrow?",ko:"내일이 어떨 것 같아?",answer:"To be honest, I'm a bit nervous.",wrong:["The printer isn't working.","I have a reservation."]},
     {en:"What are you nervous about?",ko:"무엇 때문에 긴장돼?",answer:"I'm worried about the test.",wrong:["Can I have a window seat?","I'd like to check out."]},
-    {en:"My exam didn't go well either.",ko:"내 시험도 잘 안 됐어.",answer:"I'm sorry to hear that.",wrong:["I'll have an iced coffee.","The beach is nearby."]}
+    {en:"I didn't do well on my last test.",ko:"나는 지난 시험을 잘 못 봤어.",answer:"I'm sorry to hear that.",wrong:["I'll have an iced coffee.","The beach is nearby."]}
   ]},
   "B1·감정·의견": {id:"B1·감정·의견",goal:"선호를 말하고 제안에 동의하기",cards:["x1ignu36","c31","c35"],turns:[
     {en:"Which option do you prefer?",ko:"어느 쪽이 더 좋아?",answer:"Personally, I prefer the first one.",wrong:["My flight was delayed.","The room key doesn't work."]},
@@ -288,7 +288,7 @@ const SCENE_LESSONS = {
   "A2·카페·식당": {id:"A2·카페·식당",goal:"음료 옵션을 바꾸고 계산을 요청하기",cards:["x1sbcod7","c72","c04"],turns:[
     {en:"How would you like your coffee?",ko:"커피는 어떻게 해 드릴까요?",answer:"Can I get that with oat milk?",wrong:["Where is the station?","It's next to the bank."]},
     {en:"Anything else for your drink?",ko:"음료에 대해 더 요청하실 게 있나요?",answer:"Can I get it without ice?",wrong:["I'm waiting for the bus.","I live in Seoul."]},
-    {en:"Is there anything else I can get you?",ko:"더 필요한 것 있으세요?",answer:"Could I get the check, please?",wrong:["I went there yesterday.","The train is late."]}
+    {en:"You've finished your meal. Is there anything else I can get you?",ko:"식사를 마치셨네요. 더 필요한 것 있으세요?",answer:"Could I get the check, please?",wrong:["I went there yesterday.","The train is late."]}
   ]},
   "B1·카페·식당": {id:"B1·카페·식당",goal:"식사 조건을 알리고 계산 방법을 요청하기",cards:["c75","xkgaqg9","c76"],turns:[
     {en:"Do you have any food allergies?",ko:"음식 알레르기가 있으세요?",answer:"I'm allergic to peanuts.",wrong:["I missed the train.","My office is upstairs."]},
@@ -1008,7 +1008,7 @@ function nextPracticeCard(){
     h("div",{}, h("small",{class:"np-k"}, mode === "listen" ? "선택 · 듣기 연습" : "선택 · 말하기 연습"), h("b",{}, b), h("span",{}, sub)), h("span",{class:"arrow","aria-hidden":"true"},"→"));
   if (!talkFirst && ep) { const i = EPISODES.indexOf(ep), er = earRate();
     return card("listen", ep.id.startsWith("beginner-") || ep.id === "advanced-c1" ? `${ep.lvl} 듣기 · ${ep.t}` : `해외살이 Day ${i+1} · ${ep.t}`, er==null ? "자막 없이 듣고, 들은 대로 움직여 봐요" : `처음 듣기 ${er}% · 자막 없이 듣고 움직이기`, () => { location.hash = "#abroad"; }); }
-  if (talkFirst && u.scen) return card("talk", `AI 상황극 · ${u.scen.t}`, `${u.tag} 단원에서 배운 표현을 말로 써 보기`, () => { location.hash = "#talk"; });
+  if (talkFirst && u.scen) return card("talk", "AI 상황극 고르기", `${myLevel()} 수준의 상황부터 살펴보고 말로 연습하기`, () => { location.hash = "#talk"; });
   return card("listen", "앵두와 해외살이", "다시 들으면 처음보다 훨씬 잘 들려요", () => { location.hash = "#abroad"; });
 }
 
@@ -1016,8 +1016,8 @@ function nextPracticeCard(){
 /* Rotation is advanced only after a completed automatic session introduced new expressions. */
 function nextRotationUnit(curriculum){
   const level = myLevel(), candidates = curriculum.units.filter(u=>u.lvl===level && (u.cards.some(id=>!S.cards[id]) || (!u.complete && u.hasTask && u.expressionComplete && !u.completedTask)));
-  if (!candidates.length) return curriculum.units[curriculum.cur];
   const last = S.rotation && S.rotation[level];
+  if (!candidates.length) return curriculum.units.find(u=>u.lvl===level && u.id===last) || curriculum.units.find(u=>u.lvl===level) || curriculum.units[curriculum.cur];
   const i = candidates.findIndex(u=>u.id===last);
   return candidates[(i+1)%candidates.length];
 }
@@ -1476,7 +1476,7 @@ function renderRecap(){
       const bonus = lvlDone ? 30 : 10; earn(lvlDone ? `${u.lvl} 레벨 졸업` : `${u.lvl} · ${u.tag} 단원 완료`, bonus); s.cherries = (s.cherries||0) + bonus; checkBadges();
       app.append(h("section",{class:"card-s",style:"text-align:center"}, h("b",{class:"sec-h"}, lvlDone ? `${u.lvl} 레벨 졸업!` : `'${u.lvl} · ${u.tag}' 단원 완료!`), h("p",{html:`${CHERRY} 체리 +${bonus}`}),
         h("p",{class:"muted"}, nxt && nxt.id !== u.id ? `다음 단원 '${nxt.lvl} · ${nxt.tag}'이(가) 열렸어.` : "모든 단원을 끝냈어!"),
-        u.scen ? h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#talk"; }}, `단원 미션: ${u.scen.t}${u.scen.lvl!==u.lvl?` (${u.scen.lvl})`:""}`) : "")); } }
+        u.scen ? h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#talk"; }}, "AI 상황극 고르기") : "")); } }
   setTimeout(()=>setMood(m,"idle"), 1600);
   { const up = gradeCheck(); if (up) { const g = GRADES.find(x=>x.id===up.to);
     app.append(h("section",{class:"card-s",id:"grade-up",style:"text-align:center;align-items:center"}, gradeEmblem(g, 64), h("b",{class:"sec-h"}, `어휘 등급 상승! ${up.from} → ${up.to}`), h("p",{class:"ctx"}, "어휘 추정치가 달라졌어요. 말하기와 듣기는 따로 확인해요."))); } }

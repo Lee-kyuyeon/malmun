@@ -6,6 +6,8 @@ const { chromium, devices } = require('playwright');
   await ctx.addInitScript(() => { try { if (!localStorage.getItem('malmun.v1')) localStorage.setItem('malmun.v1', JSON.stringify({onboarded:true})); } catch(e){} });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
   await p.goto(file); await p.waitForTimeout(400);
+  const forms = await p.evaluate(() => ({lives: lookupTok('lives').w, children: lookupTok('children').w, chosen: lookupTok('chosen').w}));
+  if (forms.lives !== 'live' || forms.children !== 'child' || forms.chosen !== 'choose') throw new Error('Corrected word forms or existing lives lookup regressed');
   const brand = await p.evaluate(() => ({title: document.title, logo: document.querySelector('.logo').textContent.trim(), deck: DECK.length, words: Object.keys(WORDS).length}));
   // 1) pure extraction
   const pure = await p.evaluate(() => { const r = missedWords("I have a booking under Kim", "I have a reservation under Kim."); return {known: r.known.map(e=>e.w+':'+e.band), unknown: r.unknown}; });
