@@ -1,5 +1,5 @@
 {
- "version": "jaejal-2026-12-11-content-review-v10",
+ "version": "jaejal-2026-12-11-content-review-v12",
  "files": {
   "./": "51ba48c076bd",
   "index.html": "51ba48c076bd",
@@ -15,7 +15,7 @@
   "js/pwa.js": "f7a708b861d0",
   "js/speak.js": "e8dc76100def",
   "js/grade.js": "7d5a8641304c",
-  "content-goals.js": "7797e329b1a7",
+  "content-goals.js": "eebc4ea9f1db",
   "content-vocab.js": "4812ee02b807",
   "content-examples.js": "77a69c49522c",
   "content-climb.js": "bef6723c0c6d",
