@@ -624,6 +624,13 @@ details.lvl-sec>.pu{margin-top:10px;width:100%}
 
 /* Daily plan and progress */
 .daily-plan{gap:16px}
+.learning-focus,.step-purpose{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:16px;background:var(--sunk)}
+.learning-focus span,.step-purpose span{font-size:12px;font-weight:700;color:var(--muted)}
+.learning-focus b,.step-purpose b{font-size:17px;color:var(--ink)}
+.learning-focus p,.learning-focus small,.step-purpose small{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.unit-purpose{font-size:13px;line-height:1.4;margin:3px 0;color:var(--ink)}
+.practice-purpose{font-size:14px;line-height:1.5;color:var(--ink);margin:0}
+.recap-reward{text-align:center}
 .daily-plan-head,.growth-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .daily-plan-head .chip{flex:none}
 .daily-overview{display:flex;align-items:center;gap:16px}

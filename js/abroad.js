@@ -38,6 +38,7 @@ function viewAbroad(app){
   /* a travel diary, not a syllabus: a boarding pass on top, then the days of the stay as stops on a route */
   const done = EPISODES.filter(e => S.ear && S.ear.eps && S.ear.eps[e.id]).length;
   app.append(h("p",{class:"eyebrow trip-eyebrow"},"귀 트이기 · 앵두와 해외살이"));
+  app.append(h("p",{class:"practice-purpose"}, "상황 속 대화를 듣고 알맞게 답하며, 실제로 들리는 영어를 이해하는 연습이에요."));
   app.append(h("section",{class:"pass","aria-label":`서울에서 시애틀, 체류 ${done+1}일째`},
     h("div",{class:"pass-main"},
       h("div",{class:"pass-row"}, h("div",{}, h("b",{},"ICN"), h("span",{},"서울")), h("div",{class:"pass-plane","aria-hidden":"true"},"✈"), h("div",{}, h("b",{},"SEA"), h("span",{},"시애틀"))),
