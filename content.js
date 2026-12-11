@@ -1777,7 +1777,7 @@ const WORDS = {};
 const WORD_IGNORE = ["kim","instagram","wi","fi"];
 /* Reviewed irregular and uncountable forms override mechanically generated forms in all word sources. */
 const WORD_FORM_CORRECTIONS = {
- advice:[],aircraft:[],analysis:["analyses"],audio:[],basis:["bases"],bend:["bent","bending","bends"],child:["children"],choose:["chose","chosen","chooses","choosing"],clothing:[],equipment:[],
+ advice:[],aircraft:[],analysis:["analyses"],appendix:["appendices","appendixes"],audio:[],basis:["bases"],bend:["bent","bending","bends"],child:["children"],choose:["chose","chosen","chooses","choosing"],clothing:[],equipment:[],
  control:["controls","controlled","controlling"],crisis:["crises"],east:[],equip:["equipped","equips","equipping"],footage:[],golf:[],grow:["grew","grown","grows","growing"],
  hero:["heroes"],info:[],information:[],knife:["knives"],knowledge:[],leaf:["leaves"],life:["lives"],literature:[],luck:[],magic:[],makeup:[],merchandise:[],mouse:["mice","mouses"],occur:["occurred","occurs","occurring"],offspring:[],ought:[],personnel:[],
  potato:["potatoes"],quit:["quits","quitting"],refer:["referred","referring","refers"],rise:["rose","risen","rises","rising"],
