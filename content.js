@@ -3347,14 +3347,14 @@ W("win","동사","이기다",1,{f:"won winning wins",e:{en:"Our team won the gam
 W("girl","명사","소녀, 여자아이",1,{f:"girls",e:{en:"The little girl waved at us.",ko:"꼬마 여자아이가 우리에게 손을 흔들었어."}});
 W("human","형용사·명사","인간(의)",1,{f:"humans",e:{en:"It's only human to make mistakes.",ko:"실수하는 건 인간이라면 당연해."}});
 W("member","명사","회원, 구성원",1,{f:"members",e:{en:"Are you a member of this club?",ko:"이 동호회 회원이에요?"}});
-W("community","명사","지역 사회, 공동체",1,{f:"communities",s:"com(함께) + mun(나누다) + ity. 함께 나누는 사람들.",e:{en:"Our community is very close.",ko:"우리 동네 사람들은 아주 가까워."}});
+W("community","명사","지역 사회, 공동체",1,{f:"communities",s:"com(함께) + mun(나누다) + ity. 함께 나누는 사람들.",e:{en:"Our community is very close.",ko:"우리 공동체 사람들은 서로 아주 친해."}});
 W("north","명사","북쪽",1,{f:"norths",e:{en:"The wind is coming from the north.",ko:"바람이 북쪽에서 불어와."}});
 W("either","부사·한정사","(둘 중) 어느 하나, ~도",1,{e:{en:"I don't like it either.",ko:"나도 그거 별로야."}});
 W("future","명사","미래",1,{f:"futures",e:{en:"What are your plans for the future?",ko:"앞으로 계획이 뭐야?"}});
 W("police","명사","경찰",1,{f:"polices",e:{en:"Call the police!",ko:"경찰 불러!"}});
 W("reason","명사","이유",1,{f:"reasons",e:{en:"There's no reason to worry.",ko:"걱정할 이유가 없어."}});
 W("red","형용사","빨간",1,{e:{en:"I bought a red jacket.",ko:"빨간 재킷을 샀어."}});
-W("third","형용사","세 번째의",1,{e:{en:"This is my third time here.",ko:"여기 세 번째 와 봐."}});
+W("third","형용사","세 번째의",1,{e:{en:"This is my third time here.",ko:"여기 온 건 이번이 세 번째야."}});
 W("development","명사","발전, 개발",1,{f:"developments",s:"develop(발전하다) + ment(~것).",e:{en:"The city is under development.",ko:"그 도시는 개발 중이야."}});
 W("fire","명사","불, 화재",1,{f:"fires",e:{en:"There was a fire in the building.",ko:"건물에 불이 났어."}});
 W("player","명사","선수, 플레이어",1,{f:"players",e:{en:"He's the best player on the team.",ko:"그가 팀에서 최고의 선수야."}});
@@ -3367,7 +3367,7 @@ W("former","형용사","이전의",1,{e:{en:"She's a former teacher.",ko:"그녀
 W("sometimes","부사","가끔",1,{e:{en:"I sometimes work from home.",ko:"가끔 재택근무를 해."}});
 W("son","명사","아들",1,{f:"sons",e:{en:"Their son just started school.",ko:"그 집 아들이 막 학교에 들어갔어."}});
 W("street","명사","거리",1,{f:"streets",e:{en:"I live on this street.",ko:"나는 이 거리에 살아."}});
-W("college","명사","대학",1,{f:"colleges",e:{en:"My brother is in college.",ko:"형은 대학생이야."}});
+W("college","명사","대학",1,{f:"colleges",e:{en:"My brother is in college.",ko:"내 형제는 대학생이야."}});
 W("current","형용사","현재의",1,{e:{en:"What's your current address?",ko:"지금 주소가 어떻게 돼요?"}});
 W("program","명사","프로그램",1,{f:"programs",e:{en:"This program helps students find jobs.",ko:"이 프로그램은 학생들의 취업을 도와."}});
 W("type","명사","유형, 종류",1,{f:"types",e:{en:"What type of music do you like?",ko:"어떤 종류의 음악을 좋아해?"}});
@@ -3432,9 +3432,9 @@ W("central","형용사","중심의",1,{e:{en:"Our hotel is in central London.",k
 W("science","명사","과학",1,{f:"sciences",e:{en:"He teaches science at a high school.",ko:"그는 고등학교에서 과학을 가르쳐."}});
 W("various","형용사","다양한",1,{e:{en:"They sell various kinds of tea.",ko:"여러 종류의 차를 팔아."}});
 W("attention","명사","주의, 관심",1,{f:"attentions",s:"at(~에) + tent(뻗다) + ion. 마음을 그쪽으로 뻗는 것.",e:{en:"Can I have your attention, please?",ko:"잠시 주목해 주시겠어요?"}});
-W("brother","명사","형제",1,{f:"brothers",e:{en:"My brother lives abroad.",ko:"형은 해외에 살아."}});
+W("brother","명사","형제",1,{f:"brothers",e:{en:"My brother lives abroad.",ko:"내 형제는 해외에 살아."}});
 W("chief","형용사·명사","최고의, 우두머리",1,{f:"chiefs",e:{en:"She's the chief editor.",ko:"그녀가 편집장이야."}});
-W("football","명사","미식축구, 축구",1,{f:"footballs",e:{en:"We watched football all afternoon.",ko:"오후 내내 미식축구를 봤어."}});
+W("football","명사","미식축구, 축구",1,{f:"footballs",e:{en:"We watched football all afternoon.",ko:"오후 내내 축구(또는 미식축구)를 봤어."}});
 W("natural","형용사","자연스러운, 자연의",1,{e:{en:"Your English sounds very natural.",ko:"네 영어 정말 자연스러워."}});
 W("property","명사","재산, 부동산",1,{f:"properties",e:{en:"This is private property.",ko:"이곳은 사유지예요."}});
 W("vote","동사·명사","투표하다, 투표",1,{f:"votes voted voting",e:{en:"Did you vote yesterday?",ko:"어제 투표했어?"}});

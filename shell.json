@@ -1,5 +1,5 @@
 {
- "version": "jaejal-2026-12-11-content-review-v2",
+ "version": "jaejal-2026-12-11-content-review-v3",
  "files": {
   "./": "51ba48c076bd",
   "index.html": "51ba48c076bd",
@@ -17,13 +17,13 @@
   "js/grade.js": "7d5a8641304c",
   "content-goals.js": "7797e329b1a7",
   "content-vocab.js": "4812ee02b807",
-  "content-examples.js": "5e775297b71e",
+  "content-examples.js": "6af074898610",
   "content-climb.js": "bef6723c0c6d",
   "js/climb.js": "e65df758ca04",
   "js/dict.js": "32762c015517",
   "js/pron.js": "abd5d35d18da",
   "js/main.js": "f76c604fdbdd",
-  "content.js": "16410c187860",
+  "content.js": "3ded096b42f6",
   "content-abroad.js": "3194259e49aa",
   "audio/manifest.js": "ed435fe7f6f9",
   "js/abroad.js": "be974240ed07",
