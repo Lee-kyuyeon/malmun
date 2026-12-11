@@ -29,16 +29,21 @@ function diffView(best){
 /* ---------- WORDS: the learner's missed words → word notebook (frequency first, word parts for long words) ---------- */
 const FUNC_WORDS = new Set("i me my mine you your yours we our us he him his she her it its they them their a an the to of in on at for with and or but is am are was were be been being does did done have has had having will would can could should shall may might must this that these those there here what where when how who whom which why not no so up out about as by from if then than too very just let s ll d ve re t m into over under after before again all any some each every both more most less much many own same such only also yet still even now well get got gotten going gone came took made put say said see seen give know want need like one two three ten seven first oh hi hey yes please getting other off another myself yourself".split(" "));
 const WORD_FORM = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => WORD_FORM.set(f, w)));
+/* A spelling shared by multiple headwords cannot safely identify a sense in unrelated sentences. */
+const FORM_OWNERS = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => { if (!FORM_OWNERS.has(f)) FORM_OWNERS.set(f, new Set()); FORM_OWNERS.get(f).add(w.w); }));
+function unambiguousFormFor(t, w){ const owners = FORM_OWNERS.get(t); return !owners || owners.size === 1 && owners.has(w); }
+/* "lives" is also a form of "life"; keep the existing verb lookup until context-aware disambiguation is available. */
+if (WORDS.live) WORD_FORM.set("lives", WORDS.live);
 const BAND_KO = {1:"자주 씀 · 상위 1,000", 2:"꽤 씀 · 상위 3,000", 3:"가끔 씀"};
 function wordEntry(w){ return WORDS[w] || (S.wordCache||{})[w] || null; }
 function lookupTok(t){ t = t.replace(/'s$/,""); if (WORD_IGNORE.includes(t) || FUNC_WORDS.has(t)) return null; return WORD_FORM.get(t) || (S.wordCache||{})[t] || null; }
 /* words in the target the learner did not produce: content words only, most frequent first, then longest */
 function missedWords(answer, target, max=2){
-  const A = toks(answer), T = toks(target), r = lcs(A, T), out = [], unknown = [];
-  T.forEach((t,j) => { if (r.keepB.has(j)) return; const e = lookupTok(t);
+  const A = toks(answer), T = toks(target), r = lcs(A, T), out = [], unknown = [], ambiguous = [];
+  T.forEach((t,j) => { if (r.keepB.has(j)) return; const owners=FORM_OWNERS.get(t); if (owners && owners.size>1 && !FUNC_WORDS.has(t)) { if (!ambiguous.includes(t)) ambiguous.push(t); return; } const e = lookupTok(t);
     if (e) { if (!out.includes(e)) out.push(e); }
     else { const u = t.replace(/'s$/,""); if (u.length >= 4 && !FUNC_WORDS.has(u) && !WORD_IGNORE.includes(u) && !unknown.includes(u)) unknown.push(u); } });
-  return {known: out.sort((a,b)=>a.band-b.band || b.w.length-a.w.length).slice(0,max), unknown: unknown.slice(0,1)};
+  return {known: out.sort((a,b)=>a.band-b.band || b.w.length-a.w.length).slice(0,max), unknown: unknown.slice(0,1), ambiguous: ambiguous.slice(0,max)};
 }
 function hasWord(w){ return !!(S.words && S.words[w]); }
 function addWord(w, src, auto){
@@ -54,7 +59,7 @@ const SRC_CACHE = new Map();
 function srcFor(w){ const e = S.words && S.words[w]; if (e && e.src) return e.src;
   if (SRC_CACHE.has(w)) return SRC_CACHE.get(w);
   const entry = wordEntry(w); const forms = entry ? [entry.w, ...(entry.forms||[])] : [w];
-  const c = DECK.find(c => toks(c.en).some(t => forms.includes(t.replace(/'s$/,""))));
+  const c = DECK.find(c => toks(c.en).some(t => { t=t.replace(/'s$/,""); return forms.includes(t) && unambiguousFormFor(t,w); }));
   const r = c ? {en:c.en, ko:c.ko} : entry && entry.e ? {en:entry.e.en, ko:entry.e.ko} : null;
   SRC_CACHE.set(w, r); return r; }
 /* ---------- word ladder: meet → recognise → cloze in its sentence → recall from Korean → cloze in a new sentence → make my own sentence ----------
@@ -85,9 +90,9 @@ const CTX_CACHE = new Map();
 function contextsFor(w){
   if (CTX_CACHE.has(w)) return CTX_CACHE.get(w);
   const f = formsOf(w), has = en => toks(en).some(t => f.has(t.replace(/'s$/,""))), out = [], seen = new Set();
-  const add = (en, ko) => { const k = en.toLowerCase(); if (!seen.has(k) && has(en)) { seen.add(k); out.push({en, ko}); } };
-  const e = wordEntry(w); if (e && e.e) add(e.e.en, e.e.ko);
-  if (typeof EX2 !== "undefined" && EX2[w]) add(EX2[w].en, EX2[w].ko);
+  const add = (en, ko, own=false) => { const k = en.toLowerCase(); if (!seen.has(k) && has(en) && (own || toks(en).some(t=>{ t=t.replace(/'s$/,""); return f.has(t) && unambiguousFormFor(t,w); }))) { seen.add(k); out.push({en, ko}); } };
+  const e = wordEntry(w); if (e && e.e) add(e.e.en, e.e.ko, true);
+  if (typeof EX2 !== "undefined" && EX2[w]) add(EX2[w].en, EX2[w].ko, true);
   DECK.forEach(c => { if (out.length < 12) add(c.en, c.ko); });
   if (out.length < 4) Object.values(WORDS).forEach(x => { if (out.length < 8 && x.e && x.w !== w) add(x.e.en, x.e.ko); });
   CTX_CACHE.set(w, out); return out;
@@ -124,12 +129,25 @@ function goalDaily(){ const days = goalDays(); if (!days) return null;
   return Math.max(3, Math.min(40, Math.ceil(left / Math.max(1, Math.floor(days * .85))))); }
 /* the next words of the chosen course that are not in the notebook yet */
 function vocabNext(n){ const out = [];
-  for (const w of activeCourse().words) { if (out.length >= n) break; if (WORDS[w] && !(S.words && S.words[w])) out.push(w); } return out; }
+  const course=activeCourse();
+  const levelWords = course.id === "basic" ? new Set(DECK.filter(c=>c.lvl===myLevel()).flatMap(c=>toks(c.en)).map(lookupTok).filter(Boolean).map(e=>e.w)) : null;
+  const order = levelWords ? [...course.words.filter(w=>levelWords.has(w)),...course.words.filter(w=>!levelWords.has(w))] : course.words;
+  for (const w of order) { if (out.length >= n) break; if (WORDS[w] && !(S.words && S.words[w])) out.push(w); } return out; }
 function courseAdd(w){ S.words = S.words || {}; if (!S.words[w]) S.words[w] = {added:Date.now(), src:null, misses:0, auto:true, stage:0, course:true}; }
 function vocabProgress(){ const all = activeCourse().words.filter(w => WORDS[w]);
   const met = wordMet;
   const bands = []; for (let i = 0; i < all.length; i += 500) { const part = all.slice(i, i + 500); bands.push({from:i+1, to:i+part.length, met:part.filter(met).length, total:part.length}); }
   return {met: all.filter(met).length, total: all.length, bands}; }
+/* A shared spelling does not identify a meaning by itself. Let the learner choose in context. */
+function openWordFromText(token, src){
+  const owners = [...(FORM_OWNERS.get(token) || [])].map(w=>WORDS[w]).filter(Boolean);
+  if (owners.length < 2) { const entry=lookupTok(token); openWord(entry ? entry.w : token, src); return; }
+  openSheet("단어 뜻 고르기", inner=>{
+    inner.append(h("p",{class:"ctx"}, `‘${token}’은 여러 단어의 형태예요. 문맥에 맞는 뜻을 골라 주세요.`));
+    owners.forEach(entry=>inner.append(h("button",{class:"ghost",type:"button","data-word-choice":entry.w,onclick:()=>openWord(entry.w,src)},
+      h("b",{},entry.w), " · ", entry.ko)));
+  });
+}
 /* every content word in an English sentence can be tapped to open its card and save it */
 function tapText(en, src){
   const el = h("span",{class:"taptext"});
@@ -137,8 +155,9 @@ function tapText(en, src){
     if (!bare || bare.length < 2) { el.append(tok); return; }
     const e = lookupTok(bare); const unknown = !e && /^[a-z]{4,}$/.test(bare) && !FUNC_WORDS.has(bare) && !WORD_IGNORE.includes(bare);
     if (!e && !unknown) { el.append(tok); return; }
-    const w = e ? e.w : bare;
-    el.append(h("button",{class:"tw"+(hasWord(w)?" in":""),type:"button","data-w":w,"aria-label":`${tok} 단어 카드`,onclick:(ev)=>{ ev.stopPropagation(); sfx("tap"); openWord(w, src); }}, tok)); });
+    const w = e ? e.w : bare, owners=FORM_OWNERS.get(bare), multiple=owners && owners.size>1;
+    const saved=multiple ? [...owners].some(hasWord) : hasWord(w);
+    el.append(h("button",{class:"tw"+(saved?" in":""),type:"button","data-w":w,"aria-label":`${tok} ${multiple ? "뜻 고르기" : "단어 카드"}`,onclick:(ev)=>{ ev.stopPropagation(); sfx("tap"); openWordFromText(bare, src); }}, tok)); });
   return el;
 }
 function highlight(en, w){
@@ -168,10 +187,11 @@ function partsView(entry){
 /* chips under feedback: frequent words go straight into the notebook; rare ones wait for a tap */
 function wordChips(res, src){
   const wrap = h("div",{class:"wchips"});
-  if (!res.known.length && !(res.unknown.length && llm.engine)) return null;
+  if (!res.known.length && !(res.unknown.length && llm.engine) && !(res.ambiguous||[]).length) return null;
   let auto = 0;
   res.known.forEach(e => { if (e.band <= 2 && !hasWord(e.w)) { addWord(e.w, src, true); auto++; } else if (hasWord(e.w)) addWord(e.w, src, false);
     wrap.append(h("button",{class:"wchip",type:"button",onclick:()=>openWord(e.w, src)}, h("b",{}, e.w), e.ko, h("span",{class:"chip band"+e.band}, e.band===3 ? "담기" : "담음"))); });
+  (res.ambiguous||[]).forEach(t=>wrap.append(h("button",{class:"wchip",type:"button",onclick:()=>openWordFromText(t,src)}, h("b",{},t), "뜻 고르기")));
   if (llm.engine) res.unknown.forEach(u => wrap.append(h("button",{class:"wchip",type:"button",onclick:()=>openWord(u, src)}, h("b",{}, u), "뜻 보기")));
   return h("div",{style:"display:flex;flex-direction:column;gap:6px"}, h("div",{class:"ctx"}, auto ? `놓친 단어 · 자주 쓰는 ${auto}개를 단어장에 담았어` : "놓친 단어"), wrap);
 }

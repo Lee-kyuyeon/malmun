@@ -61,7 +61,7 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
   // 2) episode list: A1 learner sees the first episode open and A2+ ones locked
   { const { p, ctx } = await open({ level: 'A1' }, '#abroad');
     const st = await p.$$eval('[data-ep]', bs => bs.map(x => [x.dataset.ep, x.disabled]));
-    ok('ep_list', st.length === 6 && st[0][1] === false && st.find(x => x[0] === 'neighbor')[1] === true, st);
+    ok('ep_list', st.length === 9 && st[0][1] === false && st.find(x => x[0] === 'beginner-a1')[1] === false && st.find(x => x[0] === 'neighbor')[1] === true, st);
     await p.screenshot({ path: out + '/ab-list.png' });
     // 3) play episode 1: a wrong pick shows what went wrong; the first scene is then not "by ear"
     await p.click('[data-ep="arrive"]'); await p.waitForTimeout(200);
@@ -107,7 +107,14 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
   // 5) a B1 learner can start every episode up to B1 right away; B2 ones wait for the one before
   { const { p, ctx } = await open({ level: 'B1' }, '#abroad');
     const st = await p.evaluate(() => [...document.querySelectorAll('[data-ep]')].map((x, i) => [EPISODES[i].lvl, x.disabled]));
-    ok('level_unlocks', st.every(([l, d], i) => i === 0 || d === (l === 'B2')), st);
+    ok('level_unlocks', st.every(([l, d], i) => i === 0 || d === (l === 'B2' || l === 'C1')), st);
+    const recommendations=[];
+    for (const level of ['A1','A2','B1','B2','C1']) { await p.evaluate(l=>{S.level=l;route();},level);recommendations.push([level,await p.locator('#app > .cta.alt').first().innerText()]); }
+    ok('common_level_listening_recommendations',recommendations.every(([level,text])=>text.includes(level+' 기준 추천 · '+level)),recommendations);
+    await p.evaluate(()=>{S.level='A1';route();});
+    await p.locator('#app > .cta.alt').first().click();
+    ok('beginner_recommended_starts',await p.evaluate(()=>abroad && abroad.e.id==='beginner-a1'));
+    await scene(p,0);
     await ctx.close(); }
 
   // A failed clip permits progress without earning a listening result.

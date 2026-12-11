@@ -103,7 +103,7 @@ const EPISODES = [
      ["Pick up the box from Riley's apartment", "Riley 집에 갔더니 '거기 없다니까' 한다. 택배는 우편실에 있다."],
      ["Wait at the manager's office before six", "6시까지 관리실 앞에서 기다렸다. 아무도 오지 않았다."],
      ["Ask Riley to unlock the bike storage", "자전거 보관소는 우편실 위치를 설명하려고 꺼낸 말이었다."]],
-    tip:"supposedly = 원칙상은 그렇다지만 실제로는 아니다. 'I'd just ~'는 부드러운 권유예요."},
+    tip:"supposedly = 알려진 바로는, 사실인지는 확실하지 않다는 뉘앙스도 있어요. 'I'd just ~'는 부드러운 권유예요."},
    {place:"현관", ctx:"택배 얘기가 끝나자 Riley가 안쪽을 향해 소리친다.",
     lines:[{who:"riley", en:"Oh, also! We're doing a little rooftop thing on Saturday. It was gonna be at five, but Sam's stuck at work, so we pushed it back. Sam, what did we say, seven?", ko:"아, 그리고! 토요일에 옥상에서 작게 모여. 원래 5시였는데 Sam이 일이 늦게 끝나서 미뤘어. Sam, 몇 시로 했지, 7시?"},
      {who:"sam", en:"Seven-thirty. But, like, nobody ever shows up on time anyway, so honestly just come by whenever after eight, that's when it actually gets going.", ko:"7시 반. 근데 어차피 아무도 제시간에 안 와. 그러니까 솔직히 8시 넘어서 아무 때나 와. 그때부터 제대로 시작하거든."}],
@@ -144,7 +144,7 @@ const EPISODES = [
    {place:"약국 상담 창구", ctx:"다른 약은 없다고 했다. 약사가 상자에 스티커를 붙이며 설명한다.",
     lines:[{who:"pharm", en:"Great. So it's one tablet every twelve hours, so twice a day, with food, not on an empty stomach, it'll tear up your stomach otherwise. And try not to take the second one too late, like, after six or seven, 'cause it'll keep you up. It's basically like drinking three espressos.", ko:"좋아요. 열두 시간마다 한 알, 그러니까 하루 두 번, 음식이랑 같이요. 빈속엔 안 돼요, 위가 상해요. 그리고 두 번째 알은 너무 늦게, 그러니까 6~7시 이후엔 먹지 마세요. 잠이 안 와요. 에스프레소 세 잔 마신 거랑 비슷해요."}],
     q:"약 먹는 방법으로 알맞은 것은?", keys:["empty stomach","keep you up"],
-    opts:[["Two doses a day after eating, the second by early evening", true],
+    opts:[["Two doses a day with food, the second by early evening", true],
      ["One dose before breakfast on an empty stomach", "빈속에 먹었더니 하루 종일 속이 쓰렸다."],
      ["Three doses spread evenly through the day", "세 번은 에스프레소 비유에서 나온 숫자였다."],
      ["Two doses, the second at bedtime to help sleep", "자기 전에 먹었더니 새벽 4시까지 눈이 말똥말똥하다."]],
@@ -158,7 +158,7 @@ const EPISODES = [
      ["$9.25", "그건 두 번째 상자의 할인된 값일 뿐이다."]],
     tip:"twenty-seven seventy-five = 27.75. 숫자 여러 개가 연달아 나올 때는 for both(둘 합쳐서) 뒤의 숫자가 답이에요."},
    {place:"계산대", ctx:"보험 카드를 내밀었다. 직원이 화면을 보며 미간을 찌푸린다.",
-    lines:[{who:"tech", en:"Hmm, so it's saying your plan isn't active till the first of the month, so today you'd be paying the cash price. You can submit the receipt afterwards, but honestly, for something this cheap, it's barely worth the paperwork.", ko:"음, 보험이 다음 달 1일부터 적용된다고 나오네요. 그래서 오늘은 일반 가격으로 내셔야 해요. 나중에 영수증으로 청구할 수는 있는데, 솔직히 이렇게 싼 건 서류 작업할 가치도 거의 없어요."}],
+    lines:[{who:"tech", en:"Hmm, so it's saying your plan isn't active till the first of the month, so today you'd be paying the cash price. You can submit the receipt afterwards, but honestly, for something this cheap, it's barely worth the paperwork.", ko:"음, 보험이 1일부터 적용된다고 나오네요. 그래서 오늘은 일반 가격으로 내셔야 해요. 나중에 영수증으로 청구할 수는 있는데, 솔직히 이렇게 싼 건 서류 작업할 가치도 거의 없어요."}],
     q:"직원이 넌지시 하는 말은?", keys:["barely worth","paperwork"],
     opts:[["Claiming the money back probably isn't worth the effort", true],
      ["The insurance will cover today's purchase", "보험 적용을 우겼다가 뒤에 선 줄이 길어졌다. 아직 적용 전이다."],
@@ -217,7 +217,7 @@ const EPISODES = [
      ["11:30, fourth floor", "시간은 맞았지만 4층은 옛날 배치였다. Marcus의 정정을 놓쳤다."]],
     tip:"half eleven = 11시 30분(영국식, 10시 반 아님). 마지막에 Marcus가 층을 바로잡고 Olivia가 인정해요."},
    {place:"자리 배정", ctx:"자리를 안내받았다. Olivia가 출입 관련 이야기를 한다.",
-    lines:[{who:"olivia", en:"Your laptop should turn up by lunch. Your badge, though, won't be ready till Thursday, so until then you can't actually get in on your own. Just text Marcus when you're downstairs. He's normally in by half eight, aren't you?", ko:"노트북은 점심 전에 올 거예요. 근데 출입증은 목요일에야 나와서 그때까진 혼자 못 들어와요. 아래 도착하면 Marcus한테 문자해요. 보통 8시 반이면 와 있죠?"},
+    lines:[{who:"olivia", en:"Your laptop should turn up by lunch. Your badge, though, won't be ready till Thursday, so until then you can't actually get in on your own. Just text Marcus when you're downstairs. He's normally in by half eight, aren't you?", ko:"노트북은 점심쯤까지 올 거예요. 근데 출입증은 목요일에야 나와서 그때까진 혼자 못 들어와요. 아래 도착하면 Marcus한테 문자해요. 보통 8시 반이면 와 있죠?"},
      {who:"marcus", en:"Ehh, nine. Ish. Text me at, like, quarter to and I'll come down and grab you.", ko:"음, 9시. 쯤. 한 8시 45분쯤 문자 주면 내려가서 데리고 올게요."}],
     q:"목요일 전까지 아침 출근은 어떻게?", keys:["on your own","quarter to"],
     opts:[["Text Marcus around 8:45 and wait for him to come down", true],
@@ -251,3 +251,21 @@ const EPISODES = [
     tip:"pull forward = 앞당기다(반대는 push back). that's on you two = 너희 둘 책임이다. 'Not you, obviously'를 놓치면 안 돼요."}
   ]}
 ];
+/* 짧은 초급 듣기: 기존 녹음된 표현을 사용한다. 기존 해외살이 순서와 기록 ID는 유지한다. */
+EPISODES.push(
+ {id:"beginner-a1",t:"짧게 듣고 답하기",d:"카페와 일상에서 짧은 질문 알아듣기",lvl:"A1",cast:{partner:{name:"상대방",v:"af_heart"}},scenes:[
+  {place:"카페",ctx:"음료를 고르고 있어요.",lines:[{who:"partner",en:"Hot or iced?",ko:"따뜻한 거요, 아이스요?"}],q:"무엇을 묻고 있나요?",keys:["hot","iced"],opts:[["따뜻한 음료와 아이스 음료 중 무엇을 원하는지",true],["어디에 사는지","음료의 온도를 묻고 있어요."],["몇 시에 만나는지","시간이 아니라 음료를 묻고 있어요."]],tip:"hot은 따뜻한, iced는 차가운 음료를 뜻해요."},
+  {place:"카페",ctx:"주문한 음료를 받을 차례예요.",lines:[{who:"partner",en:"For here or to go?",ko:"드시고 가세요, 포장하세요?"}],q:"무엇을 묻고 있나요?",keys:["here","to go"],opts:[["매장에서 마실지 가져갈지",true],["커피가 맛있는지","먹는 장소를 물었어요."],["버스가 언제 오는지","버스에 대한 질문은 아니에요."]],tip:"for here는 매장에서, to go는 포장이에요."},
+  {place:"처음 만난 자리",ctx:"새로 만난 사람과 인사해요.",lines:[{who:"partner",en:"Where are you from?",ko:"어디서 왔어요?"}],q:"상대가 알고 싶은 것은 무엇인가요?",keys:["where","from"],opts:[["어디에서 왔는지",true],["무엇을 주문할지","출신이나 온 곳을 물었어요."],["몇 시에 출발하는지","시간을 묻지는 않았어요."]],tip:"Where are you from?은 어디서 왔는지 묻는 말이에요."}
+ ]},
+ {id:"beginner-a2",t:"질문 듣고 뜻 고르기",d:"약속과 이동에 관한 질문 이해하기",lvl:"A2",cast:{partner:{name:"상대방",v:"af_heart"}},scenes:[
+  {place:"친구와 대화",ctx:"친구가 근황을 물어요.",lines:[{who:"partner",en:"How was your weekend?",ko:"주말 어땠어?"}],q:"친구는 무엇을 묻나요?",keys:["weekend"],opts:[["주말이 어땠는지",true],["어디에 주차했는지","주말에 대해 물었어요."],["오늘 몇 시에 자는지","지난 주말을 물었어요."]],tip:"How was your weekend?은 지난 주말을 묻는 질문이에요."},
+  {place:"길 찾기",ctx:"친구가 목적지까지 가는 방법을 묻습니다.",lines:[{who:"partner",en:"Is it within walking distance?",ko:"걸어갈 수 있는 거리인가요?"}],q:"친구가 확인하려는 것은?",keys:["walking distance"],opts:[["걸어갈 수 있는 거리인지",true],["택시가 비싼지","도보로 갈 수 있는지 묻고 있어요."],["음식점이 열었는지","이동 거리에 대한 질문이에요."]],tip:"within walking distance는 걸어갈 수 있는 거리라는 뜻이에요."},
+  {place:"식당",ctx:"주문할 때 직원에게 묻는 말을 들었어요.",lines:[{who:"partner",en:"Can I pay by card?",ko:"카드로 계산해도 돼요?"}],q:"무엇을 묻는 말인가요?",keys:["pay","card"],opts:[["카드로 결제할 수 있는지",true],["메뉴를 바꿀 수 있는지","결제 방법을 물었어요."],["음식을 포장할 수 있는지","카드 결제에 관한 질문이에요."]],tip:"pay by card는 카드로 결제하다는 뜻이에요."}
+ ]},
+ {id:"advanced-c1",t:"회의에서 숨은 뜻 듣기",d:"완곡한 반론과 일정 제안 이해하기",lvl:"C1",cast:{partner:{name:"동료",v:"af_heart"}},scenes:[
+  {place:"회의",ctx:"동료가 제안에 의견을 덧붙입니다.",lines:[{who:"partner",en:"I'd like to push back on that a little, if I may.",ko:"괜찮다면 그 부분에 조금 반론을 제기하고 싶어요."}],q:"동료의 의도는 무엇인가요?",keys:["push back"],opts:[["정중하게 반대 의견을 말하려 한다",true],["제안에 완전히 동의한다","push back은 반론을 제기하는 표현이에요."],["회의를 취소한다","회의 취소가 아니라 의견에 대한 반응이에요."]],tip:"push back은 의견에 반론을 제기한다는 뜻이에요."},
+  {place:"회의",ctx:"팀이 계획에 대해 이야기하고 있습니다.",lines:[{who:"partner",en:"To be perfectly honest, the timeline seems a bit ambitious.",ko:"아주 솔직히 말하면 일정이 좀 무리해 보여요."}],q:"동료가 우려하는 것은?",keys:["timeline","ambitious"],opts:[["일정이 지나치게 빠듯할 수 있다",true],["팀이 너무 일찍 끝낼 것이다","일정이 무리일 수 있다는 우려예요."],["일정이 이미 연기됐다","일정을 평가하고 있을 뿐 변경을 발표하지는 않았어요."]],tip:"ambitious는 여기서 달성하기 빠듯하다는 뉘앙스예요."},
+  {place:"회의",ctx:"논의를 마무리하기 전 동료가 말합니다.",lines:[{who:"partner",en:"I'm keen to hear what others think before we commit.",ko:"확정하기 전에 다른 분들 생각을 꼭 듣고 싶어요."}],q:"동료는 언제 다른 의견을 듣고 싶어 하나요?",keys:["before we commit"],opts:[["결정을 확정하기 전에",true],["결정을 이미 실행한 뒤에","before we commit은 확정하기 전이에요."],["다음 해까지 미루고 나서","다른 의견을 먼저 듣자는 말이에요."]],tip:"before we commit은 결정을 확정하기 전이라는 뜻이에요."}
+ ]}
+);

@@ -23,7 +23,7 @@ function route(){
     if (current === v && !inSession()) flushCelebration();
   }, 450);
 }
-window.addEventListener("hashchange", () => { stopDict(); session = null; if (talk) talk.active = false; route(); });
+window.addEventListener("hashchange", () => { stopDict(); session = null; if (talk) talk.active = false; if (location.hash !== "#talk") recommendedTalkNext = null; route(); });
 const MASCOT_NAME = "앵두";
 const ringSvg = (pct, size=96, stroke=9, color="var(--mint)") => { const r = size/2 - stroke/2 - 1, C = 2*Math.PI*r;
   return `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--sunk)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.max(0,Math.min(1,pct)))}"/></svg>`; };

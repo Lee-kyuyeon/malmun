@@ -140,25 +140,28 @@ function viewExplore(app){
     h("div",{}, h("b",{},title), h("span",{},description)), h("span",{class:"arrow","aria-hidden":"true"},"→"))));
 }
 function viewCourse(app){
-  const {units} = buildCurriculum();
+  const curriculum = buildCurriculum(), {units} = curriculum, recommended = nextRotationUnit(curriculum);
   const head = h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"내 코스"), h("h1",{class:"title"},"연습할 단원 살펴보기")), h("span",{class:"lvl-badge"}, myLevel()));
   app.append(head);
   app.append(h("p",{class:"muted"}, S.placement ? `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 아래 단원도 언제든 복습할 수 있어요.` : `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 실력 진단으로 시작 수준을 추천받을 수도 있어요.`),
     h("div",{class:"row"}, h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#placement"; }}, S.placement ? "실력 다시 진단" : "실력 진단하기")));
-  { const cu = currentUnit(), ready = speakReady(cu);
+  { const cu = recommended, ready = speakReady(cu);
     app.append(h("button",{class:"cta alt","data-open":"speak",type:"button",onclick:()=>{ speakUnitNext = cu.id; location.hash = "#speak"; }},
       h("div",{}, h("b",{},"30초 말하기"), h("span",{}, ready ? `${cu.lvl} · ${cu.tag} 표현으로 길게 답해 보기` : `이 단원 표현 ${SPEAK_MIN_LEARNED}개를 익히면 열려요 (지금 ${learnedIn(cu).length}개)`)), h("span",{class:"arrow","aria-hidden":"true"},"→"))); }
   LEVELS.forEach(L => {
     const us = units.filter(u=>u.lvl===L); if (!us.length) return;
     /* a level with nothing left to do (all skipped or finished) folds away so the current unit is near the top */
-    const settled = us.every(u => u.status === "skipped" || u.status === "done");
+    const settled = us.every(u => u.status === "skipped" || u.status === "done") && !us.some(u=>u.id===recommended.id && u.cards.some(id=>!S.cards[id]));
     const head = h("div",{class:"lvl-h"}, h("b",{}, `${L} ${LEVEL_KO[L]}`), h("span",{}, settled ? `${us.filter(u=>u.status==="done").length ? "완료·" : ""}건너뜀 ${us.length}단원 · 눌러서 펼치기` : LEVEL_CAN[L]));
     const sec = settled ? h("details",{class:"lvl-sec folded"}, h("summary",{}, head)) : h("section",{class:"lvl-sec"}, head);
     us.forEach((u,i) => {
-      const label = {done:"완료", now:"지금", skipped:"건너뜀", open:"진행 중", next:"예정"}[u.status];
-      const btn = h("button",{class:"pu press "+u.status,type:"button","aria-label":`${u.lvl} ${u.tag} 단원, ${unitPurpose(u.tag)}, ${label}, ${u.done}/${u.total}`,onclick:()=>{ S.focusUnit = u.id; save(); sfx("tap"); location.hash="#learn"; }},
+      const label = u.id===recommended.id ? (u.complete ? "완료 · 남은 표현 추천" : "다음 추천") : {done:"완료", now:"진행 중", skipped:"건너뜀", open:"진행 중", next:"예정"}[u.status];
+      const task=sceneForUnit(u.id), taskLabel = u.completedTask ? "상황 연습 완료" : task && task.cards.every(id=>S.cards[id]) ? "상황 연습 가능" : "상황 연습 전 표현 익히기";
+      const btn = h("button",{class:"pu press "+u.status,type:"button","aria-label":`${u.lvl} ${u.tag} 단원, ${unitPurpose(u.tag)}, ${label}, ${u.done}/${u.total}`,onclick:()=>{ const go=()=>{ S.focusUnit = u.id; save(); sfx("tap"); location.hash="#learn"; };
+        const unseen=u.cards.some(id=>!S.cards[id]), left=NEW_PER_DAY-(S.newDay===dayKey()?S.newCount:0);
+        if (!unseen || left<=0) { openSheet("이번 단원 학습",inner=>inner.append(h("p",{class:"ctx"},!unseen ? "이 단원의 새 표현을 모두 만났어요. 복습과 상황 연습을 진행해요." : "오늘 새 표현 분량을 채웠어요. 이번에는 복습을 진행해요."),h("button",{class:"primary",type:"button",onclick:()=>{closeSheet();go();}},"계속하기"),h("button",{class:"ghost",type:"button",onclick:closeSheet},"다른 단원 보기"))); return; } go(); }},
         h("span",{class:"st"}, u.status==="now" ? mascot(36) : u.status==="done" ? "✓" : String(i+1)),
-        h("span",{style:"min-width:0"}, h("div",{class:"tg"}, u.tag), h("div",{class:"unit-purpose"},(sceneForUnit(u.id)||{}).goal || unitPurpose(u.tag)), h("div",{class:"sb"}, `${label} · ${u.done}/${u.total} 입에 붙음`+(u.hasTask ? (u.completedTask ? " · 상황 연습 완료" : " · 상황 연습 가능") : " · 기존 표현 과정")), h("div",{class:"bar"}, h("i",{style:`width:${Math.round(u.done/u.total*100)}%`}))),
+        h("span",{style:"min-width:0"}, h("div",{class:"tg"}, u.tag), h("div",{class:"unit-purpose"},(task||{}).goal || unitPurpose(u.tag)), h("div",{class:"sb"}, `${label} · ${u.done}/${u.total} 입에 붙음`+(u.hasTask ? " · "+taskLabel : " · 기존 표현 과정")), h("div",{class:"bar"}, h("i",{style:`width:${Math.round(u.done/u.total*100)}%`}))),
         h("span",{class:"mono muted","aria-hidden":"true"},"→"));
       sec.append(btn);
     });
@@ -249,6 +252,7 @@ function viewWords(app){
   /* vocabulary course: frequency-ranked words, met so far, in bands of 500 */
   { const vp = vocabProgress(), c = activeCourse(), dd = goalDays(); if (vp.total) app.append(h("section",{class:"card-s",id:"vocab-course"},
       h("div",{class:"row",style:"justify-content:space-between;align-items:center"}, h("h2",{class:"sec-h"}, c.t), h("span",{class:"chip"}, `${vp.met.toLocaleString()}/${vp.total.toLocaleString()}`)),
+      c.id === "basic" ? h("p",{class:"ctx"},`${myLevel()} 표현에 등장하는 단어를 먼저 추천해요. 단어의 공식 수준 판정은 아니에요.`) : "",
       h("p",{class:"ctx",style:"margin-top:-6px"}, dd ? `시험까지 D-${dd} · 남은 단어를 맞추려면 하루 ${wordsPerDay()}개씩. 아는 단어는 '이미 알아요'로 넘겨요.` : `${c.d} · 하루 ${wordsPerDay()}개씩. 아는 단어는 '이미 알아요'로 넘겨요.`),
       h("button",{class:"ghost sm",type:"button","data-open":"course-pick",onclick:openCoursePicker}, "단어장 바꾸기 · 시험 날짜"),
       h("div",{class:"stagebars"}, ...vp.bands.map(b => h("div",{class:"hbar"}, h("span",{style:"font-size:12px"}, `${b.from}~${b.to}`), h("span",{class:"t"}, h("i",{style:`width:${b.met/b.total*100}%`})), h("span",{class:"v"}, `${b.met}`)))),

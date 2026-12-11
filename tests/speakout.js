@@ -41,6 +41,10 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   await p.click('.actionbar button:has-text("확인")'); await p.waitForTimeout(800);
   const fb2 = await p.evaluate(() => document.querySelector('.fb')?.textContent || '');
   ok('ai_feedback', fb2.includes('더 자연스러워') && fb2.includes('잘한 점') && fb2.includes('다음엔'), fb2.slice(0, 120));
+  await p.click('.fb button[data-w="americano"]');
+  const source = await p.evaluate(() => document.querySelector('.sheet')?.textContent || '');
+  ok('ai_word_source_is_feedback', source.includes('Could I get an iced americano, please? I come here a lot because it is close to my office.'), source);
+  await p.evaluate(() => closeSheet());
   await p.evaluate(() => { llm.engine = null; });
 
   // session placement: once a day at the end of the 5-minute session
@@ -51,6 +55,8 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   await p.evaluate(() => { location.hash = '#me'; }); await p.waitForTimeout(600); await p.evaluate(() => closeSheet());
   ok('me_growth', !!(await p.$('#speak-growth .spark i')));
   ok('no_overflow', !(await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)));
+  const beginner = await p.evaluate(() => { S.level='A1';const u=unitById('A1·카페·식당');u.cards.slice(0,6).forEach(id=>S.cards[id]={due:Date.now()+86400000,s:5,d:5,reps:2,lapses:0,last:Date.now()});session={steps:[{type:'speakout',id:u.id}],i:0,combo:0,xp:0,right:0,total:0,misses:{},retried:new Set(),started:Date.now(),done:false};renderStep();return {targets:document.querySelectorAll('.speak-targets .st').length,text:document.querySelector('.task').textContent}; });
+  ok('beginner_short_answer',beginner.targets===2 && beginner.text.includes('짧은 문장으로 말해 볼래?'),beginner);
   await b.close();
   console.log(JSON.stringify({ R, errs, fails: Object.values(R).filter(v => v !== 'PASS').length }, null, 1));
 })();

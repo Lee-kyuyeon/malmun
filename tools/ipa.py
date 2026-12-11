@@ -17,7 +17,8 @@ P_L B_L K_L G_L F_L S_L P_R B_R T_R D_R K_R G_R F_R TH_R SH_R T_W D_W K_W G_W S_
 S_P S_T S_K S_M S_N S_P_R S_T_R S_K_R S_P_L S_K_W S_K_Y P_Y B_Y K_Y F_Y V_Y M_Y HH_Y G_Y S_P_Y""".split())
 # part-of-speech or common-usage choices where CMU lists another reading first
 OVERRIDES = {"address":"/ˈædres/","elaborate":"/ɪˈlæbəˌreɪt/","perfect":"/ˈpɜrfɪkt/","read":"/rid/","refund":"/ˈrifʌnd/","upgrade":"/ˈʌpɡreɪd/",
-  "lead":"/lid/","transfer":"/trænsˈfɜr/","close":"/kloʊz/","discount":"/ˈdɪskaʊnt/","update":"/ʌpˈdeɪt/","detour":"/ˈditʊr/","essay":"/ˈeseɪ/",
+  "accent":"/ˈækˌsent/","impact":"/ˈɪmpækt/","subject":"/ˈsʌbdʒɪkt/","combine":"/kəmˈbaɪn/","transport":"/ˈtrænspɔrt/","recall":"/rɪˈkɔl/","converse":"/kənˈvɜrs/","sunscreen":"/ˈsʌnskrin/","addict":"/ˈæˌdɪkt/","convert":"/kənˈvɜrt/","convict":"/kənˈvɪkt/","exploit":"/ˌekˈsplɔɪt/","coordinate":"/koʊˈɔrdəˌneɪt/",
+  "lead":"/lid/","wind":"/wɪnd/","transfer":"/trænsˈfɜr/","close":"/kloʊz/","discount":"/ˈdɪskaʊnt/","update":"/ʌpˈdeɪt/","detour":"/ˈditʊr/","essay":"/ˈeseɪ/",
   "schedule":"/ˈskedʒul/","tomorrow":"/təˈmɑroʊ/","friday":"/ˈfraɪdeɪ/","minute":"/ˈmɪnɪt/","declutter":"/diˈklʌtər/","doomscrolling":"/ˈdumˌskroʊlɪŋ/",
   "live":"/lɪv/","excuse":"/ɪkˈskjuz/","use":"/juz/","tv":"/ˌtiˈvi/","pdf":"/ˌpidiˈef/","dm":"/ˌdiˈem/","sim":"/sɪm/","decaf":"/ˈdiˌkæf/",
   "takeout":"/ˈteɪˌkaʊt/","usually":"/ˈjuʒuəli/","relationship":"/rɪˈleɪʃənˌʃɪp/","sugarcoat":"/ˈʃʊɡərˌkoʊt/","latte":"/ˈlɑteɪ/","record":"/ˈrekərd/","object":"/əbˈdʒekt/","tear":"/tɪr/","wound":"/wund/","conduct":"/kənˈdʌkt/","separate":"/ˈsepərət/","associate":"/əˈsoʊʃiˌeɪt/","survey":"/ˈsɜrveɪ/","combat":"/kəmˈbæt/","outweigh":"/aʊtˈweɪ/","understated":"/ˌʌndərˈsteɪtɪd/","knockoff":"/ˈnɑkˌɔf/","prevention":"/prɪˈvenʃən/","unfollow":"/ʌnˈfɑloʊ/","incredibly":"/ɪnˈkredəbli/","clickbait":"/ˈklɪkˌbeɪt/","livestream":"/ˈlaɪvˌstrim/","selfie":"/ˈselfi/","overshare":"/ˌoʊvərˈʃer/",

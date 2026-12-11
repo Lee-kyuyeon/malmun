@@ -193,7 +193,7 @@ const SCENE_LESSONS = {
   "A2·감정·의견": {id:"A2·감정·의견",goal:"시험에 대한 걱정을 말하고 상대에게 공감하기",cards:["c33","x19dlcnu","x1bx2hi9"],turns:[
     {en:"How do you feel about tomorrow?",ko:"내일이 어떨 것 같아?",answer:"To be honest, I'm a bit nervous.",wrong:["The printer isn't working.","I have a reservation."]},
     {en:"What are you nervous about?",ko:"무엇 때문에 긴장돼?",answer:"I'm worried about the test.",wrong:["Can I have a window seat?","I'd like to check out."]},
-    {en:"My exam didn't go well either.",ko:"내 시험도 잘 안 됐어.",answer:"I'm sorry to hear that.",wrong:["I'll have an iced coffee.","The beach is nearby."]}
+    {en:"I didn't do well on my last test.",ko:"나는 지난 시험을 잘 못 봤어.",answer:"I'm sorry to hear that.",wrong:["I'll have an iced coffee.","The beach is nearby."]}
   ]},
   "B1·감정·의견": {id:"B1·감정·의견",goal:"선호를 말하고 제안에 동의하기",cards:["x1ignu36","c31","c35"],turns:[
     {en:"Which option do you prefer?",ko:"어느 쪽이 더 좋아?",answer:"Personally, I prefer the first one.",wrong:["My flight was delayed.","The room key doesn't work."]},
@@ -288,7 +288,7 @@ const SCENE_LESSONS = {
   "A2·카페·식당": {id:"A2·카페·식당",goal:"음료 옵션을 바꾸고 계산을 요청하기",cards:["x1sbcod7","c72","c04"],turns:[
     {en:"How would you like your coffee?",ko:"커피는 어떻게 해 드릴까요?",answer:"Can I get that with oat milk?",wrong:["Where is the station?","It's next to the bank."]},
     {en:"Anything else for your drink?",ko:"음료에 대해 더 요청하실 게 있나요?",answer:"Can I get it without ice?",wrong:["I'm waiting for the bus.","I live in Seoul."]},
-    {en:"Is there anything else I can get you?",ko:"더 필요한 것 있으세요?",answer:"Could I get the check, please?",wrong:["I went there yesterday.","The train is late."]}
+    {en:"You've finished your meal. Is there anything else I can get you?",ko:"식사를 마치셨네요. 더 필요한 것 있으세요?",answer:"Could I get the check, please?",wrong:["I went there yesterday.","The train is late."]}
   ]},
   "B1·카페·식당": {id:"B1·카페·식당",goal:"식사 조건을 알리고 계산 방법을 요청하기",cards:["c75","xkgaqg9","c76"],turns:[
     {en:"Do you have any food allergies?",ko:"음식 알레르기가 있으세요?",answer:"I'm allergic to peanuts.",wrong:["I missed the train.","My office is upstairs."]},
@@ -962,6 +962,7 @@ function viewHome(app){
       h("p",{class:"ctx"}, sessionDone ? "기본 학습 1회 완료! 추가 연습은 자유롭게 골라요." : "한 번의 학습을 내 속도에 맞춰 진행해요.")),
       h("span",{class:"chip"+(sessionDone ? " ok" : "")}, sessionDone ? "학습 완료" : "기본 학습 1회")),
     h("div",{class:"learning-focus"}, h("span",{}, pending ? "이어서 할 학습" : "코스에서 익히는 것"), h("b",{}, focusTitle), h("p",{}, focusDescription),
+      !pending && homeLesson && !unit.completedTask && homeLesson.cards.filter(id=>!S.cards[id]).length>sessionNew ? h("small",{},"상황 연습에 필요한 표현을 먼저 익힌 뒤 상황 연습을 진행해요.") : "",
       !pending ? h("small",{}, "이전 표현의 복습과 다른 단원 표현이 함께 나올 수 있어요.") : ""),
     h("button",{class:"cta",type:"button",onclick:()=>{ sfx("tap"); resumeSessionNext = !!pending; location.hash="#learn"; }},
       h("div",{}, h("b",{}, pending ? (pending.i >= pending.steps.length ? "학습 결과 보기" : `${pending.i+1}/${pending.steps.length}부터 이어하기`) : sessionDone ? "한 번 더 연습하기" : S.sessions ? "오늘 학습 시작하기" : "첫 학습 시작하기"),
@@ -1000,23 +1001,23 @@ function viewHome(app){
    or the unit's role-play when listening was done more recently and this browser can run the AI */
 function nextPracticeCard(){
   const eps = (S.ear && S.ear.eps) || {}, lastListen = Math.max(0, ...Object.values(eps).map(r=>r.t||0));
-  const ep = EPISODES.find((e,i) => epUnlocked(i) && !eps[e.id]);
-  const u = currentUnit(), aiOk = "gpu" in navigator && llm.gpu !== null;
+  const ep = EPISODES.map((e,i)=>({e,i})).filter(({e,i})=>epUnlocked(i) && !eps[e.id] && LEVELS.indexOf(e.lvl)<=LEVELS.indexOf(myLevel())).sort((a,b)=>LEVELS.indexOf(b.e.lvl)-LEVELS.indexOf(a.e.lvl))[0]?.e;
+  const u = nextRotationUnit(buildCurriculum()), aiOk = "gpu" in navigator && llm.gpu !== null;
   const talkFirst = aiOk && (!ep || lastListen > (S.lastTalkT||0));
   const card = (mode, b, sub, go) => h("button",{class:"cta alt next-practice","data-cta":mode,onclick:()=>{ sfx("tap"); S.practiceMode = mode; save(); go(); }},
     h("div",{}, h("small",{class:"np-k"}, mode === "listen" ? "선택 · 듣기 연습" : "선택 · 말하기 연습"), h("b",{}, b), h("span",{}, sub)), h("span",{class:"arrow","aria-hidden":"true"},"→"));
   if (!talkFirst && ep) { const i = EPISODES.indexOf(ep), er = earRate();
-    return card("listen", `해외살이 Day ${i+1} · ${ep.t}`, er==null ? "자막 없이 듣고, 들은 대로 움직여 봐요" : `처음 듣기 ${er}% · 자막 없이 듣고 움직이기`, () => { location.hash = "#abroad"; }); }
-  if (talkFirst && u.scen) return card("talk", `AI 상황극 · ${u.scen.t}`, `${u.tag} 단원에서 배운 표현을 말로 써 보기`, () => { location.hash = "#talk"; });
+    return card("listen", ep.id.startsWith("beginner-") || ep.id === "advanced-c1" ? `${ep.lvl} 듣기 · ${ep.t}` : `해외살이 Day ${i+1} · ${ep.t}`, er==null ? "자막 없이 듣고, 들은 대로 움직여 봐요" : `처음 듣기 ${er}% · 자막 없이 듣고 움직이기`, () => { location.hash = "#abroad"; }); }
+  if (talkFirst && u.scen) return card("talk", "AI 상황극 고르기", `${myLevel()} 수준의 상황부터 살펴보고 말로 연습하기`, () => { location.hash = "#talk"; });
   return card("listen", "앵두와 해외살이", "다시 들으면 처음보다 훨씬 잘 들려요", () => { location.hash = "#abroad"; });
 }
 
 /* ---------- LEARN: build a 5-minute interleaved session ---------- */
 /* Rotation is advanced only after a completed automatic session introduced new expressions. */
 function nextRotationUnit(curriculum){
-  const level = myLevel(), candidates = curriculum.units.filter(u=>u.lvl===level && !u.complete && (u.cards.some(id=>!S.cards[id]) || (u.hasTask && u.expressionComplete && !u.completedTask)));
-  if (!candidates.length) return curriculum.units[curriculum.cur];
+  const level = myLevel(), candidates = curriculum.units.filter(u=>u.lvl===level && (u.cards.some(id=>!S.cards[id]) || (!u.complete && u.hasTask && u.expressionComplete && !u.completedTask)));
   const last = S.rotation && S.rotation[level];
+  if (!candidates.length) return curriculum.units.find(u=>u.lvl===level && u.id===last) || curriculum.units.find(u=>u.lvl===level) || curriculum.units[curriculum.cur];
   const i = candidates.findIndex(u=>u.id===last);
   return candidates[(i+1)%candidates.length];
 }
@@ -1027,8 +1028,6 @@ function sessionNewPool(curriculum, from){
 function buildSession(){
   const k = dayKey(); if (S.newDay !== k) { S.newDay = k; S.newCount = 0; }
   const maxCards = goal() <= 10 ? 2 : goal() <= 30 ? 4 : 10;
-  const due = dueList().slice(0, Math.min(8, maxCards));
-  const newBudget = Math.max(0, Math.min(NEW_PER_DAY - S.newCount, maxCards - due.length));
   /* new chunks come from the chosen/current unit, then the following units, then the learner's own saved chunks */
   const cur = buildCurriculum(); let from = cur.units.indexOf(nextRotationUnit(cur)), selectedManually = false;
   if (S.focusUnit) { const fi = cur.units.findIndex(u=>u.id===S.focusUnit); if (fi > -1) { from = fi; selectedManually = true; } S.focusUnit = null; }
@@ -1041,6 +1040,9 @@ function buildSession(){
   const group = nextExpressionGroup(cur.units[from]);
   const groupPool = group ? unitPool.filter(c=>group.cards.includes(c.id)) : [];
   const freshPool = lesson && !cur.units[from].completedTask ? lessonPool : group ? groupPool : unitPool.length || selectedManually ? unitPool : pool.filter(c=>cur.units[from] && c.lvl===cur.units[from].lvl);
+  const reserve = selectedManually && freshPool.length && S.newCount < NEW_PER_DAY ? 1 : 0;
+  const due = dueList().slice(0, Math.min(8, maxCards-reserve));
+  const newBudget = Math.max(0, Math.min(NEW_PER_DAY - S.newCount, maxCards - due.length));
   const fresh = freshPool.slice(0, Math.min(4, newBudget)).map(c=>c.id);
   let extra = [];
   const minimum = Math.min(5, maxCards);
@@ -1062,7 +1064,7 @@ function buildSession(){
   if (due.length || fresh.length) fixed.push({type:"firstspeak", id:due[0] || fresh[0]});
   /* once a day, a 30-second answer closes the session when the unit has enough known chunks to build one */
   if (unit && S.speakDay !== k && speakReady(unit)) fixed.push({type:"speakout", id:unit.id});
-  if (unit && lesson && fixed.length && (!unit.completedTask || selectedManually)) lesson.turns.forEach((_,turn)=>fixed.push({type:"scene",id:unit.id,turn}));
+  if (unit && lesson && fixed.length && lesson.cards.every(id=>S.cards[id] || fresh.includes(id)) && (!unit.completedTask || selectedManually)) lesson.turns.forEach((_,turn)=>fixed.push({type:"scene",id:unit.id,turn}));
   return {steps: fixed, i:0, combo:0, xp:0, right:0, total:0, misses:{}, retried:new Set(), started:Date.now(), done:false, rotationUnit:!selectedManually && fresh.length && unit && fresh.some(id=>unit.cards.includes(id)) ? unit.id : null, unit: unit && {id:unit.id, complete:unit.complete, lvl:unit.lvl}};
 }
 /* due words first (most-missed, most frequent), then new ones within today's limit; a new word is met, then checked a few steps later */
@@ -1474,7 +1476,7 @@ function renderRecap(){
       const bonus = lvlDone ? 30 : 10; earn(lvlDone ? `${u.lvl} 레벨 졸업` : `${u.lvl} · ${u.tag} 단원 완료`, bonus); s.cherries = (s.cherries||0) + bonus; checkBadges();
       app.append(h("section",{class:"card-s",style:"text-align:center"}, h("b",{class:"sec-h"}, lvlDone ? `${u.lvl} 레벨 졸업!` : `'${u.lvl} · ${u.tag}' 단원 완료!`), h("p",{html:`${CHERRY} 체리 +${bonus}`}),
         h("p",{class:"muted"}, nxt && nxt.id !== u.id ? `다음 단원 '${nxt.lvl} · ${nxt.tag}'이(가) 열렸어.` : "모든 단원을 끝냈어!"),
-        u.scen ? h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#talk"; }}, `단원 미션: ${u.scen.t}${u.scen.lvl!==u.lvl?` (${u.scen.lvl})`:""}`) : "")); } }
+        u.scen ? h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#talk"; }}, "AI 상황극 고르기") : "")); } }
   setTimeout(()=>setMood(m,"idle"), 1600);
   { const up = gradeCheck(); if (up) { const g = GRADES.find(x=>x.id===up.to);
     app.append(h("section",{class:"card-s",id:"grade-up",style:"text-align:center;align-items:center"}, gradeEmblem(g, 64), h("b",{class:"sec-h"}, `어휘 등급 상승! ${up.from} → ${up.to}`), h("p",{class:"ctx"}, "어휘 추정치가 달라졌어요. 말하기와 듣기는 따로 확인해요."))); } }

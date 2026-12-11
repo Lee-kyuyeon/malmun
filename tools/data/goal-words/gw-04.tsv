@@ -42,7 +42,7 @@ disconnect	동사	연결을 끊다	The call got disconnected.	통화가 끊겼�
 dispose	동사	(dispose of) 처리하다	Dispose of batteries safely.	배터리는 안전하게 버리세요.
 disrupt	동사	방해하다	The storm disrupted flights.	폭풍 때문에 항공편이 차질을 빚었어요.
 enthusiastically	부사	열정적으로	The crowd cheered enthusiastically.	관중이 열광적으로 환호했어요.
-freelance	형용사·부사	프리랜서의	She works freelance from home.	그녀는 집에서 프리랜서로 일해요.
+freelance	형용사·부사	프리랜서의, 프리랜서로	She works freelance from home.	그녀는 집에서 프리랜서로 일해요.
 grill	동사·명사	굽다, 그릴	Grill the fish for five minutes.	생선을 5분 동안 구우세요.
 habitual	형용사	습관적인	He's a habitual liar.	그는 습관적으로 거짓말을 해요.
 internationally	부사	국제적으로	The brand is known internationally.	그 브랜드는 국제적으로 알려져 있어요.
@@ -51,7 +51,7 @@ messenger	명사	전달자, 메신저	Don't shoot the messenger.	전하는 사�
 paperback	명사	종이 표지 책	I bought the paperback version.	페이퍼백(종이 표지) 판으로 샀어요.
 rebate	명사	환급	You'll get a rebate by mail.	환급금은 우편으로 받으실 거예요.
 reproduce	동사	복제하다, 번식하다	Don't reproduce this without permission.	허락 없이 복제하지 마세요.
-staple	명사·형용사	주식, 기본 품목	Rice is a staple food in Korea.	쌀은 한국의 주식이에요.
+staple	명사·형용사	주식, 기본 품목, 주된	Rice is a staple food in Korea.	쌀은 한국의 주식이에요.
 stripe	명사	줄무늬	He wore a shirt with blue stripes.	그는 파란 줄무늬 셔츠를 입었어요.
 tempt	동사	유혹하다	Don't tempt me with cake.	케이크로 유혹하지 마세요.
 timer	명사	타이머	Set a timer for ten minutes.	10분 타이머를 맞추세요.
@@ -82,7 +82,7 @@ flextime	명사	자율 출퇴근제	Our office offers flextime.	우리 회사는
 fortunately	부사	다행히	Fortunately, no one was hurt.	다행히 아무도 다치지 않았어요.
 freighter	명사	화물선	The freighter left the port.	화물선이 항구를 떠났어요.
 generator	명사	발전기	The hospital has a backup generator.	병원에는 비상 발전기가 있어요.
-hallway	명사	복도	The bathroom is down the hallway.	화장실은 복도 끝에 있어요.
+hallway	명사	복도	The bathroom is down the hallway.	화장실은 복도 저쪽에 있어요.
 hazard	명사	위험 (요소)	Wet floors are a safety hazard.	젖은 바닥은 안전 위험 요소예요.
 homeowner	명사	주택 소유자	Homeowners pay property tax.	주택 소유자는 재산세를 내요.
 imperative	형용사	필수적인	It's imperative that we act now.	지금 행동하는 게 꼭 필요해요.
@@ -92,7 +92,7 @@ lecturer	명사	강사	She's a lecturer at the university.	그녀는 대학 강�
 meaningful	형용사	의미 있는	It was a meaningful experience.	의미 있는 경험이었어요.
 merchant	명사	상인	The merchants sold spices in the market.	상인들이 시장에서 향신료를 팔았어요.
 modification	명사	수정, 변경	We made a few modifications to the plan.	계획을 몇 가지 수정했어요.
-occupant	명사	거주자, 탑승자	The occupants left the building safely.	거주자들은 안전하게 건물을 빠져나갔어요.
+occupant	명사	거주자, 탑승자	The occupants left the building safely.	건물 안에 있던 사람들은 안전하게 빠져나갔어요.
 pillow	명사	베개	Can I have an extra pillow?	베개 하나 더 주실래요?
 popcorn	명사	팝콘	Let's get popcorn for the movie.	영화 볼 때 팝콘 사요.
 pottery	명사	도자기 (공예)	I'm taking a pottery class.	도자기 수업을 듣고 있어요.
@@ -143,9 +143,9 @@ lighter	명사	라이터	Do you have a lighter?	라이터 있어요?
 loudly	부사	큰 소리로	Please don't talk loudly.	큰 소리로 말하지 마세요.
 loyalty	명사	충성, 단골	Join our loyalty program.	저희 단골 고객 프로그램에 가입하세요.
 misidentify	동사	잘못 확인하다	The bird was misidentified.	그 새는 잘못 식별됐어요.
-nomination	명사	지명, 후보	The film got five nominations.	그 영화는 다섯 부문 후보에 올랐어요.
+nomination	명사	지명, 후보	The film got five nominations.	그 영화는 다섯 차례 후보로 지명됐어요.
 outfit	명사	옷차림	I love your outfit!	옷 정말 예뻐요!
-pastry	명사	페이스트리	The café sells fresh pastries.	그 카페는 갓 구운 페이스트리를 팔아요.
+pastry	명사	페이스트리	The café sells fresh pastries.	그 카페는 신선한 페이스트리를 팔아요.
 personalize	동사	개인에게 맞추다	You can personalize the app.	앱을 내 취향대로 설정할 수 있어요.
 poorly	부사	형편없이	The room was poorly lit.	방이 너무 어두웠어요.
 prestigious	형용사	명망 있는	She went to a prestigious university.	그녀는 명문 대학에 다녔어요.
@@ -158,7 +158,7 @@ seafood	명사	해산물	I'm allergic to seafood.	저는 해산물 알레르기�
 signify	동사	의미하다	What does this sign signify?	이 표시는 무슨 뜻이에요?
 slot	명사	구멍, 시간대	Put the coin in the slot.	동전을 구멍에 넣으세요.
 steer	동사	조종하다	He steered the boat to shore.	그는 배를 해안으로 몰았어요.
-sue	동사	고소하다	She sued the company.	그녀는 회사를 고소했어요.
+sue	동사	고소하다	She sued the company.	그녀는 회사를 상대로 소송을 제기했어요.
 superb	형용사	최고의	The food was superb.	음식이 최고였어요.
 traditionally	부사	전통적으로	Traditionally, we eat rice cakes on New Year's.	전통적으로 설날에는 떡을 먹어요.
 tremendous	형용사	엄청난	It was a tremendous success.	엄청난 성공이었어요.
@@ -181,7 +181,7 @@ comb	명사·동사	빗, 빗다	Comb your hair before you go.	나가기 전에 �
 comfortably	부사	편안하게	The car seats five comfortably.	그 차는 다섯 명이 편안하게 앉아요.
 compliance	명사	준수	The factory is in full compliance with the law.	그 공장은 법을 철저히 준수해요.
 contraction	명사	수축, 축약	"Don't" is a contraction of "do not."	"Don't"는 "do not"의 축약형이에요.
-cookbook	명사	요리책	I got a new cookbook.	새 요리책을 샀어요.
+cookbook	명사	요리책	I got a new cookbook.	새 요리책을 얻었어요.
 cushion	명사	쿠션	Put a cushion behind your back.	등 뒤에 쿠션을 대세요.
 embed	동사	깊이 박다, 삽입하다	Embed the video in your blog.	블로그에 영상을 넣으세요.
 evacuate	동사	대피시키다	The building was evacuated.	건물에서 사람들이 대피했어요.
@@ -193,7 +193,7 @@ fluctuate	동사	변동하다	Prices fluctuate every day.	가격이 매일 변�
 fluent	형용사	유창한	She's fluent in three languages.	그녀는 3개 국어를 유창하게 해요.
 housekeep	동사	살림하다, 청소하다	She used to housekeep at a hotel.	그녀는 예전에 호텔에서 객실 청소를 했어요.
 hurricane	명사	허리케인	The hurricane hit the coast.	허리케인이 해안을 강타했어요.
-hygiene	명사	위생	Good hygiene prevents illness.	위생을 잘 지키면 병을 막을 수 있어요.
+hygiene	명사	위생	Good hygiene helps prevent illness.	위생을 잘 지키면 질병 예방에 도움이 돼요.
 integral	형용사	필수적인	Music is an integral part of my life.	음악은 제 삶의 필수적인 부분이에요.
 interactive	형용사	상호적인	The museum has interactive displays.	그 박물관에는 체험형 전시가 있어요.
 interfere	동사	간섭하다, 방해하다	Don't let work interfere with sleep.	일 때문에 잠을 방해받지 마세요.
@@ -252,14 +252,14 @@ diagnostic	형용사	진단의	The doctor ordered diagnostic tests.	의사가 �
 diagram	명사	도표, 도해	Look at the diagram on page ten.	10쪽의 도표를 보세요.
 donut	명사	도넛	I'll have a chocolate donut.	초콜릿 도넛 주세요.
 doorman	명사	도어맨	The doorman opened the door for us.	도어맨이 문을 열어 줬어요.
-electronically	부사	전자적으로	Submit the form electronically.	양식을 온라인으로 제출하세요.
+electronically	부사	전자적으로	Submit the form electronically.	양식을 전자 방식으로 제출하세요.
 elevate	동사	올리다	Elevate your leg to reduce the swelling.	붓기를 빼려면 다리를 올려 두세요.
 enrollment	명사	등록	Enrollment for the class is open.	수업 등록이 열렸어요.
 euro	명사	유로	It costs ten euros.	10유로예요.
 forbid	동사	금지하다	My parents forbid me to stay out late.	부모님은 늦게까지 밖에 있지 못하게 하세요.
 foster	동사	기르다, 위탁 양육하다	We foster cats from the shelter.	우리는 보호소 고양이를 임시 보호해요.
 getaway	명사	짧은 휴가	We need a weekend getaway.	주말에 잠깐 떠나야겠어요.
-gossip	명사·동사	험담, 소문	Don't listen to office gossip.	사무실 소문에 귀 기울이지 마세요.
+gossip	명사·동사	험담, 소문, 험담하다	Don't listen to office gossip.	사무실 소문에 귀 기울이지 마세요.
 hacker	명사	해커	A hacker stole the data.	해커가 데이터를 훔쳤어요.
 hardworking	형용사	근면한	She's a hardworking student.	그녀는 성실한 학생이에요.
 impatient	형용사	참을성 없는	Don't be so impatient.	그렇게 조급해하지 마세요.
@@ -316,7 +316,7 @@ abide	동사	(abide by) 따르다	You must abide by the rules.	규칙을 따라�
 actively	부사	적극적으로	She's actively looking for a job.	그녀는 적극적으로 일자리를 찾고 있어요.
 apprehensive	형용사	걱정하는	I'm a little apprehensive about the trip.	여행이 조금 걱정돼요.
 automotive	형용사	자동차의	He works in the automotive industry.	그는 자동차 업계에서 일해요.
-bacteria	명사	박테리아	Wash your hands to kill bacteria.	세균을 없애려면 손을 씻으세요.
+bacteria	명사	박테리아	Wash your hands to remove bacteria.	세균을 제거하려면 손을 씻으세요.
 bulb	명사	전구	The light bulb burned out.	전구가 나갔어요.
 complication	명사	합병증, 복잡한 문제	There were no complications after surgery.	수술 후 합병증은 없었어요.
 considerate	형용사	배려하는	It was considerate of you to call.	전화해 주다니 배려심 깊네요.
