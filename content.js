@@ -3963,7 +3963,7 @@ W("approve","동사","승인하다, 찬성하다",2,{f:"approves approved approv
 W("approximately","부사","대략",2,{e:{en:"It takes approximately two hours.",ko:"대략 두 시간 걸려."}});
 W("arrest","동사·명사","체포하다, 체포",2,{f:"arrests arrested arresting",e:{en:"The police arrested the thief.",ko:"경찰이 도둑을 체포했어."}});
 W("conflict","명사","갈등",2,{f:"conflicts",e:{en:"There's a conflict between the two teams.",ko:"두 팀 사이에 갈등이 있어."}});
-W("corporate","형용사","기업의",2,{e:{en:"I don't like corporate culture.",ko:"기업 문화가 나랑 안 맞아."}});
+W("corporate","형용사","기업의",2,{e:{en:"I don't like corporate culture.",ko:"기업 문화가 싫어."}});
 W("determine","동사","결정하다, 알아내다",2,{f:"determines determined determining",e:{en:"We need to determine the cause.",ko:"원인을 알아내야 해."}});
 W("distribution","명사","분배, 유통",2,{f:"distributions",e:{en:"The distribution of work is unfair.",ko:"업무 분배가 불공평해."}});
 W("document","명사","문서",2,{f:"documents",e:{en:"Please sign this document.",ko:"이 문서에 서명해 주세요."}});
