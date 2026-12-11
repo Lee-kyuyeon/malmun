@@ -29,7 +29,12 @@ function dictSearch(raw){
     const stems = [q, q.replace(/ies$/,"y"), q.replace(/(ed|es|s|ing|er|est)$/,""), q.replace(/(d|ing)$/,""), q.replace(/(.)\1(ed|ing)$/,"$1"), q.replace(/ing$/,"e")];
     const owner = /^[a-z'-]+$/.test(q) ? stems.map(x => WORD_FORM.get(x) || WORDS[x]).find(Boolean) || null : null;
     words = ix.words.filter(x => x.en.startsWith(q)).sort((a,b) => (a.en === q ? -1 : b.en === q ? 1 : 0) || a.e.band - b.e.band || a.en.length - b.en.length).map(x => x.e);
-    if (owner && !words.includes(owner)) words.unshift(owner);
+    /* Show all known owners of the exact spelling; one form can have multiple senses (lives → life/live).
+       A matching headword stays first, while related headwords appear before mere prefix matches. */
+    const owners = [...(FORM_OWNERS.get(q) || [])].map(w => WORDS[w]).filter(Boolean);
+    if (!owners.length && owner) owners.push(owner);
+    const exact = WORDS[q], related = owners.filter(e => e !== exact);
+    words = [...(exact ? [exact] : []), ...related, ...words.filter(e => e !== exact && !related.includes(e))];
     if (!words.length && q.length >= 4) { words = ix.words.filter(x => oneEdit(x.en, q)).map(x => x.e); fuzzy = words.length > 0; }
     chunks = q.length >= 2 ? ix.chunks.filter(x => x.en.includes(q)) : [];
   }
