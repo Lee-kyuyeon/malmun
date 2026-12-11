@@ -3476,7 +3476,7 @@ W("loss","명사","손실, 상실",1,{f:"losses",e:{en:"I'm sorry for your loss.
 W("modern","형용사","현대의",1,{e:{en:"I like modern art.",ko:"현대 미술을 좋아해."}});
 W("publish","동사","출판하다",1,{f:"publishes published publishing",e:{en:"She published her first book.",ko:"그녀는 첫 책을 냈어."}});
 W("version","명사","버전",1,{f:"versions",e:{en:"Do you have the latest version?",ko:"최신 버전 있어?"}});
-W("army","명사","군대",1,{f:"armies",e:{en:"My brother is in the army.",ko:"형은 군대에 있어."}});
+W("army","명사","군대",1,{f:"armies",e:{en:"My brother is in the army.",ko:"내 형제는 육군에 있어."}});
 W("earth","명사","지구",1,{f:"earths",e:{en:"The earth goes around the sun.",ko:"지구는 태양 주위를 돌아."}});
 W("goal","명사","목표",1,{f:"goals",e:{en:"What's your goal this year?",ko:"올해 목표가 뭐야?"}});
 W("sea","명사","바다",1,{f:"seas",e:{en:"We swam in the sea.",ko:"우리는 바다에서 수영했어."}});
@@ -3497,7 +3497,7 @@ W("visit","동사·명사","방문하다, 방문",1,{f:"visits visited visiting"
 W("culture","명사","문화",1,{f:"cultures",e:{en:"I'm interested in Korean culture.",ko:"한국 문화에 관심 있어요."}});
 W("growth","명사","성장",1,{f:"growths",e:{en:"The company saw fast growth.",ko:"그 회사는 빠르게 성장했어."}});
 W("marry","동사","결혼하다",1,{f:"married marries marrying",e:{en:"They got married last spring.",ko:"그들은 지난봄에 결혼했어."}});
-W("officer","명사","경찰관, 장교",1,{f:"officers",e:{en:"The officer asked for my ID.",ko:"경찰관이 신분증을 달라고 했어."}});
+W("officer","명사","경찰관, 장교",1,{f:"officers",e:{en:"The officer asked for my ID.",ko:"담당자가 신분증을 달라고 했어."}});
 W("response","명사","응답",1,{f:"responses",e:{en:"Thanks for your quick response.",ko:"빠른 답변 감사해요."}});
 W("river","명사","강",2,{f:"rivers",e:{en:"We walked along the river.",ko:"우리는 강을 따라 걸었어."}});
 W("rock","명사","바위, 록 음악",2,{f:"rocks",e:{en:"I listen to a lot of rock.",ko:"록 음악을 많이 들어."}});
@@ -3534,7 +3534,7 @@ W("contact","명사·동사","연락, 연락하다",2,{f:"contacts contacted con
 W("positive","형용사","긍정적인",2,{e:{en:"Try to stay positive.",ko:"긍정적으로 생각해 봐."}});
 W("throughout","전치사","~내내",2,{e:{en:"It rained throughout the trip.",ko:"여행 내내 비가 왔어."}});
 W("tour","명사","투어, 관광",2,{f:"tours",e:{en:"We joined a walking tour.",ko:"걸어서 하는 투어에 참여했어."}});
-W("absolutely","부사","완전히, 물론이지",2,{e:{en:"Absolutely! I'd love to come.",ko:"물론이지! 꼭 갈게."}});
+W("absolutely","부사","완전히, 물론이지",2,{e:{en:"Absolutely! I'd love to come.",ko:"물론이지! 정말 가고 싶어."}});
 W("additional","형용사","추가의",2,{e:{en:"Is there an additional fee?",ko:"추가 요금이 있나요?"}});
 W("immediately","부사","즉시",2,{e:{en:"Please call me immediately.",ko:"바로 전화 주세요."}});
 W("significant","형용사","상당한, 중요한",2,{e:{en:"There was a significant change.",ko:"상당한 변화가 있었어."}});
@@ -3558,7 +3558,7 @@ W("search","동사·명사","찾다, 검색",2,{f:"searches searched searching",
 W("wide","형용사","넓은",2,{e:{en:"The road is very wide.",ko:"그 길은 아주 넓어."}});
 W("dad","명사","아빠",2,{f:"dads",e:{en:"My dad loves fishing.",ko:"우리 아빠는 낚시를 정말 좋아해."}});
 W("develop","동사","개발하다, 발달시키다",2,{f:"develops developed developing",e:{en:"I want to develop my skills.",ko:"내 실력을 키우고 싶어."}});
-W("fear","명사·동사","두려움, 두려워하다",2,{f:"fears feared fearing",e:{en:"I have a fear of heights.",ko:"나는 고소공포증이 있어."}});
+W("fear","명사·동사","두려움, 두려워하다",2,{f:"fears feared fearing",e:{en:"I have a fear of heights.",ko:"나는 높은 곳이 무서워."}});
 W("generally","부사","일반적으로",2,{e:{en:"I generally wake up at seven.",ko:"보통 7시에 일어나."}});
 W("german","형용사·명사","독일의, 독일어",2,{f:"germans",e:{en:"She speaks German fluently.",ko:"그녀는 독일어를 유창하게 해."}});
 W("interested","형용사","관심 있는",2,{e:{en:"Are you interested in art?",ko:"미술에 관심 있어?"}});
@@ -3567,7 +3567,7 @@ W("leader","명사","지도자, 리더",2,{f:"leaders",e:{en:"She's a natural le
 W("letter","명사","편지, 글자",2,{f:"letters",e:{en:"I wrote her a letter.",ko:"그녀에게 편지를 썼어."}});
 W("material","명사","재료, 자료",2,{f:"materials",e:{en:"What material is this made of?",ko:"이거 무슨 재료로 만들었어요?"}});
 W("secretary","명사","비서, 장관",2,{f:"secretaries",e:{en:"Please leave a message with my secretary.",ko:"제 비서에게 메시지를 남겨 주세요."}});
-W("sister","명사","자매",2,{f:"sisters",e:{en:"My sister is two years older than me.",ko:"언니는 나보다 두 살 많아."}});
+W("sister","명사","자매",2,{f:"sisters",e:{en:"My sister is two years older than me.",ko:"나에게는 두 살 많은 여자 형제가 있어."}});
 W("unit","명사","단위, 단원",2,{f:"units",e:{en:"We finished the first unit today.",ko:"오늘 첫 단원을 끝냈어."}});
 W("worker","명사","노동자, 직원",2,{f:"workers",e:{en:"The workers went on strike.",ko:"노동자들이 파업했어."}});
 W("annual","형용사","연간의, 매년의",2,{e:{en:"We have an annual meeting in May.",ko:"5월에 연례 회의가 있어."}});
