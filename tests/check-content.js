@@ -15,6 +15,7 @@ for(const [w,valid,invalid] of [
 ]) { if(!W[w] || !W[w].forms.includes(valid) || W[w].forms.includes(invalid)) errs.push('invalid inflection: '+w); }
 for(const [w,invalid] of [['aircraft','aircrafts'],['clothing','clothings'],['information','informations'],['knowledge','knowledges'],['offspring','offsprings'],['personnel','personnels'],['scenery','sceneries'],['sheep','sheeps'],['software','softwares']])
   if(!W[w] || W[w].forms.includes(invalid)) errs.push('invalid plural: '+w);
+if (!W.ought || W.ought.forms.includes('oughts')) errs.push('invalid modal form: ought');
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"], MIN_PER_CELL = 25;
 const STOP = new Set("i me my mine you your yours we our us he him his she her it its they them their a an the to of in on at for with and or but is am are was were be been being does did done have has had having will would can could should shall may might must this that these those there here what where when how who whom which why not no so up out about as by from if then than too very just let s ll d ve re t m into over under after before again all any some each every both more most less much many own same such only also yet still even now well get got gotten going gone came took made put say said see seen give know want need like one two three ten seven first oh hi hey yes please getting other off another myself yourself".split(" "));
 /* word counts per level: outside this range is a warning to review, not an error (short idioms are fine at B2) */

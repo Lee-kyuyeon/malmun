@@ -1779,7 +1779,7 @@ const WORD_IGNORE = ["kim","instagram","wi","fi"];
 const WORD_FORM_CORRECTIONS = {
  aircraft:[],child:["children"],choose:["chose","chosen","chooses","choosing"],clothing:[],
  control:["controls","controlled","controlling"],equip:["equipped","equips","equipping"],grow:["grew","grown","grows","growing"],
- hero:["heroes"],information:[],knowledge:[],life:["lives"],occur:["occurred","occurs","occurring"],offspring:[],personnel:[],
+ hero:["heroes"],information:[],knowledge:[],life:["lives"],occur:["occurred","occurs","occurring"],offspring:[],ought:[],personnel:[],
  potato:["potatoes"],quit:["quits","quitting"],refer:["referred","referring","refers"],rise:["rose","risen","rises","rising"],
  scenery:[],seek:["sought","seeks","seeking"],self:["selves"],shake:["shook","shaken","shakes","shaking"],sheep:[],software:[],
  thief:["thieves"],tomato:["tomatoes"],tooth:["teeth"],wife:["wives"],woman:["women"],emphasis:["emphases"]

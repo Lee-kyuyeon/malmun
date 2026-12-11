@@ -8,6 +8,8 @@ const { chromium, devices } = require('playwright');
   await p.goto(file); await p.waitForTimeout(400);
   const forms = await p.evaluate(() => ({lives: lookupTok('lives').w, children: lookupTok('children').w, chosen: lookupTok('chosen').w}));
   if (forms.lives !== 'live' || forms.children !== 'child' || forms.chosen !== 'choose') throw new Error('Corrected word forms or existing lives lookup regressed');
+  const ambiguity = await p.evaluate(() => ({life: unambiguousFormFor('lives','life'), live: unambiguousFormFor('lives','live'), child: unambiguousFormFor('children','child'), src: srcFor('life'), contexts: contextsFor('life')}));
+  if (ambiguity.life || ambiguity.live || !ambiguity.child || (ambiguity.src && /\blives\b/i.test(ambiguity.src.en)) || ambiguity.contexts.some(c => /\blives\b/i.test(c.en))) throw new Error('Ambiguous forms must not select unrelated deck sentences');
   const brand = await p.evaluate(() => ({title: document.title, logo: document.querySelector('.logo').textContent.trim(), deck: DECK.length, words: Object.keys(WORDS).length}));
   // 1) pure extraction
   const pure = await p.evaluate(() => { const r = missedWords("I have a booking under Kim", "I have a reservation under Kim."); return {known: r.known.map(e=>e.w+':'+e.band), unknown: r.unknown}; });

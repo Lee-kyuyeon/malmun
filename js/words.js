@@ -29,6 +29,9 @@ function diffView(best){
 /* ---------- WORDS: the learner's missed words → word notebook (frequency first, word parts for long words) ---------- */
 const FUNC_WORDS = new Set("i me my mine you your yours we our us he him his she her it its they them their a an the to of in on at for with and or but is am are was were be been being does did done have has had having will would can could should shall may might must this that these those there here what where when how who whom which why not no so up out about as by from if then than too very just let s ll d ve re t m into over under after before again all any some each every both more most less much many own same such only also yet still even now well get got gotten going gone came took made put say said see seen give know want need like one two three ten seven first oh hi hey yes please getting other off another myself yourself".split(" "));
 const WORD_FORM = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => WORD_FORM.set(f, w)));
+/* A spelling shared by multiple headwords cannot safely identify a sense in unrelated sentences. */
+const FORM_OWNERS = new Map(); Object.values(WORDS).forEach(w => [w.w, ...w.forms].forEach(f => { if (!FORM_OWNERS.has(f)) FORM_OWNERS.set(f, new Set()); FORM_OWNERS.get(f).add(w.w); }));
+function unambiguousFormFor(t, w){ const owners = FORM_OWNERS.get(t); return !owners || owners.size === 1 && owners.has(w); }
 /* "lives" is also a form of "life"; keep the existing verb lookup until context-aware disambiguation is available. */
 if (WORDS.live) WORD_FORM.set("lives", WORDS.live);
 const BAND_KO = {1:"자주 씀 · 상위 1,000", 2:"꽤 씀 · 상위 3,000", 3:"가끔 씀"};
@@ -56,7 +59,7 @@ const SRC_CACHE = new Map();
 function srcFor(w){ const e = S.words && S.words[w]; if (e && e.src) return e.src;
   if (SRC_CACHE.has(w)) return SRC_CACHE.get(w);
   const entry = wordEntry(w); const forms = entry ? [entry.w, ...(entry.forms||[])] : [w];
-  const c = DECK.find(c => toks(c.en).some(t => forms.includes(t.replace(/'s$/,""))));
+  const c = DECK.find(c => toks(c.en).some(t => { t=t.replace(/'s$/,""); return forms.includes(t) && unambiguousFormFor(t,w); }));
   const r = c ? {en:c.en, ko:c.ko} : entry && entry.e ? {en:entry.e.en, ko:entry.e.ko} : null;
   SRC_CACHE.set(w, r); return r; }
 /* ---------- word ladder: meet → recognise → cloze in its sentence → recall from Korean → cloze in a new sentence → make my own sentence ----------
@@ -87,9 +90,9 @@ const CTX_CACHE = new Map();
 function contextsFor(w){
   if (CTX_CACHE.has(w)) return CTX_CACHE.get(w);
   const f = formsOf(w), has = en => toks(en).some(t => f.has(t.replace(/'s$/,""))), out = [], seen = new Set();
-  const add = (en, ko) => { const k = en.toLowerCase(); if (!seen.has(k) && has(en)) { seen.add(k); out.push({en, ko}); } };
-  const e = wordEntry(w); if (e && e.e) add(e.e.en, e.e.ko);
-  if (typeof EX2 !== "undefined" && EX2[w]) add(EX2[w].en, EX2[w].ko);
+  const add = (en, ko, own=false) => { const k = en.toLowerCase(); if (!seen.has(k) && has(en) && (own || toks(en).some(t=>{ t=t.replace(/'s$/,""); return f.has(t) && unambiguousFormFor(t,w); }))) { seen.add(k); out.push({en, ko}); } };
+  const e = wordEntry(w); if (e && e.e) add(e.e.en, e.e.ko, true);
+  if (typeof EX2 !== "undefined" && EX2[w]) add(EX2[w].en, EX2[w].ko, true);
   DECK.forEach(c => { if (out.length < 12) add(c.en, c.ko); });
   if (out.length < 4) Object.values(WORDS).forEach(x => { if (out.length < 8 && x.e && x.w !== w) add(x.e.en, x.e.ko); });
   CTX_CACHE.set(w, out); return out;
