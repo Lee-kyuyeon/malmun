@@ -3297,7 +3297,7 @@ W("efficient","형용사","효율적인",2,{p:"ef=밖으로|fic=만들다|ient=~
 W("impersonal","형용사","삭막한, 인간미 없는",3,{p:"im=아니다|personal=개인적인"});
 W("distort","동사","왜곡하다",3,{f:"distorted",p:"dis=떨어져|tort=비틀다"});
 W("changer","명사","(game changer) 판도를 바꾸는 것",3);
-W("reach","명사","(within reach) 손 닿는 곳",1);
+W("reach","명사","닿는 범위 · (within reach) 손 닿는 곳에",1);
 W("impossible","형용사","불가능한",1,{p:"im=아니다|possible=가능한"});
 W("ignore","동사","무시하다",1);
 W("technology","명사","기술",1,{p:"techno=기술|logy=학문"});
@@ -3307,7 +3307,7 @@ W("opener","명사","(eye-opener) 눈을 뜨게 하는 경험",3);
 
 /* ---------- phase 5: vocabulary course — frequency-ranked headwords (tools/wordlist.py, wordfreq CC BY-SA 4.0) with example sentences ---------- */
 W("life","명사","삶, 인생",1,{f:"lifes",e:{en:"I want a quiet life.",ko:"조용한 삶을 원해."}});
-W("man","명사","남자",1,{f:"men mans",e:{en:"That man is my uncle.",ko:"저 남자는 우리 삼촌이야."}});
+W("man","명사","남자",1,{f:"men",e:{en:"That man is my uncle.",ko:"저 남자는 우리 삼촌이야."}});
 W("state","명사","상태, 주",1,{f:"states",e:{en:"The room was in a terrible state.",ko:"방이 엉망인 상태였어."}});
 W("old","형용사","나이 든, 오래된",1,{e:{en:"This building is very old.",ko:"이 건물은 아주 오래됐어."}});
 W("however","부사","하지만",1,{e:{en:"It was cheap. However, it broke quickly.",ko:"쌌어. 하지만 금방 고장 났어."}});
@@ -3338,7 +3338,7 @@ W("single","형용사","하나의, 미혼의",1,{e:{en:"I didn't make a single m
 W("body","명사","몸",1,{f:"bodies",e:{en:"My whole body hurts.",ko:"온몸이 아파."}});
 W("control","동사·명사","통제하다, 통제",1,{f:"controls controled controling",e:{en:"Try to control your temper.",ko:"화를 참아 봐."}});
 W("death","명사","죽음",1,{f:"deaths",e:{en:"His death was a shock to everyone.",ko:"그의 죽음은 모두에게 충격이었어."}});
-W("south","명사","남쪽",1,{f:"souths",e:{en:"We drove south for two hours.",ko:"우리는 두 시간 동안 남쪽으로 운전했어."}});
+W("south","명사·부사","남쪽, 남쪽으로",1,{e:{en:"We drove south for two hours.",ko:"우리는 두 시간 동안 남쪽으로 운전했어."}});
 W("true","형용사","사실인",1,{e:{en:"Is it true that you're moving?",ko:"이사 간다는 게 사실이야?"}});
 W("history","명사","역사",1,{f:"histories",e:{en:"I love reading about history.",ko:"역사에 관한 글 읽는 걸 좋아해."}});
 W("several","형용사","몇몇의",1,{e:{en:"I've been there several times.",ko:"거기 몇 번 가 봤어."}});
@@ -3348,10 +3348,10 @@ W("girl","명사","소녀, 여자아이",1,{f:"girls",e:{en:"The little girl wav
 W("human","형용사·명사","인간(의)",1,{f:"humans",e:{en:"It's only human to make mistakes.",ko:"실수하는 건 인간이라면 당연해."}});
 W("member","명사","회원, 구성원",1,{f:"members",e:{en:"Are you a member of this club?",ko:"이 동호회 회원이에요?"}});
 W("community","명사","지역 사회, 공동체",1,{f:"communities",s:"com(함께) + mun(나누다) + ity. 함께 나누는 사람들.",e:{en:"Our community is very close.",ko:"우리 공동체 사람들은 서로 아주 친해."}});
-W("north","명사","북쪽",1,{f:"norths",e:{en:"The wind is coming from the north.",ko:"바람이 북쪽에서 불어와."}});
+W("north","명사·부사","북쪽, 북쪽으로",1,{e:{en:"The wind is coming from the north.",ko:"바람이 북쪽에서 불어와."}});
 W("either","부사·한정사","(둘 중) 어느 하나, ~도",1,{e:{en:"I don't like it either.",ko:"나도 그거 별로야."}});
 W("future","명사","미래",1,{f:"futures",e:{en:"What are your plans for the future?",ko:"앞으로 계획이 뭐야?"}});
-W("police","명사","경찰",1,{f:"polices",e:{en:"Call the police!",ko:"경찰 불러!"}});
+W("police","명사","경찰",1,{e:{en:"Call the police!",ko:"경찰 불러!"}});
 W("reason","명사","이유",1,{f:"reasons",e:{en:"There's no reason to worry.",ko:"걱정할 이유가 없어."}});
 W("red","형용사","빨간",1,{e:{en:"I bought a red jacket.",ko:"빨간 재킷을 샀어."}});
 W("third","형용사","세 번째의",1,{e:{en:"This is my third time here.",ko:"여기 온 건 이번이 세 번째야."}});
@@ -3362,7 +3362,7 @@ W("art","명사","미술, 예술",1,{f:"arts",e:{en:"I'm going to an art museum.
 W("market","명사","시장",1,{f:"markets",e:{en:"Let's buy fruit at the market.",ko:"시장에서 과일 사자."}});
 W("political","형용사","정치적인",1,{e:{en:"I avoid political topics at work.",ko:"회사에선 정치 얘기는 피해."}});
 W("according","전치사","(according to) ~에 따르면",3,{e:{en:"According to the news, it will snow.",ko:"뉴스에 따르면 눈이 온대."}});
-W("education","명사","교육",1,{f:"educations",s:"e(밖으로) + duc(이끌다) + ation. 재능을 밖으로 이끌어 내는 것.",e:{en:"Education is very important here.",ko:"여기선 교육이 아주 중요해."}});
+W("education","명사","교육",1,{s:"e(밖으로) + duc(이끌다) + ation. 재능을 밖으로 이끌어 내는 것.",e:{en:"Education is very important here.",ko:"여기선 교육이 아주 중요해."}});
 W("former","형용사","이전의",1,{e:{en:"She's a former teacher.",ko:"그녀는 전직 교사야."}});
 W("sometimes","부사","가끔",1,{e:{en:"I sometimes work from home.",ko:"가끔 재택근무를 해."}});
 W("son","명사","아들",1,{f:"sons",e:{en:"Their son just started school.",ko:"그 집 아들이 막 학교에 들어갔어."}});
@@ -3404,7 +3404,7 @@ W("middle","명사·형용사","중간",1,{f:"middles",e:{en:"I'm in the middle 
 W("present","형용사·명사","현재의, 선물",1,{f:"presents",e:{en:"This is a present for you.",ko:"이건 너를 위한 선물이야."}});
 W("boy","명사","소년",1,{f:"boys",e:{en:"The boy kicked the ball.",ko:"소년이 공을 찼어."}});
 W("design","명사·동사","디자인, 설계하다",1,{f:"designs designed designing",e:{en:"I love the design of this phone.",ko:"이 폰 디자인이 정말 좋아."}});
-W("gold","명사","금",1,{f:"golds",e:{en:"She won a gold medal.",ko:"그녀는 금메달을 땄어."}});
+W("gold","명사","금",1,{e:{en:"She won a gold medal.",ko:"그녀는 금메달을 땄어."}});
 W("guess","동사","추측하다",1,{f:"guesses guessed guessing",e:{en:"Guess what happened today!",ko:"오늘 무슨 일 있었는지 맞혀 봐!"}});
 W("king","명사","왕",1,{f:"kings",e:{en:"The king lived in this palace.",ko:"왕이 이 궁전에 살았어."}});
 W("society","명사","사회",1,{f:"societies",e:{en:"Technology is changing society.",ko:"기술이 사회를 바꾸고 있어."}});
@@ -3426,7 +3426,7 @@ W("tax","명사","세금",1,{f:"taxes",e:{en:"Is tax included in the price?",ko:
 W("amount","명사","양, 금액",1,{f:"amounts",e:{en:"That's a large amount of money.",ko:"그건 큰돈이야."}});
 W("drive","동사","운전하다",1,{f:"drove driven drives driving",e:{en:"Can you drive me home?",ko:"집까지 태워 줄 수 있어?"}});
 W("federal","형용사","연방의",1,{e:{en:"It's a federal holiday in the US.",ko:"미국에서는 연방 공휴일이야."}});
-W("management","명사","경영, 관리진",1,{f:"managements",e:{en:"The management made a new rule.",ko:"경영진이 새 규칙을 만들었어."}});
+W("management","명사","경영, 관리진",1,{e:{en:"The management made a new rule.",ko:"경영진이 새 규칙을 만들었어."}});
 W("trust","동사·명사","믿다, 신뢰",1,{f:"trusts trusted trusting",e:{en:"I trust you completely.",ko:"난 너를 완전히 믿어."}});
 W("central","형용사","중심의",1,{e:{en:"Our hotel is in central London.",ko:"우리 호텔은 런던 중심가에 있어."}});
 W("science","명사","과학",1,{f:"sciences",e:{en:"He teaches science at a high school.",ko:"그는 고등학교에서 과학을 가르쳐."}});
@@ -3504,7 +3504,7 @@ W("rock","명사","바위, 록 음악",2,{f:"rocks",e:{en:"I listen to a lot of 
 W("album","명사","앨범",2,{f:"albums",e:{en:"Their new album is amazing.",ko:"그들의 새 앨범은 정말 좋아."}});
 W("century","명사","세기, 100년",2,{f:"centuries",e:{en:"This church is from the 16th century.",ko:"이 교회는 16세기에 지어졌어."}});
 W("network","명사","네트워크, 인맥",2,{f:"networks",e:{en:"Networking events help you build a network.",ko:"네트워킹 행사는 인맥을 쌓는 데 도움이 돼."}});
-W("peace","명사","평화",2,{f:"peaces",e:{en:"I just want some peace and quiet.",ko:"그냥 좀 조용히 쉬고 싶어."}});
+W("peace","명사","평화",2,{e:{en:"I just want some peace and quiet.",ko:"그냥 좀 조용히 쉬고 싶어."}});
 W("recently","부사","최근에",2,{e:{en:"I recently moved to Seoul.",ko:"최근에 서울로 이사했어."}});
 W("require","동사","필요로 하다",2,{f:"requires required requiring",e:{en:"This job requires a lot of patience.",ko:"이 일은 인내심이 많이 필요해."}});
 W("addition","명사","추가, (in addition) 게다가",2,{f:"additions",e:{en:"In addition, breakfast is free.",ko:"게다가 조식은 무료예요."}});
@@ -3542,7 +3542,7 @@ W("computer","명사","컴퓨터",2,{f:"computers",e:{en:"My computer is really 
 W("construction","명사","공사, 건설",2,{f:"constructions",e:{en:"There's construction on this road.",ko:"이 길은 공사 중이야."}});
 W("episode","명사","(드라마의) 회차",2,{f:"episodes",e:{en:"Did you watch the last episode?",ko:"마지막 회 봤어?"}});
 W("income","명사","소득",2,{f:"incomes",e:{en:"Her income doubled this year.",ko:"올해 그녀의 소득이 두 배가 됐어."}});
-W("justice","명사","정의",2,{f:"justices",e:{en:"They want justice for the victims.",ko:"그들은 피해자들을 위한 정의를 원해."}});
+W("justice","명사","정의, 판사",2,{f:"justices",e:{en:"They want justice for the victims.",ko:"그들은 피해자들을 위한 정의를 원해."}});
 W("movement","명사","움직임, 운동",2,{f:"movements",e:{en:"The movement started on social media.",ko:"그 운동은 SNS에서 시작됐어."}});
 W("safety","명사","안전",2,{f:"safeties",e:{en:"Safety comes first.",ko:"안전이 먼저야."}});
 W("scene","명사","장면, 현장",2,{f:"scenes",e:{en:"That was my favorite scene.",ko:"그게 내가 제일 좋아하는 장면이었어."}});

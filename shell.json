@@ -1,5 +1,5 @@
 {
- "version": "jaejal-2026-12-11-content-review-v17",
+ "version": "jaejal-2026-12-11-content-review-v18",
  "files": {
   "./": "51ba48c076bd",
   "index.html": "51ba48c076bd",
@@ -23,7 +23,7 @@
   "js/dict.js": "32762c015517",
   "js/pron.js": "abd5d35d18da",
   "js/main.js": "f76c604fdbdd",
-  "content.js": "fbb8da2ecc21",
+  "content.js": "4c9c15e284dc",
   "content-abroad.js": "3194259e49aa",
   "audio/manifest.js": "ed435fe7f6f9",
   "js/abroad.js": "be974240ed07",
