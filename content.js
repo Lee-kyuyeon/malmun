@@ -4461,7 +4461,7 @@ W("newly","부사","새로",3,{e:{en:"They're newly married.",ko:"그들은 신�
 W("odd","형용사","이상한, 홀수의",3,{e:{en:"That's odd.",ko:"그거 이상하네."}});
 W("ordinary","형용사","평범한",3,{e:{en:"It was just an ordinary day.",ko:"그냥 평범한 하루였어."}});
 W("participate","동사","참여하다",3,{f:"participates participated participating",e:{en:"Everyone should participate.",ko:"모두 참여해야 해."}});
-W("prayer","명사","기도",3,{f:"prayers",e:{en:"Our thoughts and prayers are with you.",ko:"당신을 위해 기도할게요."}});
+W("prayer","명사","기도",3,{f:"prayers",e:{en:"Our thoughts and prayers are with you.",ko:"당신과 마음을 함께하며 기도합니다."}});
 W("rarely","부사","거의 ~않다",3,{e:{en:"I rarely eat out.",ko:"외식은 거의 안 해."}});
 W("soil","명사","흙",3,{f:"soils",e:{en:"Plants need good soil.",ko:"식물에겐 좋은 흙이 필요해."}});
 W("solve","동사","해결하다",3,{f:"solves solved solving",e:{en:"We solved the problem together.",ko:"우리는 함께 문제를 해결했어."}});
@@ -4515,7 +4515,7 @@ W("bother","동사","귀찮게 하다",3,{f:"bothers bothered bothering",e:{en:"
 W("compete","동사","경쟁하다",3,{f:"competes competed competing",e:{en:"We compete with bigger companies.",ko:"우리는 더 큰 회사들과 경쟁해."}});
 W("consist","동사","(consist of) ~로 구성되다",3,{f:"consists consisted consisting",e:{en:"The team consists of five people.",ko:"팀은 다섯 명으로 구성돼."}});
 W("contribute","동사","기여하다",3,{f:"contributes contributed contributing",e:{en:"Everyone contributed to the project.",ko:"모두가 프로젝트에 기여했어."}});
-W("critic","명사","비평가",3,{f:"critics",e:{en:"The critics loved the movie.",ko:"비평가들이 그 영화를 극찬했어."}});
+W("critic","명사","비평가",3,{f:"critics",e:{en:"The critics loved the movie.",ko:"비평가들이 그 영화를 아주 좋아했어."}});
 W("disaster","명사","재난, 엉망",3,{f:"disasters",e:{en:"The party was a total disaster.",ko:"파티는 완전히 엉망이었어."}});
 W("entrance","명사","입구",3,{f:"entrances",e:{en:"Meet me at the main entrance.",ko:"정문에서 만나."}});
 W("equally","부사","똑같이",3,{e:{en:"Split it equally.",ko:"똑같이 나눠."}});
