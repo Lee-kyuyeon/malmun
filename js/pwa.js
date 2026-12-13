@@ -79,7 +79,7 @@ function validBackup(o){
 }
 function importBackup(){
   const file = h("input",{type:"file",hidden:true, accept: isIOS() ? null : "application/json,.json"}); document.body.append(file);
-  file.onchange = () => { const f = file.files && file.files[0]; file.remove(); if (!f) return; const rd = new FileReader();
+  file.onchange = () => { const f = file.files && file.files[0]; file.remove(); if (!f) return; if (f.size > 10 * 1024 * 1024) { toast("백업 파일이 너무 커요. 10MB 이하 파일을 선택해 주세요."); return; } const rd = new FileReader();
     rd.onload = () => {
       const previous = S;
       try {

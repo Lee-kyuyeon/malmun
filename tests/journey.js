@@ -60,7 +60,7 @@ const base = process.argv[2];
     assert.equal(await page.evaluate(() => session.steps.filter(step=>step.type === 'conversation').length), 3);
 
     const start = await page.evaluate(() => ({ step:session.steps[0].id, count:session.steps.length }));
-    await page.getByRole('button',{name:'영어 보기'}).click();
+    if(await page.locator('#conversation-transcript').isHidden())await page.getByRole('button',{name:'영어 보기'}).click();
     await page.locator('textarea[aria-label="직접 답하기"]').fill('That sounds good.');
     await page.getByRole('button',{name:'답 확인하기'}).click();
     await page.getByRole('button',{name:'다음 대화'}).click();

@@ -47,8 +47,18 @@ const goal = () => S.settings.goal || 50;
 const store = { ok: (() => { try { localStorage.setItem("malmun.probe","1"); localStorage.removeItem("malmun.probe"); return true; } catch(e) { return false; } })() };
 /* one write per task: many state changes in one tap become a single localStorage write */
 let saveQueued = false;
-function flushSave(){ saveQueued = false; S.updatedAt = Date.now(); try { localStorage.setItem(LS_KEY, JSON.stringify(S)); store.ok = true; } catch(e) {} }
+function syncStorageWarning(){
+  let warning=document.querySelector('[data-storage-warning]');
+  if(store.ok){if(warning)warning.remove();return;}
+  if(warning || !document.body)return;
+  warning=h('aside',{class:'storage-warning',role:'alert','data-storage-warning':'1'},
+    h('span',{},'기기에 저장하지 못했어요. 새로고침하면 새 기록이 사라질 수 있어요. 백업 파일은 암호화되지 않아요.'),
+    h('button',{class:'ghost sm',type:'button',onclick:()=>{if(typeof exportBackup==='function')exportBackup();}},'기록 내보내기'));
+  document.body.prepend(warning);
+}
+function flushSave(){ saveQueued = false; S.updatedAt = Date.now(); try { localStorage.setItem(LS_KEY, JSON.stringify(S)); store.ok = true; } catch(e) { store.ok = false; } syncStorageWarning(); }
 function save(){ if (saveQueued) return; saveQueued = true; queueMicrotask(flushSave); }
+queueMicrotask(()=>{if(!store.ok)syncStorageWarning();});
 addEventListener("pagehide", () => { if (saveQueued) flushSave(); });
 function allCards(){ return DECK.concat(S.custom||[]); }
 /* id → card index, rebuilt only when the learner's own cards change */
@@ -116,20 +126,46 @@ function countUp(el, to, ms=900){ if (reduced()) { el.textContent = to; return; 
 const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3-1-3 0-6 1-9z" fill="#FF7A6B"/><path d="M12 12c1 1.5 2.5 2 2.5 4a2.5 2.5 0 0 1-5 0c0-1.5 1.5-2 2.5-4z" fill="#FFD45C"/></svg>';
 
 /* ---------- bottom sheet ---------- */
-function openSheet(title, build){
-  closeSheet();
-  const scrim = h("div",{class:"scrim",onclick:closeSheet});
-  const inner = h("div",{class:"in"}, h("div",{class:"grab","aria-hidden":"true"}), h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"}, title), h("button",{class:"x","aria-label":"닫기",onclick:closeSheet},"×")));
-  const sheet = h("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":title}, inner);
-  build(inner); document.body.append(scrim, sheet);
-  const f = sheet.querySelector("button,input"); if (f) f.focus();
+let sheetReturnFocus = null;
+function sheetFocusable(sheet){
+  const selector = 'a[href],area[href],button,input,select,textarea,summary,[tabindex],[contenteditable="true"]';
+  return [...sheet.querySelectorAll(selector)].filter(el => {
+    const tabindex = el.getAttribute('tabindex');
+    if (el.matches(':disabled,input[type="hidden"]') || (tabindex !== null && Number(tabindex) < 0) || el.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+    const style = getComputedStyle(el);
+    return style.visibility !== 'hidden' && style.visibility !== 'collapse' && el.getClientRects().length > 0;
+  }).sort((a,b) => (a.tabIndex > 0 ? a.tabIndex : Number.MAX_SAFE_INTEGER) - (b.tabIndex > 0 ? b.tabIndex : Number.MAX_SAFE_INTEGER));
 }
-function closeSheet(){
+function dismissSheet(restore){
   const sheets = document.querySelectorAll(".scrim,.sheet");
   sheets.forEach(x=>x.remove());
-  if (sheets.length) document.dispatchEvent(new Event("sheetclosed"));
+  if (!sheets.length) return;
+  const origin = sheetReturnFocus;
+  if (restore) sheetReturnFocus = null;
+  if (restore && origin && origin.isConnected && !origin.matches(':disabled') && !origin.closest('[hidden],[inert]') && origin.getClientRects().length && getComputedStyle(origin).visibility === 'visible') origin.focus({preventScroll:true});
+  document.dispatchEvent(new Event("sheetclosed"));
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+function openSheet(title, build){
+  const replacing = !!document.querySelector('.sheet');
+  const origin = replacing ? sheetReturnFocus : document.activeElement;
+  dismissSheet(false);
+  sheetReturnFocus = origin && origin !== document.body ? origin : null;
+  const scrim = h("div",{class:"scrim",onclick:closeSheet});
+  const inner = h("div",{class:"in"}, h("div",{class:"grab","aria-hidden":"true"}), h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"}, title), h("button",{class:"x","aria-label":"닫기",onclick:closeSheet},"×")));
+  const sheet = h("div",{class:"sheet",role:"dialog","aria-modal":"true","aria-label":title,tabindex:"-1"}, inner);
+  build(inner); document.body.append(scrim, sheet);
+  const f = sheetFocusable(sheet)[0] || sheet; f.focus({preventScroll:true});
+}
+function closeSheet(){ dismissSheet(true); }
+document.addEventListener("keydown", e => {
+  const sheet = document.querySelector('.sheet'); if (!sheet) return;
+  if (e.key === "Escape") { e.preventDefault(); closeSheet(); return; }
+  if (e.key !== "Tab") return;
+  const items = sheetFocusable(sheet), first = items[0], last = items[items.length-1], active = document.activeElement;
+  if (!items.length) { e.preventDefault(); sheet.focus({preventScroll:true}); }
+  else if (!items.includes(active) || (e.shiftKey && active === first)) { e.preventDefault(); (e.shiftKey ? last : first).focus({preventScroll:true}); }
+  else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus({preventScroll:true}); }
+});
 /* keep the screen on while a session or role-play is open (iOS 16.4+, Android) */
 let wakeLock = null, wantAwake = false;
 async function keepAwake(on){ wantAwake = !!on; try {

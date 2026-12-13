@@ -39,13 +39,57 @@ function milestoneCheck(){ const n = S.streak, r = MILESTONES[n]; if (!r) return
 const MISSION_POOL = [
   {id:"session", ev:"session_done", n:1, t:"통합 학습 1번 끝내기"},
   {id:"produce", ev:"produce", n:1, t:"영어로 직접 답하기 {n}번"},
-  {id:"combo", ev:"combo_max", n:3, t:"콤보 {n} 달성", max:true}
+  {id:"conversation", ev:"conversation_turn", n:3, t:"대화에서 직접 답하기 {n}번"}
 ];
 function seeded(str){ let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+/* Completed sessions have timestamps; unsent or pending turns do not, so never guess their day. */
+function completedConversationTurns(day){
+  const seen=new Set();
+  return (Array.isArray(S.integratedHistory) ? S.integratedHistory : []).reduce((n,entry)=>{
+    if (!entry || !Number.isFinite(entry.t) || dayKey(new Date(entry.t)) !== day || !Array.isArray(entry.speak)) return n;
+    const key=entry.t+"|"+String(entry.unit||""); if(seen.has(key)) return n; seen.add(key);
+    return n + new Set(entry.speak.filter(turn=>turn && Number.isInteger(turn.turn) && turn.turn>=0 && ["voice","text"].includes(turn.mode)).map(turn=>turn.turn)).size;
+  },0);
+}
+function missionRewardToday(day, prefix){
+  return Array.isArray(S.ledger) ? S.ledger.find(entry=>entry && Number.isFinite(entry.t) && dayKey(new Date(entry.t))===day && typeof entry.r==="string" && entry.r.startsWith(prefix)) : null;
+}
+const missionRewardedToday = (day,prefix)=>!!missionRewardToday(day,prefix);
 function ensureDaily(){
-  const k = dayKey(); if (S.daily && S.daily.day === k) return S.daily;
+  const k = dayKey();
+  if (S.daily && S.daily.day === k) {
+    const d=S.daily, combo=d.missions.findIndex(m=>m && m.id==="combo");
+    if (combo<0 || d.done.includes("combo")) return d;
+    /* A recorded award is also evidence that the old mission has already paid out. */
+    if (missionRewardedToday(k,"미션: 콤보")) { d.done.push("combo"); save(); return d; }
+    const existing=d.missions.find(m=>m && m.id==="conversation");
+    if (existing) d.missions.splice(combo,1);
+    else d.missions[combo]={...MISSION_POOL.find(m=>m.id==="conversation"),max:false};
+    const total=Math.max(Number(d.counts.conversation_turn)||0,completedConversationTurns(k));
+    if (total) d.counts.conversation_turn=total;
+    const mission=existing || d.missions[combo];
+    if (!d.done.includes(mission.id) && (total>=mission.n || missionRewardedToday(k,"미션: 대화에서 직접 답하기"))) {
+      d.done.push(mission.id);
+      if (!missionRewardedToday(k,"미션: 대화에서 직접 답하기")) earn("미션: "+missionLabel(mission),5);
+    }
+    save(); return d;
+  }
   const pick = MISSION_POOL;
-  S.daily = {day:k, missions: pick.map(m => ({id:m.id, ev:m.ev, n:m.id === "combo" && goal() <= 10 ? 2 : m.n, t:m.t, max:!!m.max})), counts:{}, done:[], chest:false};
+  S.daily = {day:k, missions: pick.map(m => ({id:m.id, ev:m.ev, n:m.n, t:m.t, max:!!m.max})), counts:{}, done:[], chest:false};
+  const oldAward=missionRewardToday(k,"미션: 콤보");
+  if(oldAward){
+    const match=/콤보\s+(\d+)\s+달성/.exec(oldAward.r), target=match ? Number(match[1]) : 3;
+    const n=target>0 && target<=100 ? target : 3;
+    S.daily.missions[2]={id:"combo",ev:"combo_max",n,t:"콤보 {n} 달성",max:true};
+    S.daily.counts.combo_max=n; S.daily.done.push("combo"); save(); return S.daily;
+  }
+  const total=completedConversationTurns(k), mission=S.daily.missions.find(m=>m.id==="conversation");
+  if (total) S.daily.counts.conversation_turn=total;
+  if (total>=mission.n || missionRewardedToday(k,"미션: 대화에서 직접 답하기")) {
+    S.daily.done.push(mission.id);
+    if (!missionRewardedToday(k,"미션: 대화에서 직접 답하기")) earn("미션: "+missionLabel(mission),5);
+  }
+  save();
   return S.daily;
 }
 function missionLabel(m){ return m.t.replace("{n}", m.n); }
