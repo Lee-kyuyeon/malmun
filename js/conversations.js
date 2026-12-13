@@ -3,7 +3,7 @@ const CONVERSATIONS = {
  "A1·카페·식당":{goal:"카페에서 음료를 주문하고 포장하기",turns:[
   ["Hi! What would you like?","안녕하세요! 무엇을 드릴까요?","A coffee, please.","커피 한 잔 주세요."],
   ["Would you like it hot or iced?","따뜻하게 드릴까요, 차갑게 드릴까요?","Iced, please.","아이스로 주세요."],
-  ["For here or to go?","드시고 가세요, 가져가세요?","To go, please.","가져갈게요."]]},
+  ["For here or to go?","드시고 가세요, 가져가세요?","To go, please. Thank you.","가져갈게요. 감사합니다."]]},
  "A1·스몰토크":{goal:"처음 만난 사람과 인사 나누기",turns:[
   ["Hi! I'm Alex. What's your name?","안녕! 나는 알렉스야. 이름이 뭐야?","I'm Mina. Nice to meet you.","나는 미나야. 만나서 반가워."],
   ["Nice to meet you, too! Where are you from?","나도 반가워! 어디에서 왔어?","I'm from Korea.","한국에서 왔어."],
@@ -251,7 +251,7 @@ Object.assign(CONVERSATIONS, {
   ["Let's discuss what to monitor and when to follow up.","무엇을 관찰하고 언제 다시 확인할지 이야기해 봅시다.","Thank you. Could you go over the next steps with me?","감사합니다. 다음 단계를 설명해 주시겠어요?"]]},
 });
 /* Contextual notes are optional and shown only alongside the relevant turn. */
-for (const id of ['A1·여행','A1·쇼핑','A1·병원·약국','A1·집·생활']) CONVERSATIONS[id].expression={text:'thank you',meaning:'고마워요 / 감사합니다',usage:'도움이나 안내를 받았을 때 두루 쓸 수 있어요.',source:'https://dictionary.cambridge.org/dictionary/english/thank-you'};
+for (const id of ['A1·카페·식당','A1·여행','A1·쇼핑','A1·병원·약국','A1·집·생활']) CONVERSATIONS[id].expression={text:'thank you',meaning:'고마워요 / 감사합니다',usage:'도움이나 안내를 받았을 때 두루 쓸 수 있어요.',source:'https://dictionary.cambridge.org/dictionary/english/thank-you'};
 for (const id of ['A2·스몰토크','A2·취미·여가']) CONVERSATIONS[id].expression={text:'Sounds good',meaning:'좋아 / 괜찮은 생각이야',usage:'친구나 동료의 제안에 편하게 동의할 때 쓸 수 있어요.',source:'https://dictionary.cambridge.org/dictionary/english/sound'};
 for (const id of ['A2·여행','B1·쇼핑']) CONVERSATIONS[id].expression={text:'No worries',meaning:'괜찮아요 / 걱정 마세요',usage:'가벼운 사과에 편하게 답할 때 쓸 수 있어요. 격식을 갖춰야 한다면 That’s all right도 쓸 수 있어요.',source:'https://dictionary.cambridge.org/dictionary/english/no-worries'};
 for (const id of ['B2·직장·면접','B2·쇼핑']) CONVERSATIONS[id].expression={text:'works for me',meaning:'저는 괜찮아요',usage:'제안한 시간이나 방식이 본인에게 괜찮다고 말할 때 쓸 수 있어요.',source:'https://dictionary.cambridge.org/dictionary/english/work'};

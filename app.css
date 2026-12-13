@@ -16,6 +16,8 @@
 html,body{height:100%}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
+.storage-warning{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:#fff3cf;color:#513800;border:2px solid #e2bd59;border-radius:12px;font-size:14px}
+.storage-warning button{flex:none}
 img{max-width:100%}
 html{overscroll-behavior-y:none}
 button,a,.tile,.opt{touch-action:manipulation}
@@ -671,6 +673,9 @@ details.lvl-sec>.pu{margin-top:10px;width:100%}
 .conversation-task .answer .mic{grid-column:1;grid-row:1;width:56px;height:56px;box-shadow:0 4px 0 var(--mint-d)}
 .conversation-task .answer .mic svg{width:24px;height:24px}
 .conversation-task .answer .sm{grid-column:1/-1;justify-self:start}
+.conversation-compose{display:flex;flex-direction:column;gap:10px}
+.conversation-compose textarea{scroll-margin-block:24px}
+.conversation-task #conversation-example{scroll-margin-top:12px}
 .talk-topbar{padding-bottom:8px;border-bottom:1px solid var(--line)}
 .talk-history-toggle{align-self:flex-end}
 .talk-chat > .past{display:none}

@@ -23,7 +23,13 @@ function route(){
     if (current === v && !inSession()) flushCelebration();
   }, 450);
 }
-window.addEventListener("hashchange", () => { stopDict(); session = null; if (talk) talk.active = false; if (location.hash !== "#talk") recommendedTalkNext = null; route(); });
+window.addEventListener("hashchange", () => {
+  stopDict(); session = null; if (talk) talk.active = false; if (location.hash !== "#talk") recommendedTalkNext = null; route();
+  if (location.hash !== "#learn" && !document.querySelector(".sheet")) {
+    const heading = $("#app h1, #app h2");
+    if (heading) { heading.setAttribute("tabindex","-1"); heading.focus({preventScroll:true}); }
+  }
+});
 const MASCOT_NAME = "앵두";
 const ringSvg = (pct, size=96, stroke=9, color="var(--mint)") => { const r = size/2 - stroke/2 - 1, C = 2*Math.PI*r;
   return `<svg viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--sunk)" stroke-width="${stroke}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.max(0,Math.min(1,pct)))}"/></svg>`; };
@@ -38,7 +44,7 @@ function actionBar(...kids){ const bar = h("div",{class:"actionbar"}, h("div",{c
 function chooseStartLevel(onChosen){
   openSheet("시작 수준 고르기", inner => {
     inner.append(h("p",{class:"ctx"},"가까운 수준을 골라요. 설정에서 언제든 바꿀 수 있어요."),
-      ...[["A1","입문 · 짧은 인사부터"],["A2","기초 · 익숙한 상황"],["B1","중급 · 일상 대화"]].map(([level,label]) =>
+      ...[["A1","입문 · 짧은 인사부터"],["A2","기초 · 익숙한 상황"],["B1","중급 · 일상 대화"],["B2","중상급 · 의견 나누기"],["C1","고급 · 복잡한 주제 대화"]].map(([level,label]) =>
         h("button",{class:"press",type:"button",onclick:()=>{ S.level=level; save(); closeSheet(); onChosen(); }},label)));
   });
 }
@@ -61,7 +67,7 @@ function viewOnboarding(app){
         pick.append(h("button",{class:"press",type:"button",role:"radio","aria-pressed":String(g===goalPick),"aria-checked":String(g===goalPick),onclick:()=>{ goalPick=g; sfx("tap"); draw(); }}, h("span",{}, h("b",{}, t), " ", h("small",{}, d)), h("span",{class:"mono"}, g+" XP"))));
       ob.append(pick);
       const when = h("div",{class:"seg",role:"group","aria-label":"공부할 시간"}, ...Object.keys(STUDY_TIMES).filter(k=>k).map(k=>h("button",{type:"button","aria-pressed":String(S.settings.studyTime===k),onclick:()=>{ S.settings.studyTime = S.settings.studyTime===k ? "" : k; save(); sfx("tap"); draw(); }}, STUDY_TIMES[k])));
-      ob.append(h("p",{class:"muted",style:"margin-top:6px"},"보통 언제 할래? 시간을 정해 두면 습관이 훨씬 잘 붙어."), when);
+      ob.append(h("p",{class:"muted",style:"margin-top:6px"},"보통 언제 할래? 정한 시간에 앱을 열면 안내해 줄게. 앱 밖 알림은 없어요."), when);
     } else if (step === 1) {
       ob.append(mascot(96,"think"), h("h1",{class:"title"},"어떤 상황에서 영어가 필요해?"), h("p",{class:"muted"},"고른 상황의 표현부터 먼저 보여 줄게. 여러 개 골라도 돼."));
       const pick = h("div",{class:"pick"});
@@ -116,7 +122,7 @@ function openSettings(){
     inner.append(h("div",{class:"lab"}, h("b",{},"시작 수준"), h("small",{class:"ctx"},"해당 수준의 코스부터 시작해요")),
       h("div",{class:"seg",role:"group","aria-label":"시작 수준"}, ...LEVELS.map(level =>
         h("button",{type:"button","aria-pressed":String(myLevel()===level),onclick:()=>{ S.level=level; save(); closeSheet(); route(); }},level))));
-    inner.append(seg("하루 목표", "목표 링이 이만큼 차면 오늘 완료", [10,30,50,100], "goal", o=>o+" XP"));
+    inner.append(seg("하루 목표", "XP 활동 보상 목표예요. 기본 학습 완료와는 별도예요.", [10,30,50,100], "goal", o=>o+" XP"));
     inner.append(seg("보통 언제 공부할래?", "그 시간에 앱을 열면 앵두가 알려 줘요 (앱 밖 알림은 없어요)", Object.keys(STUDY_TIMES), "studyTime", o=>STUDY_TIMES[o]));
     inner.append(h("button",{class:"ghost",type:"button",onclick:downloadStudyReminder},"매일 공부할 캘린더 일정 파일 받기"));
     inner.append(seg("하루 새 단어", "단어 코스에서 하루에 만나는 새 단어 수", [5,10,15], "wordsPerDay", o=>o+"개"));
@@ -132,7 +138,7 @@ function openSettings(){
       inner.append(h("div",{class:"setrow"}, h("span",{class:"lab"}, h("b",{},"원어민 음성 오프라인 저장"), h("small",{}, "들은 음성은 자동으로 저장돼요. 비행기 모드에서도 다 들으려면 한 번에 받아 두세요 (와이파이 추천)")), dl)); }
     const exp = h("button",{class:"ghost",type:"button",onclick:exportBackup},"기록 내보내기");
     const imp = h("button",{class:"ghost",type:"button",onclick:importBackup},"기록 가져오기");
-    inner.append(h("div",{style:"display:flex;flex-direction:column;gap:8px"}, h("div",{class:"lab"}, h("b",{},"학습 기록 백업"), h("small",{class:"ctx"}, isIOS() ? "기록은 이 기기에만 저장돼요. 아이폰은 Safari와 홈 화면 앱의 기록도 따로라서, 옮길 땐 파일로 내보내고 가져오세요." : "기록은 이 기기에만 저장돼요. 기기를 바꿀 땐 파일로 옮기세요.")), h("div",{class:"row"}, exp, imp)));
+    inner.append(h("div",{style:"display:flex;flex-direction:column;gap:8px"}, h("div",{class:"lab"}, h("b",{},"학습 기록 백업"), h("small",{class:"ctx"}, (isIOS() ? "Safari와 홈 화면 앱의 기록은 따로 저장돼요. 파일로 옮길 수 있어요. " : "기록은 이 기기에 저장돼요. 파일로 옮길 수 있어요. ")+"백업 파일은 암호화되지 않으므로 보관과 공유에 주의해 주세요.")), h("div",{class:"row"}, exp, imp)));
     if ("setAppBadge" in navigator) { const cb = h("input",{type:"checkbox",class:"switch",id:"set-badge",role:"switch"}); cb.checked = !!S.settings.badge;
       cb.onchange = async () => { if (cb.checked && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch(e) {} }
         S.settings.badge = cb.checked; save(); updateAppBadge(); sfx("tap"); };

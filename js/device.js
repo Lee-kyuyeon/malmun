@@ -215,6 +215,8 @@ async function loadLLMImpl(key, onProgress){
     } catch(e) {
       if (llm.worker) { try { llm.worker.terminate(); } catch(_){} llm.worker = null; }
       if (/memory|OOM|allocate|Device was lost/i.test(String(e && e.message || e))) throw e;
+      // Retrying the largest model on the iPhone UI thread can increase pressure after a worker failure.
+      if (key === "pro" && isIOS()) throw new Error("고품질 모델을 안전하게 시작하지 못했어요. 가벼운 모델을 선택하거나 AI 없이 학습해 주세요.");
       try { llm.engine = await lib.CreateMLCEngine(id, { initProgressCallback: onProgress }, chatOptions); }
       catch (fallbackError) {
         const error = new Error("AI 초기화 실패: " + String(fallbackError && fallbackError.message || fallbackError));

@@ -958,9 +958,9 @@ function viewHome(app){
   const sessionNew = Math.min(4,newBudget,candidateIds.filter(id=>!S.cards[id]).length);
   const focusDescription = pending ? "중단한 학습을 이어서 진행해요." : homeLesson ? homeLesson.goal : sessionNew && homeGroup ? homeGroup.goal : "익힌 표현을 다시 떠올리고 연습해요.";
   const plan = h("section",{class:"card-s daily-plan","aria-labelledby":"daily-plan-title"},
-    h("div",{class:"daily-plan-head"}, h("div",{}, h("p",{class:"eyebrow"},"나를 위한 학습"), h("h2",{id:"daily-plan-title",class:"sec-h"}, pending ? "이어 할 학습" : sessionDone ? "기본 학습 완료" : "이번에 할 학습"),
-      h("p",{class:"ctx"}, sessionDone ? "이번 학습을 마쳤어요. 더 연습할 수도 있어요." : "상대의 말을 듣고 내 이야기를 나눠요.")),
-      h("span",{class:"chip"+(sessionDone ? " ok" : "")}, sessionDone ? "학습 완료" : "기본 학습 1회")),
+    h("div",{class:"daily-plan-head"}, h("div",{}, h("p",{class:"eyebrow"},"나를 위한 학습"), h("h2",{id:"daily-plan-title",class:"sec-h"}, pending ? "이어 할 학습" : sessionDone ? "기본 학습 1회 완료" : "이번에 할 학습"),
+      h("p",{class:"ctx"}, sessionDone ? "이번 학습을 마쳤어요. 아래 XP 목표는 별도예요." : "상대의 말을 듣고 내 이야기를 나눠요.")),
+      h("span",{class:"chip"+(sessionDone ? " ok" : "")}, sessionDone ? "기본 학습 완료" : "기본 학습 1회")),
     h("div",{class:"learning-focus"}, h("span",{}, pending ? "이어서 할 학습" : "코스에서 익히는 것"), h("b",{}, focusTitle), h("p",{}, focusDescription),
       !pending && homeLesson ? h("small",{},"대화를 듣고 같은 상황에서 바로 답해 봐요.") : "",
       !pending ? h("small",{}, "일부 표현은 다른 대화에서 다시 만날 수 있어요.") : ""),
@@ -973,7 +973,7 @@ function viewHome(app){
     }},"이전 학습을 그만두고 새로 시작") : "",
     h("div",{class:"daily-overview"}, ring, h("div",{class:"daily-details"},
       h("b",{}, `코스 기준 · ${unit.lvl} · ${unit.tag}`), h("span",{}, `기존 표현함 복습 대기 ${due}개`), dueSummary ? h("span",{}, dueSummary) : "",
-      h("span",{}, today >= g ? "XP 목표 달성 · 학습량 지표" : `XP 목표 ${g} · 학습량 지표`))),
+      h("span",{}, today >= g ? "XP 목표 달성 · 활동 보상" : `XP 목표 ${g} · 활동 보상`))),
     missionsCard());
   app.append(plan);
   app.append(greeting);
@@ -1158,7 +1158,13 @@ function renderStep(){
   app.append(h("div",{class:"topbar"}, h("button",{class:"x","aria-label":"그만하기",onclick:()=>{ session=null; location.hash="#home"; route(); }},"×"),
     h("div",{class:"prog",role:"progressbar","aria-valuemin":"0","aria-valuemax":String(s.steps.length),"aria-valuenow":String(s.i)}, h("i",{style:`width:${Math.max(4, s.i/s.steps.length*100)}%`})), combo));
   const box = h("section",{class:"task"}); app.append(box);
-  if (step.type === "conversation") return taskConversation(box,step);
+  if (step.type === "conversation") {
+    taskConversation(box,step);
+    box.setAttribute("tabindex","-1");
+    box.setAttribute("aria-label",`대화 ${step.turn+1}단계 · ${(conversationFor(step.id)||{}).goal || "대화 연습"}`);
+    window.scrollTo(0,0); box.focus({preventScroll:true});
+    return;
+  }
   if (step.type.startsWith("integrated")) { const text={integratedListen:["듣고 뜻 이해하기","대화를 듣고 질문의 의미를 알아봐요"],integratedWord:["단어 익히기","들은 문장에 나온 단어를 익혀요"],integratedRecall:["단어 떠올리기","익힌 단어를 기억에서 꺼내요"],integratedSpeak:["내 말로 답하기","들은 표현을 내 상황에 맞춰 사용해요"]}[step.type];
     if (text) box.append(h("div",{class:"step-purpose","aria-label":"이번 문제의 학습 목적"},h("span",{},session.integrated.goal),h("b",{},text[0]),h("small",{},text[1]))); }
   if (step.type === "integratedListen") return taskIntegratedListen(box, step);
@@ -1609,15 +1615,18 @@ function renderRecap(){
   const m = mascot(130,"happy"); speaker = m;
   const xp = h("h1",{class:"big"}, "+0 XP"); const n = h("span",{}, "0");
   xp.replaceChildren("+", n, " XP");
-  app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"}, s.integrated ? "이번 학습을 마쳤어요" : s.wordOnly ? "단어 복습 완료!" : s.speakOnly ? "30초 말하기 완료!" : "학습 완료!")));
+  const recapTitle=h("h1",{class:"eyebrow",tabindex:"-1"}, s.integrated ? "이번 학습을 마쳤어요" : s.wordOnly ? "단어 복습 완료!" : s.speakOnly ? "30초 말하기 완료!" : "학습 완료!");
+  app.append(h("section",{class:"celebrate"}, m, recapTitle));
+  recapTitle.focus({preventScroll:true});
   if (s.integrated && s.story) { const a=s.integrated, voices=a.speak.filter(x=>x.mode==="voice").length;
     app.append(h("section",{class:"card-s",id:"integrated-result"},h("h2",{class:"sec-h"},a.goal),
       h("p",{},`재생한 상대의 말 · ${a.listen.filter(x=>x.heard).length}/${a.listen.length}회`),
       h("p",{},`음성 답변 · ${voices}/${a.speak.length}회`),voices<a.speak.length?h("p",{class:"ctx"},"입력한 답은 말하기 미완료로 기록했어요."):"",
       h("p",{class:"ctx"},"재생과 답변은 참여 기록이며, 이해나 정확도를 판정하지 않았어요."))); }
   if (s.story && s.storyViewed && s.unit) { const expression=conversationFor(s.unit.id)?.expression;
+    const related=expression && s.unit.lvl===myLevel() && buildCurriculum().units.some(u=>u.id!==s.unit.id && u.lvl===s.unit.lvl && conversationFor(u.id)?.expression?.text===expression.text);
     if (expression) app.append(h("section",{class:"card-s recap-learning"}, h("h2",{class:"sec-h"},"대화에서 만난 표현"),
-      h("b",{},expression.text),h("p",{class:"ctx"},expression.meaning),h("p",{class:"ctx"},"관련 대화에서 다시 만날 수 있어요."),speakBtn(expression.text,"표현 듣기"))); }
+      h("b",{},expression.text),h("p",{class:"ctx"},expression.meaning),h("p",{class:"ctx"},related?"관련 대화에서 다시 만날 수 있어요.":"표현을 다시 들어 볼 수 있어요."),speakBtn(expression.text,"표현 듣기"))); }
   if (s.integrated && !s.story) { const a=s.integrated, clean=a.listen.filter(x=>x.heard&&!x.shown&&!x.slowed&&!x.hinted&&x.correct).length, voices=a.speak.filter(x=>x.mode==="voice").length;
     app.append(h("section",{class:"card-s",id:"integrated-result"},h("h2",{class:"sec-h"},a.goal),
       h("p",{},`듣기 · ${clean}/${a.listen.length}개 도움 없이 이해`),h("p",{},`단어 · ${a.words.filter(x=>x.recalled).length}/${a.words.length}개 직접 떠올림`),
@@ -1669,7 +1678,7 @@ function renderRecap(){
   if (practicedCafe) app.append(h("button",{class:"cta",onclick:()=>{ location.hash="#abroad-cafe"; }},
     h("div",{}, h("b",{},"카페에서 한 장면 연습하기"), h("span",{},"점원의 말을 듣고 영어로 주문해 봐요")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
   else if (!s.wordOnly) app.append(h("button",{class:"cta",onclick:()=>{ location.hash="#talk"; }},
-    h("div",{}, h("b",{},"배운 표현으로 AI와 대화"), h("span",{},"말로 써 봐야 오래 남아요")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
+    h("div",{}, h("b",{},"AI 상황극 둘러보기"), h("span",{},"AI를 준비한 뒤 상황을 골라 대화해요")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
   app.append(h("button",{class:"cta alt",onclick:()=>{ session=null; location.hash="#home"; route(); }}, h("div",{}, h("b",{},"홈으로")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
   app.append(h("button",{class:"ghost",type:"button","data-act":"share-card",style:"align-self:center",onclick:shareCard},"오늘 기록 카드 공유하기"));
 }

@@ -100,6 +100,21 @@ async function importFile(page, contents) {
       return {failure,released,engine:llm.engine.marker};
     });
     assert.deepStrictEqual(aiRetry,{failure:{message:'AI 초기화 실패: network unavailable',worker:'worker failed'},released:true,engine:'retried'});
+    const proSafety = await page.evaluate(async () => {
+      llm.engine=null; llm.modelId=null; let fallback=0;
+      llm.lib.CreateMLCEngine=async()=>{fallback++;return {};};
+      let message=''; try { await loadLLM('pro'); } catch(e) { message=e.message; }
+      return {fallback,message,released:!llm.loading && !llm.promise};
+    });
+    assert.equal(proSafety.fallback,0,'iPhone high-quality worker failures must not automatically retry on the main thread');
+    assert(proSafety.message.includes('가벼운 모델'));
+    assert(proSafety.released);
+    const chooser = page.waitForEvent('filechooser');
+    await page.evaluate(() => importBackup());
+    const beforeLarge = await page.evaluate(() => S.xp);
+    await (await chooser).setFiles({name:'large.json',mimeType:'application/json',buffer:Buffer.alloc(10*1024*1024+1,32)});
+    await page.getByText('백업 파일이 너무 커요.',{exact:false}).waitFor();
+    assert.equal(await page.evaluate(()=>S.xp),beforeLarge,'oversized backup must not replace the current data');
     await context.close();
     console.log('daily study, backups and AI recovery: PASS');
   } finally {

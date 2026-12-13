@@ -69,6 +69,7 @@ async function renderSetup(box, onReady){
   }
   const picker = h("div",{class:"models",role:"radiogroup","aria-label":"AI 모델 고르기"});
   const go = h("button",{class:"primary"}, "");
+  const withoutAI = h("button",{class:"ghost",type:"button",onclick:()=>{location.hash="#home";}},"AI 없이 기본 학습하기");
   const dl = h("div",{class:"dl",hidden:true}, h("div",{class:"bar"}, h("i",{})), h("div",{class:"txt"}));
   const error = h("p",{class:"ctx",role:"status",hidden:true});
   const cached = {};
@@ -77,19 +78,20 @@ async function renderSetup(box, onReady){
       h("span",{class:"dot","aria-hidden":"true"}), h("div",{}, h("div",{class:"nm"}, m.nm), h("div",{class:"sub"}, m.sub)), h("span",{class:"sz"}, cached[m.key] ? "저장됨" : m.sz))));
     go.textContent = cached[modelPick] ? "AI 깨우기" : "모델 받기 (" + (MODELS.find(m=>m.key===modelPick)||MODELS[0]).sz + ", 처음 한 번)";
   };
-  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), picker, h("p",{class:"ctx"}, "처음 사용할 때 모델을 내려받아요. 실행할 때는 다운로드 크기보다 더 많은 기기 메모리가 필요해요. Wi-Fi에서 가벼운 모델부터 시도해 보세요."), dl, error, go);
+  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), picker, h("p",{class:"ctx"}, "처음 사용할 때 모델을 내려받아요. 실행할 때는 다운로드 크기보다 더 많은 기기 메모리가 필요해요. iPhone에서 고품질 모델 준비 중 화면이 종료된 사례가 있으며 원인은 확인 중이에요. Wi-Fi에서 가벼운 모델부터 시도해 보세요."), dl, error, go,
+    withoutAI);
   draw();
   MODELS.forEach(async m => { cached[m.key] = await isCached(m.key); draw(); });
   go.onclick = async () => {
     error.hidden = true; error.textContent = "";
-    go.disabled = true; picker.querySelectorAll("button").forEach(b=>b.disabled=true); dl.hidden = false;
+    go.disabled = true; withoutAI.disabled = true; picker.querySelectorAll("button").forEach(b=>b.disabled=true); dl.hidden = false;
     const bar = dl.querySelector("i"), txt = dl.querySelector(".txt");
     try {
       await loadLLM(modelPick, r => { bar.style.width = Math.round((r.progress||0)*100) + "%"; txt.textContent = r.text || ""; });
       toast("AI가 준비됐어요. 상황을 골라 주세요.");
       renderSetup(box, onReady);
     } catch(e) {
-      dl.hidden = true; go.disabled = false; picker.querySelectorAll("button").forEach(b=>b.disabled=false);
+      dl.hidden = true; go.disabled = false; withoutAI.disabled = false; picker.querySelectorAll("button").forEach(b=>b.disabled=false);
       const msg = String(e && e.message || e);
       const hint = /memory|OOM|allocate|device.*lost|buffer.*size|out of bounds/i.test(msg) ? "기기 메모리가 부족하거나 GPU 한도에 도달했을 수 있어요. 다른 앱을 닫고 가벼운 모델을 골라 다시 시도해 주세요." : /quota|storage/i.test(msg) ? "저장 공간을 확인하고 다시 시도해 주세요." : /fetch|network|Failed to/i.test(msg) ? "모델을 받지 못했어요. 인터넷 연결을 확인해 주세요." : "AI를 켜지 못했어요. 다시 시도하거나 더 가벼운 모델을 골라 주세요.";
       error.textContent = hint + " 오류: " + msg;

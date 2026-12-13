@@ -1,0 +1,73 @@
+const {chromium,devices}=require('playwright');
+const assert=require('assert');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  const context=await browser.newContext({...devices['Pixel 7'],viewport:{width:320,height:700}});
+  await context.addInitScript(()=>{
+   class FakeRecognition extends EventTarget {
+    constructor(){super();window.__recognizers.push(this);}
+    start(){} stop(){this.onend?.();this.dispatchEvent(new Event('end'));} abort(){}
+   }
+   window.__recognizers=[];window.SpeechRecognition=FakeRecognition;window.webkitSpeechRecognition=FakeRecognition;
+   localStorage.setItem('malmun.v1',JSON.stringify({v:6,onboarded:true,level:'A1'}));
+  });
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('file://'+process.argv[2]);
+  await page.evaluate(()=>{say=async()=>false;S.focusUnit='A1·카페·식당';session=buildConversationSession();rememberSession(0);renderStep();});
+  await page.waitForFunction(()=>document.querySelector('#conversation-transcript') && !document.querySelector('#conversation-transcript').hidden);
+  assert((await page.locator('#conversation-transcript').innerText()).includes('What would you like?'));
+  assert.equal(await page.getByRole('button',{name:'영어 접기'}).getAttribute('aria-expanded'),'true');
+  assert.equal(await page.getByRole('button',{name:'영어 접기'}).getAttribute('aria-controls'),'conversation-transcript');
+  assert((await page.locator('.task [role=status]').first().innerText()).includes('재생하지 못했어요'));
+  await page.getByRole('button',{name:'영어 접기'}).click();
+  assert.equal(await page.getByRole('button',{name:'영어 보기'}).getAttribute('aria-expanded'),'false');
+  await page.evaluate(()=>{say=()=>new Promise(resolve=>{window.__finishAudio=resolve;});});
+  await page.getByRole('button',{name:'상대의 말 듣기'}).click();
+  await page.locator('textarea[aria-label="직접 답하기"]').fill('A coffee, please.');
+  await page.evaluate(()=>window.__finishAudio(false));
+  await page.waitForFunction(()=>!document.querySelector('#conversation-transcript').hidden);
+  assert.equal(await page.locator('textarea[aria-label="직접 답하기"]').inputValue(),'A coffee, please.','late failure must preserve typed input');
+  assert.equal(await page.getByRole('button',{name:'영어 접기'}).getAttribute('aria-expanded'),'true');
+  await page.getByRole('button',{name:'뜻 보기'}).click();
+  assert.equal(await page.getByRole('button',{name:'뜻 접기'}).getAttribute('aria-expanded'),'true');
+  assert.equal(await page.getByRole('button',{name:'뜻 접기'}).getAttribute('aria-controls'),'conversation-translation');
+  await page.getByRole('button',{name:'답변 예시 보기'}).click();
+  assert.equal(await page.getByRole('button',{name:'답변 예시 접기'}).getAttribute('aria-expanded'),'true');
+  assert.equal(await page.getByRole('button',{name:'답변 예시 접기'}).getAttribute('aria-controls'),'conversation-example');
+  await page.getByRole('button',{name:'답변 예시 접기'}).click();
+  assert.equal(await page.getByRole('button',{name:'답변 예시 보기'}).getAttribute('aria-expanded'),'false');
+  assert.equal(await page.locator('#conversation-example').isVisible(),false);
+  await page.getByRole('button',{name:'답변 예시 보기'}).click();
+  await page.waitForTimeout(700);
+  const hintPosition=await page.locator('#conversation-example').evaluate(e=>({top:e.getBoundingClientRect().top,height:innerHeight}));
+  assert(hintPosition.top>=-1 && hintPosition.top<hintPosition.height,'expanded answer example must be brought into view');
+  const input=page.locator('textarea[aria-label="직접 답하기"]');
+  await page.getByRole('button',{name:'답변하러 돌아가기'}).click();
+  assert.equal(await input.evaluate(e=>document.activeElement===e),true,'return button should focus the answer');
+  await page.setViewportSize({width:320,height:420}); await page.waitForTimeout(550);
+  const bounds=await page.evaluate(()=>({input:document.querySelector('textarea[aria-label="직접 답하기"]').getBoundingClientRect().toJSON(),send:[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='내 답 확인하기').getBoundingClientRect().toJSON(),height:innerHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth}));
+  assert(bounds.input.bottom<=bounds.height && bounds.input.top>=0,'focused input must remain visible in reduced viewport');
+  assert(bounds.send.bottom<=bounds.height && bounds.send.top>=0,'answer confirmation must remain accessible near input');
+  assert.equal(bounds.scrollWidth,bounds.width,'no horizontal overflow on a narrow viewport');
+  await page.screenshot({path:'/tmp/malmun-qa-mobile-keyboard-after.png'});
+  await page.locator('.conversation-task .mic').click();
+  await page.evaluate(()=>{const r=__recognizers.at(-1);r.onerror?.({error:'not-allowed'});r.stop();});
+  await page.waitForFunction(()=>document.querySelector('#conversation-input-help').textContent.includes('마이크 권한과 음성 입력 지원 여부'));
+  const help=await page.locator('#conversation-input-help').innerText();
+  assert(help.includes('입력으로 계속') && help.includes('저장되지 않아요'));
+  assert.equal(await page.locator('.conversation-task .mic').isVisible(),false);
+  assert.equal(await input.inputValue(),'A coffee, please.');
+  await page.getByRole('button',{name:'답 확인하기'}).click();
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent.trim()),'다음 대화','focus should move to the next action after submitting');
+  await page.getByRole('button',{name:'다시 답하기'}).focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await input.evaluate(e=>document.activeElement===e),true,'retry must return keyboard focus to the answer');
+  assert.equal(await input.inputValue(),'A coffee, please.','retry must preserve the answer');
+  await page.getByRole('button',{name:'답 확인하기'}).click();
+  await page.getByRole('button',{name:'다음 대화'}).click();
+  const recorded=await page.evaluate(()=>session.integrated.listen[0]);
+  assert.deepStrictEqual({heard:recorded.heard,shown:recorded.shown},{heard:false,shown:true},'failed audio must not be recorded as heard');
+  assert.deepStrictEqual(errors,[]);await context.close();console.log('conversation access QA PASS');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

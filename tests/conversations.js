@@ -8,7 +8,7 @@ const assert=require('assert');
  assert.deepStrictEqual(inventory.levels,[12,12,12,12,12]);assert.deepStrictEqual(inventory.invalid,[]);
  await p.evaluate(()=>{say=async()=>false;S.focusUnit='B1·스몰토크';session=buildConversationSession();rememberSession(0);renderStep();});
  await p.waitForTimeout(400);assert((await p.locator('.task').innerText()).includes('소리를 재생하지 못했어요'));
- await p.getByRole('button',{name:'영어 보기'}).click();await p.getByRole('button',{name:'뜻 보기'}).click();await p.getByRole('button',{name:'답변 예시 보기'}).click();
+ assert.equal(await p.locator('#conversation-transcript').isVisible(),true,'audio failure opens the transcript');await p.getByRole('button',{name:'뜻 보기'}).click();await p.getByRole('button',{name:'답변 예시 보기'}).click();
  assert((await p.locator('.task').innerText()).includes("I'm up for it"));
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'conversation fits mobile width');
  await p.screenshot({path:'/tmp/malmun-conversation-review.png'});
@@ -19,6 +19,7 @@ const assert=require('assert');
  assert.equal(await p.evaluate(()=>session.i),1);
  for(let i=1;i<3;i++){await p.locator('textarea[aria-label="직접 답하기"]').fill('That works for me.');await p.getByRole('button',{name:'답 확인하기'}).click();await p.getByRole('button',{name:i===2?'대화 마치기':'다음 대화'}).click();}
  const result=await p.locator('#integrated-result').innerText();assert(result.includes('음성 답변 · 0/3회'));assert(result.includes('정확도를 판정하지'));
+ assert.equal(await p.evaluate(()=>document.activeElement.textContent.trim()),'이번 학습을 마쳤어요','recap heading should receive focus');
  assert.equal(await p.getByText('틀린 표현 없이 끝냈어!',{exact:false}).count(),0,'ungraded conversation must not claim correctness');
  assert.equal(await p.getByText('채점한 문제의 정답률').count(),0,'ungraded conversation must not display an accuracy score');
  const state=await p.evaluate(()=>({history:S.integratedHistory[0],review:S.conversationReviews[0],scene:S.scenePractice['B1·스몰토크']}));
