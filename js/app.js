@@ -57,7 +57,7 @@ function viewOnboarding(app){
       const m = mascot(120,"happy"); speaker = m;
       ob.append(m, h("h1",{class:"title"}, `안녕, 나는 ${MASCOT_NAME}야!`), h("p",{class:"muted"},"네 말을 따라 하며 영어 말문을 틔워 줄게. 하루에 얼마나 할까?"));
       const pick = h("div",{class:"pick",role:"radiogroup","aria-label":"하루 목표"});
-      [[10,"가볍게","하루 1분"],[30,"꾸준히","하루 3분"],[50,"제대로","하루 5분 · 추천"],[100,"불태우기","하루 10분"]].forEach(([g,t,d]) =>
+      [[10,"가볍게","낮은 XP 목표"],[30,"꾸준히","보통 XP 목표"],[50,"제대로","기본 XP 목표 · 추천"],[100,"불태우기","높은 XP 목표"]].forEach(([g,t,d]) =>
         pick.append(h("button",{class:"press",type:"button",role:"radio","aria-pressed":String(g===goalPick),"aria-checked":String(g===goalPick),onclick:()=>{ goalPick=g; sfx("tap"); draw(); }}, h("span",{}, h("b",{}, t), " ", h("small",{}, d)), h("span",{class:"mono"}, g+" XP"))));
       ob.append(pick);
       const when = h("div",{class:"seg",role:"group","aria-label":"공부할 시간"}, ...Object.keys(STUDY_TIMES).filter(k=>k).map(k=>h("button",{type:"button","aria-pressed":String(S.settings.studyTime===k),onclick:()=>{ S.settings.studyTime = S.settings.studyTime===k ? "" : k; save(); sfx("tap"); draw(); }}, STUDY_TIMES[k])));

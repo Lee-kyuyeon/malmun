@@ -74,16 +74,32 @@ async function importFile(page, contents) {
         constructor(){ super(); setTimeout(() => this.dispatchEvent(new ErrorEvent("error", { message:"worker failed" })), 10); }
         terminate(){ terminated++; }
       };
+      let contextSize=0;
       llm.lib = {
         CreateWebWorkerMLCEngine: () => new Promise(() => {}),
-        CreateMLCEngine: async () => { fallback++; return { marker:"fallback" }; }
+        CreateMLCEngine: async (_id,_config,opts) => { fallback++; contextSize=opts.context_window_size; return { marker:"fallback" }; }
       };
       const first = loadLLM("std"), second = loadLLM("std");
       const shared = first === second;
       await first;
-      return { shared, fallback, terminated, ready:llm.engine.marker, loading:llm.loading };
+      return { shared, fallback, terminated, ready:llm.engine.marker, loading:llm.loading, contextSize };
     });
-    assert.deepStrictEqual(ai, { shared:true, fallback:1, terminated:1, ready:'fallback', loading:false });
+    assert.deepStrictEqual(ai, { shared:true, fallback:1, terminated:1, ready:'fallback', loading:false, contextSize:2048 });
+    const aiRetry = await page.evaluate(async () => {
+      llm.engine=null; llm.modelId=null;
+      window.Worker = class extends EventTarget {
+        constructor(){ super(); setTimeout(()=>this.dispatchEvent(new ErrorEvent('error',{message:'worker failed'})),0); }
+        terminate(){}
+      };
+      llm.lib.CreateMLCEngine=async()=>{throw new Error('network unavailable');};
+      let failure;
+      try { await loadLLM('lite'); } catch(e) { failure={message:e.message,worker:e.workerCause}; }
+      const released=!llm.loading && !llm.promise;
+      llm.lib.CreateMLCEngine=async()=>({marker:'retried'});
+      await loadLLM('lite');
+      return {failure,released,engine:llm.engine.marker};
+    });
+    assert.deepStrictEqual(aiRetry,{failure:{message:'AI 초기화 실패: network unavailable',worker:'worker failed'},released:true,engine:'retried'});
     await context.close();
     console.log('daily study, backups and AI recovery: PASS');
   } finally {

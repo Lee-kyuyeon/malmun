@@ -127,10 +127,10 @@ async function shareCard(){
     g.fillStyle = "#BFF0DC"; g.beginPath(); g.roundRect ? g.roundRect(90, 110, 900, 1000, 64) : g.rect(90, 110, 900, 1000); g.fill();
     g.drawImage(await mascotImage(440), 320, 150, 440, 440);
     const st = streakNow(), words = Object.keys(S.words||{}).length, nb = Object.keys(S.badges||{}).length;
-    g.textAlign = "center"; g.fillStyle = "#1F2A26"; g.font = '150px "Jua", sans-serif'; g.fillText(st ? `${st}일 연속!` : `${S.sessions||0}번째 5분`, 540, 760);
+    g.textAlign = "center"; g.fillStyle = "#1F2A26"; g.font = '150px "Jua", sans-serif'; g.fillText(st ? `${st}일 연속!` : `${S.sessions||0}번째 학습`, 540, 760);
     g.font = '46px "IBM Plex Sans KR", sans-serif'; g.fillStyle = "#3C4A45";
-    g.fillText(`입에 붙은 표현 ${knownChunks()}개 · 단어 ${words}개`, 540, 860); g.fillText(`배지 ${nb}개 · 레벨 ${myLevel()}`, 540, 930);
-    g.fillStyle = "#1F9B71"; g.font = '64px "Jua", sans-serif'; g.fillText("재잘 · 하루 5분 영어 말문", 540, 1220);
+    g.fillText(`복습 단계가 높은 표현 ${knownChunks()}개 · 단어 ${words}개`, 540, 860); g.fillText(`배지 ${nb}개 · 레벨 ${myLevel()}`, 540, 930);
+    g.fillStyle = "#1F9B71"; g.font = '64px "Jua", sans-serif'; g.fillText("재잘 · 나의 영어 학습", 540, 1220);
     const blob = await new Promise(r => c.toBlob(r, "image/png")); const file = new File([blob], "jaejal.png", {type:"image/png"});
     const url = location.href.split("#")[0].split("?")[0];
     if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file], text:`재잘로 영어 말문 트는 중! ${url}`}); } catch(e) {} return; }

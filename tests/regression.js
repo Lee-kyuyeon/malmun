@@ -12,6 +12,12 @@ const file = 'file://' + process.argv[2]; const out = process.argv[3];
   await p.evaluate(() => { location.hash = '#learn'; }); await p.waitForTimeout(400);
   for (let k = 0; k < 40; k++) {
     if (await p.$('.big')) break;
+    const current = await p.evaluate(()=>session && session.steps[session.i]?.type);
+    if (current === 'conversation') { const last=await p.evaluate(()=>session.i===session.steps.length-1); await p.locator('textarea[aria-label="직접 답하기"]').fill('That sounds good.'); await p.getByRole('button',{name:'답 확인하기'}).click(); if(await p.getByRole('button',{name:'갈 수 있어요'}).count())await p.getByRole('button',{name:'갈 수 있어요'}).click(); await p.getByRole('button',{name:last?'대화 마치기':'다음 대화'}).click(); continue; }
+    if (current === 'integratedListen') { await p.getByRole('button',{name:'글로 보기'}).click(); const correct=await p.evaluate(()=>{const st=session.steps[session.i],t=sceneForUnit(st.id).turns[st.turn];return st.turn?t.answer:t.ko;}); await p.getByRole('button',{name:correct,exact:true}).click(); await p.locator('.actionbar button:has-text("다음")').click(); continue; }
+    if (current === 'integratedWord') { const meaning=await p.evaluate(()=>wordCard(session.steps[session.i].id).ko); await p.getByRole('button',{name:'뜻 떠올리기'}).click(); await p.getByRole('button',{name:meaning,exact:true}).click(); await p.locator('.actionbar button:has-text("다음")').click(); continue; }
+    if (current === 'integratedRecall') { const word=await p.evaluate(()=>wordCard(session.steps[session.i].id).en); await p.locator('#answer').fill(word); await p.locator('.actionbar button:has-text("확인")').click(); await p.locator('.actionbar button:has-text("다음")').click(); continue; }
+    if (current === 'integratedSpeak') { await p.locator('textarea[aria-label="직접 답하기"]').fill('I would like some tea.'); await p.getByRole('button',{name:'답 확인하기'}).click(); await p.locator('.actionbar button:has-text("다음")').click(); continue; }
     const scene = await p.evaluate(() => session && session.steps[session.i]?.type === 'scene' ? sceneForUnit(session.steps[session.i].id)?.turns[session.steps[session.i].turn]?.answer : null);
     const opt = scene ? p.getByRole('button',{name:scene,exact:true}) : p.locator('.opt:not([disabled])').first(); if (await opt.count() && await opt.isEnabled()) await opt.click();
     const tile = await p.$('.tiles:not(.slot) .tile:not([disabled])');

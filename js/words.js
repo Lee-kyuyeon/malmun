@@ -255,4 +255,4 @@ function schedule(id, g){ /* g: 1 again, 2 hard, 3 good, 4 easy */
 }
 function gradeFrom(score, ms){ if (score < 0.6) return 1; if (score < 0.92 || ms > 15000) return 2; if (score >= 0.99 && ms < 5000) return 4; return 3; }
 function mastery(id){ const c=S.cards[id]; if(!c) return 0; if(c.s>=21) return 4; if(c.s>=7) return 3; if(c.s>=1.5) return 2; return 1; }
-const MASTERY_LABEL = ["처음","익히는 중","눈에 익음","입에 붙음","장기 기억"];
+const MASTERY_LABEL = ["처음","복습 단계 1","복습 단계 2","복습 단계 3","복습 단계 4"];

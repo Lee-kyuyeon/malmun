@@ -1,0 +1,95 @@
+/* A conversation session records participation and assistance, not linguistic accuracy. */
+const conversationTranscript=new WeakMap();
+function conversationNextUnit(curriculum){
+  const units=curriculum.units.filter(u=>u.lvl===myLevel() && conversationFor(u.id));
+  if (!units.length) return null;
+  const last=S.rotation && S.rotation[myLevel()];
+  const due=Array.isArray(S.conversationReviews)?S.conversationReviews.filter(x=>x && x.due<=Date.now()):[];
+  const revisit=due.find(x=>units.some(u=>u.id!==last && u.id!==x.unit && conversationFor(u.id).expression?.text===x.text));
+  if(revisit) return units.find(u=>u.id!==last && u.id!==revisit.unit && conversationFor(u.id).expression?.text===revisit.text);
+  return units[(units.findIndex(u=>u.id===last)+1)%units.length];
+}
+function buildConversationSession(){
+  const curriculum=buildCurriculum(), chosen=S.focusUnit && curriculum.units.find(u=>u.id===S.focusUnit);
+  if(chosen && !conversationFor(chosen.id)) return buildIntegratedSession();
+  const unit=chosen || conversationNextUnit(curriculum);
+  if(!unit) return buildIntegratedSession();
+  S.focusUnit=null;
+  const lesson=conversationFor(unit.id);
+  return {steps:lesson.turns.map((_,turn)=>({type:'conversation',id:unit.id,turn})),i:0,combo:0,xp:0,right:0,total:0,misses:{},retried:new Set(),started:Date.now(),done:false,
+    rotationUnit:chosen?null:unit.id,unit:{id:unit.id,complete:unit.complete,lvl:unit.lvl},story:true,storyViewed:false,
+    integrated:{unit:unit.id,goal:lesson.goal,listen:[],words:[],speak:[]}};
+}
+function taskConversation(box,step){
+  box.classList.add('conversation-task');
+  const lesson=conversationFor(step.id), branch=lesson && lesson.branches && lesson.branches[session.storyIntent], turn=lesson && ((step.turn>0 && branch && branch.turns && branch.turns[step.turn-1]) || lesson.turns[step.turn]);
+  if(!turn){session.i++;rememberSession(session.i);return renderStep();}
+  const [en,ko,answer,answerKo]=turn;
+  const hasExpression=!!(lesson.expression && (answer.toLowerCase().includes(lesson.expression.text.toLowerCase()) || en.toLowerCase().includes(lesson.expression.text.toLowerCase())));
+  box.append(h('div',{class:'step-purpose'},h('span',{},lesson.goal),h('b',{},`대화 ${step.turn+1}/${lesson.turns.length}`),h('small',{},'상대의 말을 듣고 나답게 답해요.')));
+  if(step.turn===0)box.append(h('p',{class:'ctx'},'준비된 연습 대화예요. 답변의 뜻은 자동으로 판정하지 않아요.'));
+  const previousTurns=conversationTranscript.get(session)||[];
+  if(previousTurns.length)box.append(h('details',{class:'card-s'},h('summary',{},'앞의 대화 보기'),...previousTurns.map(t=>h('div',{},h('p',{class:'ctx'},'상대'),h('p',{},t.question),h('p',{class:'ctx'},'나'),h('p',{},t.answer)))));
+  header(box,'상대의 말을 들어요','think');
+  let heard=false,shown=false,hinted=false,busy=false;
+  const status=h('p',{class:'ctx',role:'status'},'상대의 말을 들어 보세요.'), transcript=h('div',{hidden:true});
+  transcript.append(tapText(en,{en,ko}));
+  const translation=h('p',{class:'ctx',hidden:true},ko);
+  const play=h('button',{class:'speak',type:'button'},'상대의 말 듣기');
+  const slow=h('button',{class:'ghost sm',type:'button'},'천천히 듣기');
+  const run=async rate=>{if(busy)return;busy=true;play.disabled=slow.disabled=true;
+    let ok=false;try{ok=await say(en,rate,play);}catch(e){}
+    if(!box.isConnected)return;busy=false;play.disabled=slow.disabled=false;heard=heard||!!ok;
+    status.textContent=ok?'들은 내용에 답해 보세요.':'소리를 재생하지 못했어요. 글을 보고 이어갈 수 있어요.';
+  };
+  play.onclick=()=>run(1);slow.onclick=()=>{hinted=true;run(.75);};
+  const reveal=h('button',{class:'ghost sm',type:'button',onclick:()=>{shown=true;transcript.hidden=!transcript.hidden;reveal.textContent=transcript.hidden?'영어 보기':'영어 접기';}},'영어 보기');
+  const translate=h('button',{class:'ghost sm',type:'button',onclick:()=>{hinted=true;translation.hidden=!translation.hidden;translate.textContent=translation.hidden?'뜻 보기':'뜻 접기';}},'뜻 보기');
+  const hint=h('div',{class:'card-s',hidden:true},h('p',{class:'ctx'},'이렇게 말할 수 있어요. 그대로 연습하거나 내 상황에 맞게 바꿔 보세요.'),tapText(answer,{en:answer,ko:answerKo}),h('p',{class:'ctx'},answerKo),speakBtn(answer,'예시 듣기'));
+  if(step.turn===0 && lesson.branches)Object.values(lesson.branches).filter(b=>b.sample!==answer).forEach(b=>hint.append(h('p',{class:'ctx'},b.label),h('p',{},b.sample),h('p',{class:'ctx'},b.sampleKo),speakBtn(b.sample,'다른 답변 듣기')));
+  const notes=[lesson.expression,...(Array.isArray(lesson.notes)?lesson.notes:[])].filter(ex=>ex && (answer.toLowerCase().includes(ex.text.toLowerCase())||en.toLowerCase().includes(ex.text.toLowerCase())));
+  for(const ex of notes){
+    const saveExpression=h('button',{class:'ghost sm',type:'button',onclick:()=>{const n=addCustom([{en:ex.text,ko:ex.meaning}],unitById(step.id)?.tag||'일상',session.unit.lvl,ex.usage);toast(n?'표현함에 저장했어요.':'이미 표현함에 있어요.');}},'표현함에 저장');
+    hint.append(h('p',{class:'ctx'},`${ex.text} · ${ex.meaning}`),h('p',{class:'ctx'},ex.usage),h('a',{href:ex.source,target:'_blank',rel:'noopener noreferrer'},'표현 사전 보기'),saveExpression);
+  }
+  if(hasExpression && Array.isArray(S.conversationReviews) && S.conversationReviews.some(x=>x && x.text===lesson.expression.text && x.unit!==step.id && x.due<=Date.now())) box.append(h('p',{class:'ctx'},'지난 대화에서 만난 표현을 여기서도 떠올려 볼까요?'));
+  const showHint=h('button',{class:'ghost sm',type:'button',onclick:()=>{hinted=true;hint.hidden=!hint.hidden;if(!hint.hidden && hasExpression) session.storyViewed=true;showHint.textContent=hint.hidden?'답변 예시 보기':'답변 예시 접기';}},'답변 예시 보기');
+  const ta=h('textarea',{rows:'2',placeholder:'말하거나 영어로 입력해요','data-ph':'말하거나 영어로 입력해요','aria-label':'직접 답하기'}),mic=micFor(ta),again=h('button',{class:'ghost sm',type:'button'},'다시 말하기');
+  again.hidden=true;again.onclick=()=>{if(caps.dict&&!rec)mic.recordAgain();};ta._onSpoken=()=>{again.hidden=!caps.dict;};
+  const send=h('button',{class:'primary',type:'button',disabled:true},'답 확인하기'),review=h('div',{class:'card-s',hidden:true}); let followupMode=null;
+  ta.addEventListener('input',()=>{send.disabled=!ta.value.trim();if(!ta.value.trim())delete ta.dataset.voiceInput;});
+  send.onclick=async()=>{send.disabled=true;await stopDict();if(!box.isConnected)return;const response=ta.value.trim();if(!response){send.disabled=false;return;}
+    if(lesson.expression && response.toLowerCase().includes(lesson.expression.text.toLowerCase()))session.storyViewed=true;
+    followupMode=null;review.hidden=false;review.replaceChildren(h('p',{class:'ctx'},'내 답'),h('p',{},response),h('p',{class:'ctx'},'다른 답도 괜찮아요. 이 대화는 답변의 뜻이나 정확도를 자동 판정하지 않아요.'));
+    if(llm.engine){const more=h('button',{class:'ghost sm',type:'button'},'AI와 한마디 더'),result=h('div',{hidden:true});
+      more.onclick=async()=>{more.disabled=true;result.hidden=false;result.textContent='다음 질문을 준비하고 있어요.';
+        try{const r=await llmJSON(`Ask one brief, natural follow-up question for a CEFR ${session.unit.lvl} English learner. Return JSON {"reply":"...","reply_ko":"..."}.`,`Topic: ${lesson.goal}\nQuestion: ${en}\nLearner: ${response}`,120);
+          if(!box.isConnected||review.hidden)return;if(!r||typeof r.reply!=='string'||!r.reply.trim())throw new Error('empty reply');
+          const next=h('textarea',{rows:'2','aria-label':'AI 후속 질문에 답하기',placeholder:'한마디 더 답해요'}),nextMic=micFor(next),done=h('button',{class:'ghost',type:'button',disabled:true},'추가 답변 확인');
+          next.addEventListener('input',()=>{done.disabled=!next.value.trim();if(!next.value.trim())delete next.dataset.voiceInput;});
+          done.onclick=async()=>{await stopDict();if(!box.isConnected||!next.value.trim())return;followupMode=next.dataset.voiceInput==='1'?'voice':'text';next.disabled=true;nextMic.disabled=true;done.disabled=true;done.textContent='추가 답변 확인했어요';};
+          result.replaceChildren(h('p',{class:'prompt-en'},r.reply),h('p',{class:'ctx'},typeof r.reply_ko==='string'?r.reply_ko:''),speakBtn(r.reply,'질문 듣기'),h('div',{class:'answer'},nextMic,next),done);
+        }catch(e){if(box.isConnected&&!review.hidden){result.textContent='질문을 준비하지 못했어요. 그대로 계속할 수 있어요.';more.disabled=false;}}};
+      review.append(more,result);
+    }
+    const needsIntent=step.turn===0 && lesson.branches;
+    const nextButton=h('button',{class:'primary',type:'button',disabled:!!needsIntent && !session.storyIntent,onclick:()=>{
+        conversationTranscript.set(session,[...(conversationTranscript.get(session)||[]),{question:en,answer:response}]);
+        if(lesson.expression && (heard||shown) && en.toLowerCase().includes(lesson.expression.text.toLowerCase()))session.storyViewed=true;
+        session.integrated.listen.push({turn:step.turn,heard,shown,hinted,correct:false});
+        session.integrated.speak.push({turn:step.turn,mode:ta.dataset.voiceInput==='1'?'voice':'text'});if(followupMode)session.integrated.speak.push({turn:'ai',mode:followupMode});
+        if(heard)track('listen');track('produce');session.xp+=addXP(4);
+        if(step.turn===lesson.turns.length-1){S.scenePractice=S.scenePractice||{};S.scenePractice[step.id]={at:Date.now(),modes:session.integrated.speak.map(x=>x.mode==='voice'?'음성 입력':'직접 입력')};
+          if(lesson.expression){const list=Array.isArray(S.conversationReviews)?S.conversationReviews.filter(x=>x && typeof x.text==='string'):[];const previous=list.find(x=>x.text===lesson.expression.text && x.unit!==step.id && x.due<=Date.now());
+            if(session.storyViewed)S.conversationReviews=[{text:lesson.expression.text,unit:step.id,due:Date.now()+DAY},...list.filter(x=>x.text!==lesson.expression.text)].slice(0,30);
+            else if(previous)previous.due=Date.now()+DAY;}}
+        hush();session.i++;rememberSession(session.i);save();renderStep();}},step.turn===lesson.turns.length-1?'대화 마치기':'다음 대화');
+    if(needsIntent){const choices=h('div',{class:'row',role:'group','aria-label':'대화 방향 선택'});
+      Object.entries(lesson.branches).forEach(([key,b])=>{const choice=h('button',{class:'ghost sm',type:'button','aria-pressed':String(session.storyIntent===key),onclick:()=>{session.storyIntent=key;choices.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));choice.setAttribute('aria-pressed','true');nextButton.disabled=false;}},b.label);choices.append(choice);});
+      review.append(h('p',{class:'ctx'},'어떤 뜻으로 답했나요? 선택한 방향으로 대화가 이어져요.'),choices);}
+    send.hidden=true;actionBar(h('button',{class:'ghost',type:'button',onclick:()=>{if(needsIntent)session.storyIntent=null;review.hidden=true;send.hidden=false;send.disabled=false;$('#app').querySelectorAll('.actionbar').forEach(x=>x.remove());}},'다시 답하기'),nextButton);
+  };
+  box.append(h('div',{class:'row'},play,slow,reveal,translate),status,transcript,translation,showHint,h('div',{class:'answer'},mic,ta,again),hint,
+    h('p',{class:'ctx'},'인식한 내용을 확인하고 고치거나 다시 말해요. 입력한 답은 말하기 완료로 기록하지 않아요.'),send,review);
+  setTimeout(()=>{if(box.isConnected)run(1);},300);
+}

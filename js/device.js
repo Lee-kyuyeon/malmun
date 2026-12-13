@@ -161,10 +161,10 @@ const WEBLLM_URL = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.86/+esm";
 const MODELS = [
   {key:"std", nm:"표준 · Qwen2.5 1.5B", sub:"대부분의 최신 폰. 한국어 번역도 무난해요.", sz:"약 1GB", f16:"Qwen2.5-1.5B-Instruct-q4f16_1-MLC", f32:"Qwen2.5-1.5B-Instruct-q4f32_1-MLC"},
   {key:"lite", nm:"가벼움 · Qwen2.5 0.5B", sub:"메모리가 적은 폰. 대화가 단순해요.", sz:"약 400MB", f16:"Qwen2.5-0.5B-Instruct-q4f16_1-MLC", f32:"Qwen2.5-0.5B-Instruct-q4f32_1-MLC"},
-  {key:"pro", nm:"고품질 · Qwen2.5 3B", sub:"노트북이나 고사양 폰. 교정이 더 정확해요.", sz:"약 2GB", f16:"Qwen2.5-3B-Instruct-q4f16_1-MLC", f32:"Qwen2.5-3B-Instruct-q4f32_1-MLC"}
+  {key:"pro", nm:"고품질 · Qwen2.5 3B", sub:"컴퓨터 권장. 휴대폰에서는 메모리 부족으로 화면이 종료될 수 있어요.", sz:"약 2GB", f16:"Qwen2.5-3B-Instruct-q4f16_1-MLC", f32:"Qwen2.5-3B-Instruct-q4f32_1-MLC"}
 ];
 const llm = { lib:null, engine:null, modelId:null, key:null, gpu:undefined, loading:false };
-let modelPick = (()=>{ try { return localStorage.getItem("malmun.model") || "std"; } catch(e){ return "std"; } })();
+let modelPick = (()=>{ try { return localStorage.getItem("malmun.model") || "lite"; } catch(e){ return "lite"; } })();
 async function gpuInfo(){
   if (llm.gpu !== undefined) return llm.gpu;
   try { if (!navigator.gpu) return (llm.gpu = null); const a = await navigator.gpu.requestAdapter(); llm.gpu = a ? {f16: a.features.has("shader-f16")} : null; }
@@ -186,6 +186,9 @@ async function loadLLMImpl(key, onProgress){
   if (llm.engine && llm.modelId === id) return;
   {
     const lib = await libLoad();
+    // These short conversations do not need the model's default 4096-token cache.
+    // A smaller context reduces GPU memory pressure during initialization.
+    const chatOptions = {context_window_size:2048};
     if (llm.engine) { try { await llm.engine.unload(); } catch(e){} llm.engine = null; }
     if (llm.worker) { try { llm.worker.terminate(); } catch(e){} llm.worker = null; }
     /* prefer a Web Worker so generation never freezes the UI; fall back to the main thread */
@@ -204,7 +207,7 @@ async function loadLLMImpl(key, onProgress){
           worker.addEventListener("message", onReady);
           failure.catch(error => { clearTimeout(timer); worker.removeEventListener("message", onReady); reject(error); });
         }), failure]);
-        llm.engine = await Promise.race([lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: onProgress }), failure]);
+        llm.engine = await Promise.race([lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: onProgress }, chatOptions), failure]);
       } finally {
         worker.removeEventListener("error", onError);
         worker.removeEventListener("messageerror", onError);
@@ -212,7 +215,12 @@ async function loadLLMImpl(key, onProgress){
     } catch(e) {
       if (llm.worker) { try { llm.worker.terminate(); } catch(_){} llm.worker = null; }
       if (/memory|OOM|allocate|Device was lost/i.test(String(e && e.message || e))) throw e;
-      llm.engine = await lib.CreateMLCEngine(id, { initProgressCallback: onProgress });
+      try { llm.engine = await lib.CreateMLCEngine(id, { initProgressCallback: onProgress }, chatOptions); }
+      catch (fallbackError) {
+        const error = new Error("AI 초기화 실패: " + String(fallbackError && fallbackError.message || fallbackError));
+        error.workerCause = String(e && e.message || e);
+        throw error;
+      }
     }
     llm.modelId = id; llm.key = key;
     try { localStorage.setItem("malmun.model", key); } catch(e){}
