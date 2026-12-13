@@ -47,8 +47,8 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
     ok('clip_lookup_word_case_and_unknown', /^audio\/x[0-9a-z]+-\d\.m4a$/.test(r.cap || '') && r.none === null, r);
     ok('clip_second_voice', r.alt, r);
     const ctas = await p.$$eval('.cta', c => c.map(x => x.innerText.split(String.fromCharCode(10))[0]));
-    ok('home_next_practice_listen', !!(await p.$('.next-practice[data-cta="listen"]')) && !ctas.some(t => t.includes('AI와 상황극') || t === '앵두와 해외살이') && ctas.filter(t => !t.startsWith('앵두의')).length <= 3, ctas);
-    await p.click('nav.tabs a[data-tab="explore"]'); await p.click('[data-explore="listen"]'); await p.waitForTimeout(400);
+    ok('home_unified_learning', (await p.locator('.daily-plan .cta').innerText()).includes('듣고, 필요한 표현을 확인하고, 답해요'), ctas);
+    await p.click('nav.tabs a[data-tab="explore"]'); await p.click('details summary:has-text("학습 자료와 목표 관리")'); await p.click('[data-explore="listen"]'); await p.waitForTimeout(400);
     ok('practice_tab_opens_listening', await p.evaluate(() => location.hash === '#abroad' && !!document.querySelector('.practice-seg [data-mode="listen"][aria-pressed="true"]') && document.querySelector('nav.tabs a[data-tab="explore"]').getAttribute('aria-current') === 'page'));
     await p.click('.practice-seg [data-mode="talk"]'); await p.waitForTimeout(400);
     ok('practice_switch_to_talk', await p.evaluate(() => location.hash === '#talk' && !!document.querySelector('.scen')));

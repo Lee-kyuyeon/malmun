@@ -664,6 +664,13 @@ details.lvl-sec>.pu{margin-top:10px;width:100%}
 .home-greeting .mascot{width:64px;height:auto}.home-greeting .bubble{margin-bottom:8px}
 .explore-link{min-height:86px}.deck-heading{display:flex;flex-direction:column;gap:4px}
 .step-purpose{border:1px solid var(--line)}
+.conversation-task{gap:10px}
+.conversation-task .step-purpose{padding:10px 12px}
+.conversation-task .answer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+.conversation-task .answer textarea{grid-column:2;min-height:56px}
+.conversation-task .answer .mic{grid-column:1;grid-row:1;width:56px;height:56px;box-shadow:0 4px 0 var(--mint-d)}
+.conversation-task .answer .mic svg{width:24px;height:24px}
+.conversation-task .answer .sm{grid-column:1/-1;justify-self:start}
 .talk-topbar{padding-bottom:8px;border-bottom:1px solid var(--line)}
 .talk-history-toggle{align-self:flex-end}
 .talk-chat > .past{display:none}

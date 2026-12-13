@@ -20,7 +20,7 @@ const fs = require('fs');
   const afterOb = await p.evaluate(() => ({onb:S.onboarded, goal:S.settings.goal, interests:S.settings.interests, ring: document.querySelector('.ring .lbl').innerText.replace(/\n/g,' '), hash: location.hash}));
   // first new card should come from an interest
   await p.evaluate(() => { location.hash = '#learn'; }); await p.waitForTimeout(300);
-  const firstTag = await p.evaluate(() => cardById(session.steps[0].id).tag);
+  const firstTag = await p.evaluate(() => unitById(session.unit.id).tag);
   await p.click('.x'); await p.waitForTimeout(300);
   await p.screenshot({ path: out + '/home.png', fullPage: true });
   // B) settings sheet

@@ -26,7 +26,7 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   // answer using two of the three target chunks
   const answer = `Well, ${task.targets[0]} And also ${task.targets[1]} I come here a lot because it is close to my office and the staff are very kind to me.`;
   await p.fill('#answer', answer);
-  await p.evaluate(() => { document.querySelector('#answer').dataset.speechMs = '20000'; });
+  await p.evaluate(() => { document.querySelector('#answer').dataset.speechMs = '20000'; document.querySelector('#answer').dataset.voiceInput = '1'; });
   await p.click('.actionbar button:has-text("확인")'); await p.waitForTimeout(600);
   const fb = await p.evaluate(() => ({ kpis: [...document.querySelectorAll('.fb .kpi b')].map(x => x.textContent), used: document.querySelectorAll('.fb .speak-targets .st.ok').length, rec: S.speakouts[0], daily: S.daily && S.daily.counts.speakout }));
   ok('scored_on_device', fb.used === 2 && fb.kpis[1] === '2/3' && fb.rec && fb.rec.words > 20 && fb.rec.wpm > 0, fb);
@@ -35,12 +35,13 @@ const ok = (n, c, x) => { R[n] = c ? 'PASS' : 'FAIL ' + JSON.stringify(x ?? '');
   ok('used_chunks_reviewed', await p.evaluate(t => S.cards[cardById(currentUnit().cards.find(id => cardById(id).en === t)).id].due > Date.now(), task.targets[0]));
 
   // with the on-device AI: polished version and tips
-  await p.evaluate(() => { llm.engine = {}; llmJSON = async () => ({ better: 'Could I get an iced americano, please? I come here a lot because it is close to my office.', good_ko: '표현을 자연스럽게 이었어요', fix_ko: 'because 뒤 문장을 짧게', accuracy: 0.8 }); });
+  await p.evaluate(() => { S.speakDay = null; llm.engine = {}; llmJSON = async () => ({ better: 'Could I get an iced americano, please? I come here a lot because it is close to my office.', good_ko: '표현을 자연스럽게 이었어요', fix_ko: 'because 뒤 문장을 짧게', accuracy: 0.8 }); });
   await p.evaluate(() => { location.hash = '#course'; }); await p.waitForTimeout(300); await p.evaluate(() => { location.hash = '#speak'; }); await p.waitForTimeout(500);
   await p.fill('#answer', 'I usually get an iced americano and a sandwich because I am always busy in the morning.');
   await p.click('.actionbar button:has-text("확인")'); await p.waitForTimeout(800);
   const fb2 = await p.evaluate(() => document.querySelector('.fb')?.textContent || '');
   ok('ai_feedback', fb2.includes('더 자연스러워') && fb2.includes('잘한 점') && fb2.includes('다음엔'), fb2.slice(0, 120));
+  ok('typed_answer_is_not_speaking', await p.evaluate(()=>S.speakouts[0].mode==='text' && S.speakouts[0].wpm===null && S.speakDay===null && document.querySelector('.fb').textContent.includes('말하기 완료로 기록하지 않아요')));
   await p.click('.fb button[data-w="americano"]');
   const source = await p.evaluate(() => document.querySelector('.sheet')?.textContent || '');
   ok('ai_word_source_is_feedback', source.includes('Could I get an iced americano, please? I come here a lot because it is close to my office.'), source);

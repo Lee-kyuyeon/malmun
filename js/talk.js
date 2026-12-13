@@ -52,7 +52,8 @@ async function renderSetup(box, onReady){
   if (!gpu) {
     box.replaceChildren(h("h2",{},"이 브라우저에서는 AI를 돌릴 수 없어요"),
       h("p",{}, "폰 안에서 AI를 돌리려면 WebGPU가 필요해요. Android는 최신 Chrome, iPhone은 iOS 26 이상 Safari, 컴퓨터는 Chrome이나 Edge에서 열어 주세요."),
-      h("p",{class:"ctx"}, "오늘의 5분과 표현함은 이 브라우저에서도 그대로 쓸 수 있어요."));
+      h("p",{class:"ctx"}, "통합 학습과 표현함은 이 브라우저에서도 그대로 쓸 수 있어요."),
+      h("button",{class:"ghost",type:"button",onclick:()=>{llm.gpu=undefined;renderSetup(box,onReady);}},"다시 확인"));
     return;
   }
   if (llm.loading && llm.promise) {
@@ -76,7 +77,7 @@ async function renderSetup(box, onReady){
       h("span",{class:"dot","aria-hidden":"true"}), h("div",{}, h("div",{class:"nm"}, m.nm), h("div",{class:"sub"}, m.sub)), h("span",{class:"sz"}, cached[m.key] ? "저장됨" : m.sz))));
     go.textContent = cached[modelPick] ? "AI 깨우기" : "모델 받기 (" + (MODELS.find(m=>m.key===modelPick)||MODELS[0]).sz + ", 처음 한 번)";
   };
-  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), picker, h("p",{class:"ctx"}, "처음 한 번만 받으면 브라우저에 저장돼 다음부턴 몇 초면 켜져요. Wi-Fi에서 받는 걸 권해요."), dl, error, go);
+  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), picker, h("p",{class:"ctx"}, "처음 사용할 때 모델을 내려받아요. 실행할 때는 다운로드 크기보다 더 많은 기기 메모리가 필요해요. Wi-Fi에서 가벼운 모델부터 시도해 보세요."), dl, error, go);
   draw();
   MODELS.forEach(async m => { cached[m.key] = await isCached(m.key); draw(); });
   go.onclick = async () => {
@@ -90,7 +91,7 @@ async function renderSetup(box, onReady){
     } catch(e) {
       dl.hidden = true; go.disabled = false; picker.querySelectorAll("button").forEach(b=>b.disabled=false);
       const msg = String(e && e.message || e);
-      const hint = /memory|OOM|allocate|Device was lost/i.test(msg) ? "메모리가 부족해요. 더 가벼운 모델을 골라 주세요." : /quota|storage/i.test(msg) ? "저장 공간을 확인하고 다시 시도해 주세요." : /fetch|network|Failed to/i.test(msg) ? "모델을 받지 못했어요. 인터넷 연결을 확인해 주세요." : "AI를 켜지 못했어요. 다시 시도하거나 더 가벼운 모델을 골라 주세요.";
+      const hint = /memory|OOM|allocate|device.*lost|buffer.*size|out of bounds/i.test(msg) ? "기기 메모리가 부족하거나 GPU 한도에 도달했을 수 있어요. 다른 앱을 닫고 가벼운 모델을 골라 다시 시도해 주세요." : /quota|storage/i.test(msg) ? "저장 공간을 확인하고 다시 시도해 주세요." : /fetch|network|Failed to/i.test(msg) ? "모델을 받지 못했어요. 인터넷 연결을 확인해 주세요." : "AI를 켜지 못했어요. 다시 시도하거나 더 가벼운 모델을 골라 주세요.";
       error.textContent = hint + " 오류: " + msg;
       error.hidden = false;
     }

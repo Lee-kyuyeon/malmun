@@ -37,7 +37,7 @@ function milestoneCheck(){ const n = S.streak, r = MILESTONES[n]; if (!r) return
 
 /* One daily session plus optional practice goals. */
 const MISSION_POOL = [
-  {id:"session", ev:"session_done", n:1, t:"오늘의 5분 1번 끝내기"},
+  {id:"session", ev:"session_done", n:1, t:"통합 학습 1번 끝내기"},
   {id:"produce", ev:"produce", n:1, t:"영어로 직접 답하기 {n}번"},
   {id:"combo", ev:"combo_max", n:3, t:"콤보 {n} 달성", max:true}
 ];
@@ -74,8 +74,8 @@ const BADGES = [
   {id:"s30", t:"한 달 불꽃", d:"30일 연속 학습", p:()=>[S.bestStreak||0,30], r:30},
   {id:"s66", t:"꾸준한 걸음", d:"66일 연속 학습", p:()=>[S.bestStreak||0,66], r:50},
   {id:"s100", t:"백일 앵두", d:"100일 연속 학습", p:()=>[S.bestStreak||0,100], r:80},
-  {id:"c50", t:"입이 트였다", d:"표현 50개 입에 붙이기", p:()=>[knownChunks(),50], r:20},
-  {id:"c150", t:"수다쟁이", d:"표현 150개 입에 붙이기", p:()=>[knownChunks(),150], r:50},
+  {id:"c50", t:"차곡차곡", d:"표현 50개 복습 단계 올리기", p:()=>[knownChunks(),50], r:20},
+  {id:"c150", t:"꾸준한 연습", d:"표현 150개 복습 단계 올리기", p:()=>[knownChunks(),150], r:50},
   {id:"w30", t:"단어 수집가", d:"단어장 30개", p:()=>[Object.keys(S.words||{}).length,30], r:15},
   {id:"w100", t:"단어 부자", d:"단어장 100개", p:()=>[Object.keys(S.words||{}).length,100], r:40},
   {id:"wm50", t:"단어 장인", d:"단어 50개 외우기", p:()=>[Object.keys(S.words||{}).filter(w=>mastery("w:"+w)>=3).length,50], r:40},
@@ -161,7 +161,7 @@ function openShop(){
       const bo = h("button",{class:"press",type:"button","data-buy":"boost",style:"display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;text-align:left;width:100%"},
         h("span",{style:"width:36px;height:36px",html:BOLT}), h("span",{}, h("b",{},`2배 XP ${BOOST_MIN}분`), h("br"), h("small",{class:"ctx"}, left ? `지금 켜져 있어요 · ${left}분 남음` : "사는 순간부터 15분 동안 XP가 두 배")), h("span",{class:"mono",html:CHERRY+" "+BOOST_PRICE}));
       bo.disabled = (S.cherries||0) < BOOST_PRICE;
-      bo.onclick = () => { if (!spend("2배 XP", BOOST_PRICE)) return; S.boostUntil = Math.max(Date.now(), S.boostUntil||0) + BOOST_MIN*60000; save(); sfx("combo"); toast("15분 동안 XP 두 배! 바로 5분 하러 가자"); draw(); };
+      bo.onclick = () => { if (!spend("2배 XP", BOOST_PRICE)) return; S.boostUntil = Math.max(Date.now(), S.boostUntil||0) + BOOST_MIN*60000; save(); sfx("combo"); toast("15분 동안 XP 두 배! 함께 학습해요"); draw(); };
       inner.append(h("h3",{class:"sec-h"},"아이템"), fz, bo);
       if ((S.ledger||[]).length) inner.append(h("h3",{class:"sec-h"},"최근 체리 기록"), h("div",{class:"ledger"}, ...S.ledger.slice(0,6).map(x=>h("div",{}, h("span",{}, x.r), h("span",{class:x.n>0?"plus":"minus"}, (x.n>0?"+":"")+x.n)))));
     };
@@ -232,7 +232,7 @@ function homeMessage(today, g, due, newLeft){
   const hr = new Date().getHours(), st = streakNow(), k = dayKey(), d = ensureDaily(), left = d.missions.length - d.done.length, studied = S.lastDay === k;
   if (!studied && st > 0 && hr >= 20) return {b:"오늘도 반가워!", t:"시간이 짧아도 괜찮아. 배운 표현 하나만 다시 만나 볼까?", mood:"happy"};
   if (S.freezeNotice && S.freezeNotice.day === k) return {b:"기록을 지켰어!", t:`못 한 날이 ${S.freezeNotice.days}일 있었지만 보호권이 ${S.freezeNotice.streak}일 기록을 지켰어.`, mood:"happy"};
-  const stn = studyTimeNow(); if (stn && !studied) return {b:"약속한 시간이야!", t:`${stn}에 하기로 했지? 5분만 같이 하자!`, mood:"happy"};
+  const stn = studyTimeNow(); if (stn && !studied) return {b:"약속한 시간이야!", t:`${stn}에 하기로 했지? 함께 연습해요!`, mood:"happy"};
   if (d.done.includes("session") && !d.chest) return {b:"상자가 열렸어!", t:"오늘의 학습을 마쳤어. 아래 상자를 열어 봐!", mood:"happy"};
   if (left === 1 && studied) return {b:"거의 다 왔어!", t:"남은 미션도 천천히 해 봐요.", mood:"idle"};
   const next = Object.keys(MILESTONES).map(Number).find(n=>n>st);
@@ -249,8 +249,8 @@ function updateTabBadges(){
 }
 function welcomeBack(days){
   openSheet("다시 왔구나!", inner => inner.append(h("section",{class:"celebrate"}, mascot(120, "happy"), h("h1",{class:"title"}, `${days}일 만이야, 반가워!`),
-    h("p",{class:"muted"}, "쉬어도 괜찮아. 배운 건 사라지지 않았어. 가볍게 3분만 해서 다시 시동 걸어 볼까?"),
-    h("button",{class:"primary",onclick:()=>{ lightNext = true; closeSheet(); location.hash = "#learn"; }},"가볍게 3분 시작"),
+    h("p",{class:"muted"}, "쉬어도 괜찮아. 배운 표현을 다시 떠올리며 내 속도로 시작해 봐요."),
+    h("button",{class:"primary",onclick:()=>{ lightNext = true; closeSheet(); location.hash = "#learn"; }},"학습 시작"),
     h("button",{class:"ghost",onclick:closeSheet},"둘러볼게"))));
 }
 let lightNext = false;
