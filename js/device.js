@@ -84,6 +84,7 @@ function micFor(field, opts={}){
   const listen = (replace = false) => {
     if (dictSession || rec) { stopDict(); return; }
     if (replace) { delete field.dataset.voiceEdited; delete field.dataset.voiceInput; delete field.dataset.speechMs; }
+    else if(field.value.trim() && field.dataset.voiceInput!=="1")field.dataset.voiceEdited="1";
     hush();
     const s = {field, button:b, stopping:false, base:replace ? "" : field.value.trim(), hasResult:false, speaking:false, first:0, last:0, restarts:0, watchdog:null, silence:null, restart:null};
     dictSession = s;

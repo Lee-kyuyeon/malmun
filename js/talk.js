@@ -332,8 +332,9 @@ function conversationHistoryCard(){
   const days = Array.from({length:7},(_,i)=>{ const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - (6-i)); return d; });
   const dayKeys = days.map(dayKey), week = history.filter(x=>dayKeys.includes(dayKey(new Date(x.t))));
   const sec = Math.round(week.reduce((n,x)=>n+(Number(x.durationMs)||0),0)/1000);
+  const editCount=week.reduce((n,x)=>n+(Number.isInteger(x.editedSpokenTurns)?x.editedSpokenTurns:0),0), editUnknown=week.some(x=>!Number.isInteger(x.editedSpokenTurns));
   return h("section",{class:"card-s",id:"conversation-history"}, h("h2",{class:"sec-h"},"최근 AI 대화"),
-    h("p",{class:"ctx"},`최근 7일 ${week.length}회 · 대화 ${Math.floor(sec/60)}분 ${sec%60}초 · 음성 입력 ${week.reduce((n,x)=>n+(Number(x.spokenTurns)||0),0)}회 (인식 후 수정 ${week.reduce((n,x)=>n+(Number(x.editedSpokenTurns)||0),0)}회)`),
+    h("p",{class:"ctx"},`최근 7일 ${week.length}회 · 대화 ${Math.floor(sec/60)}분 ${sec%60}초 · 음성 입력 ${week.reduce((n,x)=>n+(Number(x.spokenTurns)||0),0)}회 (인식 후 수정 ${editCount}회${editUnknown?" · 이전 기록의 수정 여부는 알 수 없음":""})`),
     h("div",{class:"conversation-week","aria-label":"최근 7일 하루별 대화 횟수"}, ...days.map((d,i)=>h("div",{},h("b",{},String(week.filter(x=>dayKey(new Date(x.t))===dayKeys[i]).length)),h("span",{},["일","월","화","수","목","금","토"][d.getDay()])))),
     ...history.slice(0,5).map(x=>h("p",{class:"ctx"},`${dayKey(new Date(x.t))} · ${x.topic} · 답변 ${Number(x.turns)||0}회`)),
     h("p",{class:"ctx"},"대화 내용은 기록에 저장하지 않아요."));
@@ -419,7 +420,7 @@ Respond as JSON.`, 480);
     });
     const add = h("button",{class:"primary"},"체크한 문장 복습에 넣기");
     add.onclick = () => { const selected=checks.filter(c=>c.cb.checked); if(!selected.length){saveStatus.textContent="복습할 문장을 선택해 주세요.";return;} if(selected.some(c=>!c.meaning.value.trim())){saveStatus.textContent="선택한 문장의 뜻을 확인해 입력해 주세요.";return;} const items = selected.map(c=>({en:c.f.corrected, ko:c.meaning.value.trim()}));
-      const n = addCustom(items, "내 교정", t.sc.lvl, "'"+t.sc.t+"'에서 고친 문장");
+      const n = addCustom(items, "내 교정", t.sc.lvl, "'"+t.sc.t+"'에서 확인한 AI 제안");
       scheduleCorrectionReviews(items,t.sc);
       add.disabled = true; checks.forEach(c=>c.cb.disabled=true); add.textContent = n ? n+"개를 넣었어요 · 다른 상황에서 다시 만날 수 있어요" : "이미 표현함에 있어요"; };
     box.append(saveStatus,add); app.append(box);

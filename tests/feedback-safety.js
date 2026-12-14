@@ -68,6 +68,8 @@ const assert=require('assert');
   assert.equal(await p.evaluate(()=>talk.speech.length),0,'edited voice text must not be used to calculate speech speed');
   assert.equal(await p.evaluate(()=>talk.turns.find(x=>x.role==='me').spoken),true,'editing a transcription does not erase its voice origin');
   assert.equal(await p.evaluate(()=>talk.turns.find(x=>x.role==='me').voiceEdited),true);
+  await p.evaluate(()=>{S.talkHistory=[{t:Date.now(),topic:'이전 기록',durationMs:1000,turns:1,spokenTurns:1},{t:Date.now(),topic:'새 기록',durationMs:1000,turns:2,spokenTurns:2,editedSpokenTurns:1}];const node=conversationHistoryCard();node.id='history-test';document.body.append(node);});
+  assert((await p.locator('#history-test').innerText()).includes('인식 후 수정 1회 · 이전 기록의 수정 여부는 알 수 없음'));
   assert.deepStrictEqual(errors,[]);await ctx.close();console.log('feedback safety PASS');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
