@@ -46,16 +46,37 @@ const assert=require('assert');
   await page.getByRole('button',{name:'답변 예시 보기'}).click();
   assert.equal(await page.getByRole('button',{name:'답변 예시 접기'}).getAttribute('aria-expanded'),'true');
   assert.equal(await page.getByRole('button',{name:'답변 예시 접기'}).getAttribute('aria-controls'),'conversation-example');
+  await page.waitForFunction(()=>{
+   const hint=document.querySelector('#conversation-example');
+   if(!hint || hint.hidden)return false;
+   const bounds=hint.getBoundingClientRect(),intro=hint.querySelector('p').getBoundingClientRect();
+   return bounds.top>=-1 && intro.bottom<=innerHeight;
+  });
   await page.getByRole('button',{name:'답변 예시 접기'}).click();
   assert.equal(await page.getByRole('button',{name:'답변 예시 보기'}).getAttribute('aria-expanded'),'false');
   assert.equal(await page.locator('#conversation-example').isVisible(),false);
-  await page.getByRole('button',{name:'답변 예시 보기'}).click();
-  await page.waitForTimeout(700);
-  const hintPosition=await page.locator('#conversation-example').evaluate(e=>({top:e.getBoundingClientRect().top,height:innerHeight}));
-  assert(hintPosition.top>=-1 && hintPosition.top<hintPosition.height,'expanded answer example must be brought into view');
   const input=page.locator('textarea[aria-label="직접 답하기"]');
-  await page.getByRole('button',{name:'답변하러 돌아가기'}).click();
+  // Mobile Safari can keep the textarea focused when a button is tapped. Hold
+  // the pending focus-scroll callback so the race is tested deterministically.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>{
+   window.__nativeSetTimeout=window.setTimeout;window.__inputScrollCallback=null;
+   window.setTimeout=(fn,delay,...args)=>{if(delay===350){window.__inputScrollCallback=()=>fn(...args);return -1;}return window.__nativeSetTimeout(fn,delay,...args);};
+  });
+  await input.focus();
+  await page.evaluate(()=>{window.setTimeout=window.__nativeSetTimeout;});
+  assert.equal(await page.evaluate(()=>typeof window.__inputScrollCallback),'function','focus must schedule the input scroll');
+  await page.getByRole('button',{name:'답변 예시 보기'}).evaluate(button=>button.click());
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await page.evaluate(()=>window.__inputScrollCallback());
+  const hintPosition=await page.locator('#conversation-example').evaluate(e=>{const r=e.getBoundingClientRect(),intro=e.querySelector('p').getBoundingClientRect(),bar=document.querySelector('.actionbar')?.getBoundingClientRect();return {top:r.top,introBottom:intro.bottom,visibleBottom:bar?Math.min(innerHeight,bar.top):innerHeight};});
+  assert(hintPosition.top>=0 && hintPosition.introBottom<=hintPosition.visibleBottom,'expanded answer example must stay visible after a pending input scroll');
+  assert.equal(await input.evaluate(e=>document.activeElement===e),true,'opening the example need not discard input focus');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.getByRole('button',{name:'답변하러 돌아가기'}).evaluate(button=>button.click());
   assert.equal(await input.evaluate(e=>document.activeElement===e),true,'return button should focus the answer');
+  const returnedInput=await input.evaluate(e=>({top:e.getBoundingClientRect().top,bottom:e.getBoundingClientRect().bottom,height:innerHeight}));
+  assert(returnedInput.top>=0 && returnedInput.bottom<=returnedInput.height,'return button must reveal the answer even when it was already focused');
   await page.setViewportSize({width:320,height:420}); await page.waitForTimeout(550);
   const bounds=await page.evaluate(()=>({input:document.querySelector('textarea[aria-label="직접 답하기"]').getBoundingClientRect().toJSON(),send:[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='내 답 확인하기').getBoundingClientRect().toJSON(),height:innerHeight,width:innerWidth,scrollWidth:document.documentElement.scrollWidth}));
   assert(bounds.input.bottom<=bounds.height && bounds.input.top>=0,'focused input must remain visible in reduced viewport');

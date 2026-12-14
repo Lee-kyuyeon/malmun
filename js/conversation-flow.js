@@ -56,7 +56,7 @@ function taskConversation(box,step){
   const previousTurns=conversationTranscript.get(session)||[];
   if(previousTurns.length)box.append(h('details',{class:'card-s'},h('summary',{},'앞의 대화 보기'),...previousTurns.map(t=>h('div',{},h('p',{class:'ctx'},'상대'),h('p',{},t.question),h('p',{class:'ctx'},'나'),h('p',{},t.answer)))));
   header(box,'상대의 말을 들어요','think');
-  let heard=false,shown=false,hinted=false,busy=false;
+  let heard=false,shown=false,hinted=false,busy=false,inputScrollRevision=0;
   const status=h('p',{class:'ctx',role:'status'},'상대의 말을 들어 보세요.'), transcript=h('div',{id:'conversation-transcript',hidden:true});
   transcript.append(tapText(en,{en,ko}));
   const translation=h('p',{id:'conversation-translation',class:'ctx',hidden:true},ko);
@@ -66,7 +66,7 @@ function taskConversation(box,step){
     let ok=false;try{ok=await say(en,rate,play);}catch(e){}
     if(!box.isConnected)return;busy=false;play.disabled=slow.disabled=false;heard=heard||!!ok;
     if(!ok){shown=true;transcript.hidden=false;reveal.textContent='영어 접기';reveal.setAttribute('aria-expanded','true');
-      if(document.activeElement===ta)requestAnimationFrame(()=>{if(box.isConnected&&document.activeElement===ta)ta.scrollIntoView({block:'center',behavior:'auto'});});}
+      if(document.activeElement===ta){const revision=inputScrollRevision;requestAnimationFrame(()=>{if(revision===inputScrollRevision&&box.isConnected&&document.activeElement===ta)ta.scrollIntoView({block:'center',behavior:'auto'});});}}
     status.textContent=ok?'들은 내용에 답해 보세요.':'소리를 재생하지 못했어요. 아래 영어 대본을 보고 이어갈 수 있어요.';
   };
   play.onclick=()=>run(1);slow.onclick=()=>{hinted=true;run(.75);};
@@ -84,20 +84,22 @@ function taskConversation(box,step){
     const sourceUnit=x && unitById(x.unit), targetUnit=unitById(step.id);
     return source && sourceUnit && targetUnit && sourceUnit.lvl===targetUnit.lvl && source.expression && source.expression.text===x.text && x.text===lesson.expression.text && x.unit!==step.id && Number.isFinite(x.due) && x.due<=Date.now();
   })) box.append(h('p',{class:'review-invitation'},'지난 대화의 표현이 떠오르면 이 상황에서도 써 보세요. 다른 답도 괜찮고, 필요하면 답변 예시를 볼 수 있어요.'));
-  const showHint=h('button',{class:'ghost sm',type:'button','aria-controls':'conversation-example','aria-expanded':'false',onclick:()=>{hinted=true;hint.hidden=!hint.hidden;showHint.setAttribute('aria-expanded',String(!hint.hidden));if(!hint.hidden && hasExpression) session.storyViewed=true;showHint.textContent=hint.hidden?'답변 예시 보기':'답변 예시 접기';if(!hint.hidden)requestAnimationFrame(()=>{if(hint.isConnected&&!hint.hidden)hint.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});});}},'답변 예시 보기');
+  const showHint=h('button',{class:'ghost sm',type:'button','aria-controls':'conversation-example','aria-expanded':'false',onclick:()=>{hinted=true;hint.hidden=!hint.hidden;showHint.setAttribute('aria-expanded',String(!hint.hidden));if(!hint.hidden && hasExpression) session.storyViewed=true;showHint.textContent=hint.hidden?'답변 예시 보기':'답변 예시 접기';if(!hint.hidden){inputScrollRevision++;requestAnimationFrame(()=>{if(hint.isConnected&&!hint.hidden)hint.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});});}}},'답변 예시 보기');
   const ta=h('textarea',{rows:'2',placeholder:'말하거나 영어로 입력해요','data-ph':'말하거나 영어로 입력해요','aria-label':'직접 답하기','aria-describedby':'conversation-input-help'}),mic=micFor(ta),again=h('button',{class:'ghost sm',type:'button'},'다시 말하기');
-  hint.append(h('button',{class:'ghost sm',type:'button',onclick:()=>ta.focus()},'답변하러 돌아가기'));
+  hint.append(h('button',{class:'ghost sm',type:'button',onclick:()=>{if(document.activeElement===ta)prepareInputScroll();else ta.focus();ta.scrollIntoView({block:'center',behavior:'auto'});}},'답변하러 돌아가기'));
   again.hidden=true;again.onclick=()=>{if(caps.dict&&!rec)mic.recordAgain();};ta._onSpoken=()=>{again.hidden=!caps.dict;};
   const send=h('button',{class:'primary',type:'button',disabled:true},'내 답 확인하기'),review=h('div',{class:'card-s conversation-review',hidden:true,tabindex:'-1',role:'region','aria-label':'내 답 확인 결과'}); let followupMode=null;
   const inputHelp=h('p',{id:'conversation-input-help',class:'ctx',role:'status'});
   const updateInputHelp=()=>{inputHelp.textContent=(mic.hidden?'음성 입력을 사용할 수 없어 입력으로 계속해요. 다시 쓰려면 브라우저의 마이크 권한과 음성 입력 지원 여부를 확인한 뒤 앱을 다시 열어 주세요. ':'음성은 브라우저의 인식 서비스를 거치며 제공자에 따라 외부로 전송될 수 있어요. 인식한 내용이 다르면 고치거나 다시 말해요. ')+'직접 입력한 답은 말하기 완료로 기록하지 않아요. 작성 중인 답은 나가거나 새로고침하면 저장되지 않아요.';};
   updateInputHelp();new MutationObserver(updateInputHelp).observe(mic,{attributes:true,attributeFilter:['hidden']});
-  ta.addEventListener('focus',()=>{
-    const revealInput=()=>{if(box.isConnected&&document.activeElement===ta)ta.scrollIntoView({block:'center',behavior:'auto'});};
+  function prepareInputScroll(){
+    const revision=++inputScrollRevision;
+    const revealInput=()=>{if(revision===inputScrollRevision&&box.isConnected&&document.activeElement===ta)ta.scrollIntoView({block:'center',behavior:'auto'});};
     const viewport=window.visualViewport;
     if(viewport){const onResize=()=>setTimeout(revealInput,80);viewport.addEventListener('resize',onResize,{once:true});ta.addEventListener('blur',()=>viewport.removeEventListener('resize',onResize),{once:true});}
     setTimeout(revealInput,350);
-  });
+  }
+  ta.addEventListener('focus',prepareInputScroll);
   const inputMode=field=>field.dataset.voiceInput==='1'?(field.dataset.voiceEdited==='1'?'voice-edited':'voice'):'text';
   const trackInput=(field,button)=>field.addEventListener('input',e=>{
     if(e.isTrusted && field.dataset.voiceInput==='1')field.dataset.voiceEdited='1';
