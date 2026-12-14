@@ -66,7 +66,7 @@ function taskConversation(box,step){
     let ok=false;try{ok=await say(en,rate,play);}catch(e){}
     if(!box.isConnected)return;busy=false;play.disabled=slow.disabled=false;heard=heard||!!ok;
     if(!ok){shown=true;transcript.hidden=false;reveal.textContent='영어 접기';reveal.setAttribute('aria-expanded','true');
-      if(document.activeElement===ta){const revision=inputScrollRevision;requestAnimationFrame(()=>{if(revision===inputScrollRevision&&box.isConnected&&document.activeElement===ta)ta.scrollIntoView({block:'center',behavior:'auto'});});}}
+      if(document.activeElement===ta&&hint.hidden){const revision=inputScrollRevision;requestAnimationFrame(()=>{if(revision===inputScrollRevision&&box.isConnected&&hint.hidden&&document.activeElement===ta)ta.scrollIntoView({block:'center',behavior:'auto'});});}}
     status.textContent=ok?'들은 내용에 답해 보세요.':'소리를 재생하지 못했어요. 아래 영어 대본을 보고 이어갈 수 있어요.';
   };
   play.onclick=()=>run(1);slow.onclick=()=>{hinted=true;run(.75);};

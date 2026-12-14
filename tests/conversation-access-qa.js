@@ -103,6 +103,28 @@ const assert=require('assert');
   await page.getByRole('button',{name:'다음 대화'}).click();
   const recorded=await page.evaluate(()=>session.integrated.listen[0]);
   assert.deepStrictEqual({heard:recorded.heard,shown:recorded.shown},{heard:false,shown:true},'failed audio must not be recorded as heard');
+  // A late audio failure may reveal a transcript while the input remains
+  // focused. It must not pull the user away from an already-open example.
+  for(const height of [700,420]){
+   await page.setViewportSize({width:320,height});
+   await page.emulateMedia({reducedMotion:'reduce'});
+   await page.evaluate(()=>{say=async()=>true;S.focusUnit='A1·카페·식당';session=buildConversationSession();rememberSession(0);renderStep();});
+   await page.waitForFunction(()=>document.querySelector('.conversation-task [role=status]')?.textContent.includes('들은 내용에 답해 보세요.'));
+   await page.evaluate(()=>{say=()=>new Promise(resolve=>{window.__finishLateAudio=resolve;});});
+   await page.getByRole('button',{name:'상대의 말 듣기'}).click();
+   const pendingInput=page.locator('textarea[aria-label="직접 답하기"]');
+   await pendingInput.fill('A coffee, please.');
+   await page.locator('details.conversation-help > summary').evaluate(summary=>summary.click());
+   await page.getByRole('button',{name:'답변 예시 보기'}).evaluate(button=>button.click());
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await page.evaluate(()=>window.__finishLateAudio(false));
+   await page.waitForFunction(()=>!document.querySelector('#conversation-transcript').hidden);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const position=await page.locator('#conversation-example').evaluate(e=>{const r=e.getBoundingClientRect(),intro=e.querySelector('p').getBoundingClientRect(),bar=document.querySelector('.actionbar')?.getBoundingClientRect();return {top:r.top,introBottom:intro.bottom,visibleBottom:bar?Math.min(innerHeight,bar.top):innerHeight};});
+   assert(position.top>=0 && position.introBottom<=position.visibleBottom,`late audio failure must not hide the example at ${height}px`);
+   assert.equal(await pendingInput.inputValue(),'A coffee, please.','late audio failure must preserve the answer');
+   assert.equal(await pendingInput.evaluate(e=>document.activeElement===e),true,'opening an example must not discard input focus');
+  }
   assert.deepStrictEqual(errors,[]);await context.close();console.log('conversation access QA PASS');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
