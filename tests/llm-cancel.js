@@ -39,7 +39,7 @@ const assert=require('assert');
   await p.getByRole('button',{name:/모델 받기/}).click();
   const cancel=p.getByRole('button',{name:'AI 준비 중단하고 학습하기'});await cancel.waitFor();
   assert(await cancel.isEnabled());await cancel.click();
-  await p.waitForFunction(()=>location.hash==='#home' && !llm.loading);
+  await p.waitForFunction(()=>location.hash==='#home' && !!document.querySelector('#daily-plan-title') && !llm.loading);
   assert.equal(await p.evaluate(()=>__fallback),0,'UI cancellation must not trigger fallback');
   await p.evaluate(()=>{llm.engine=null;llm.modelId=null;window.__phase='';llm.lib.CreateMLCEngine=()=>new Promise(resolve=>window.__resolveFallback=resolve);window.__outcome=loadLLM('lite',null,phase=>window.__phase=phase).then(()=>({ok:true}),e=>({ok:false,code:e.code}));});
   await p.waitForFunction(()=>__workers.length===5 && llm.cancelWorkerLoad);

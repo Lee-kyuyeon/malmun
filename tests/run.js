@@ -19,7 +19,7 @@ const run = (file, args) => new Promise(resolve => { const t0 = Date.now(); let 
     const bad = r.code !== 0 || /FAIL|pageerror|Error:/.test(r.txt) || /"errs":\s*\[\s*"/.test(r.txt);
     if (bad) failed++;
     console.log(`${bad ? 'FAIL' : 'PASS'}  ${name.padEnd(13)} ${(r.ms / 1000).toFixed(1)}s${name === 'perf' ? '  ' + r.txt.trim() : ''}`);
-    if (bad) console.log(r.txt.split('\n').filter(l => /FAIL|rror|errs/.test(l)).slice(0, 12).join('\n'));
+    if (bad) console.log(r.txt.slice(-6000));
   }
   server.close(); console.log(failed ? `\n${failed} suite(s) failed` : '\nall suites passed'); process.exit(failed ? 1 : 0);
 })();
