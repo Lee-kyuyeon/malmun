@@ -216,12 +216,14 @@ function openShop(){
 /* ---------- small game widgets ---------- */
 function missionsCard(compact){
   const d = ensureDaily(); const box = h("section",{class:"card-s",id:"missions"});
-  box.append(h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"추가 미션"), h("span",{class:"chip"}, "선택")));
-  d.missions.filter(m=>m.id !== "session").forEach(m => { const cur = Math.min(m.n, d.counts[m.ev]||0), ok = d.done.includes(m.id);
+  const optional=d.missions.filter(m=>m.id !== "session"), completed=optional.filter(m=>d.done.includes(m.id)).length;
+  const details=h("details",{class:"mission-details"},h("summary",{},`추가 미션 · 선택 ${completed}/${optional.length}`));
+  optional.forEach(m => { const cur = Math.min(m.n, d.counts[m.ev]||0), ok = d.done.includes(m.id);
     const destination = ({words:"#words", talk:"#talk", repair:"#talk", speakout:"#speak", abroad:"#abroad"})[m.id] || "#learn";
     const go = !ok ? h("button",{class:"mission-go",type:"button","aria-label":missionLabel(m)+" 연습하기",onclick:()=>{ if (destination === "#learn") resumeSessionNext = !!S.pendingSession; location.hash=destination; }},"연습") : "";
-    box.append(h("div",{class:"mrow"+(ok?" done":""),"data-m":m.id}, h("span",{class:"ck","aria-hidden":"true"}, ok?"✓":""), h("span",{class:"mt"}, missionLabel(m) + (m.id === "session" ? "" : " · 선택"), " ", go), h("span",{class:"mv"}, `${cur}/${m.n}`),
+    details.append(h("div",{class:"mrow"+(ok?" done":""),"data-m":m.id}, h("span",{class:"ck","aria-hidden":"true"}, ok?"✓":""), h("span",{class:"mt"}, missionLabel(m) + (m.id === "session" ? "" : " · 선택"), " ", go), h("span",{class:"mv"}, `${cur}/${m.n}`),
       h("span",{class:"bar"}, h("i",{style:`width:${cur/m.n*100}%`})))); });
+  box.append(details);
   const all = d.done.includes("session");
   const chest = h("button",{class:"chest"+(all && !d.chest ? " ready" : ""),type:"button",html:CHEST_SVG,"data-chest":"1"});
   chest.append(h("span",{}, d.chest ? "오늘 상자는 열었어. 내일 새 미션이 와!" : all ? h("b",{},"상자 열기! 체리 10~20개") : "오늘의 학습을 마치면 상자가 열려요 · 추가 미션마다 체리 +5"));
@@ -306,7 +308,7 @@ function flushCelebration(){
   if (c.kind === "welcome") { welcomeBack(c.days); return; }
   if (c.kind === "landmark") { landmarkSheet(c.id); return; }
   if (c.kind === "summit") { summitSheet(); return; }
-  if (c.kind === "calm") { openSheet("화 풀렸어!", inner => inner.append(h("section",{class:"celebrate"}, mascot(120,"happy"), h("h1",{class:"title"},"다시 와 줘서 고마워!"), h("p",{class:"muted"},"이제 화 다 풀렸어. 내일도 오면 더 좋아할 거야."), h("button",{class:"primary",onclick:closeSheet},"약속!")))); sfx("ding"); return; }
+  if (c.kind === "calm") { openSheet("다시 만나 반가워요", inner => inner.append(h("section",{class:"celebrate"}, mascot(120,"happy"), h("h1",{class:"title"},"다시 와 줘서 고마워요!"), h("p",{class:"muted"},"쉬어도 괜찮아요. 오늘 할 수 있는 만큼 함께해요."), h("button",{class:"primary",onclick:closeSheet},"계속하기")))); sfx("ding"); return; }
   if (c.kind === "streak") openSheet(`${c.n}일 연속!`, inner => inner.append(h("section",{class:"celebrate"}, mascot(120,"happy"), h("h1",{class:"big"}, `${c.n}일`), h("p",{class:"muted"}, `${c.n}일 동안 하루도 빠짐없이 했어! 체리 ${c.r}개를 줄게.`), h("button",{class:"primary",onclick:closeSheet},"계속 가자!"))));
   else if (c.kind === "badge") { const b = BADGES.find(x=>x.id===c.id); if (b) openSheet("새 배지!", inner => inner.append(h("section",{class:"celebrate"}, h("span",{class:"badge-ic big on",html:BADGE_SVG}), h("h1",{class:"title"}, b.t), h("p",{class:"muted"}, `${b.d} · 체리 +${b.r}`), h("button",{class:"primary",onclick:closeSheet},"좋아!")))); }
   confetti(); sfx("fanfare");

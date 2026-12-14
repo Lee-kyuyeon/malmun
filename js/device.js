@@ -83,6 +83,8 @@ function micFor(field, opts={}){
   b.hidden = !caps.dict;
   const listen = (replace = false) => {
     if (dictSession || rec) { stopDict(); return; }
+    if (replace) { delete field.dataset.voiceEdited; delete field.dataset.voiceInput; delete field.dataset.speechMs; }
+    else if(field.value.trim() && field.dataset.voiceInput!=="1")field.dataset.voiceEdited="1";
     hush();
     const s = {field, button:b, stopping:false, base:replace ? "" : field.value.trim(), hasResult:false, speaking:false, first:0, last:0, restarts:0, watchdog:null, silence:null, restart:null};
     dictSession = s;
@@ -174,22 +176,25 @@ async function gpuInfo(){
 function modelIdFor(key, gpu){ const m = MODELS.find(x=>x.key===key) || MODELS[0]; return gpu && gpu.f16 ? m.f16 : m.f32; }
 async function libLoad(){ if (!llm.lib) llm.lib = await import(WEBLLM_URL); return llm.lib; }
 async function isCached(key){ try { const gpu = await gpuInfo(); if (!gpu) return false; const lib = await libLoad(); return await lib.hasModelInCache(modelIdFor(key, gpu)); } catch(e) { return false; } }
-function loadLLM(key, onProgress){
+function cancelWorkerLLM(){ if(!llm.cancelWorkerLoad)return false; llm.cancelWorkerLoad(); return true; }
+function stopLoadingLLM(){ if(!llm.loading)return false; if(llm.loadPhase==="preparing" && llm.loadToken){llm.loadToken.cancelled=true;return true;} return cancelWorkerLLM(); }
+function loadLLM(key, onProgress, onPhase){
   if (llm.promise) return llm.promise;
-  llm.loading = true;
-  llm.promise = loadLLMImpl(key, onProgress).finally(() => { llm.loading = false; llm.promise = null; });
+  llm.loading = true;const token={cancelled:false};llm.loadToken=token;llm.loadPhase="preparing";
+  llm.promise = loadLLMImpl(key, onProgress, onPhase,token).finally(() => { llm.loading = false; llm.promise = null;llm.loadToken=null;llm.loadPhase=null; });
   return llm.promise;
 }
-async function loadLLMImpl(key, onProgress){
-  const gpu = await gpuInfo(); if (!gpu) throw new Error("nogpu");
+async function loadLLMImpl(key, onProgress, onPhase,token){
+  const checkCancelled=()=>{if(token.cancelled){const e=new Error("AI 준비가 중단됐어요.");e.code="cancelled";throw e;}};
+  const gpu = await gpuInfo(); checkCancelled(); if (!gpu) throw new Error("nogpu");
   const id = modelIdFor(key, gpu);
   if (llm.engine && llm.modelId === id) return;
   {
-    const lib = await libLoad();
+    const lib = await libLoad();checkCancelled();
     // These short conversations do not need the model's default 4096-token cache.
     // A smaller context reduces GPU memory pressure during initialization.
     const chatOptions = {context_window_size:2048};
-    if (llm.engine) { try { await llm.engine.unload(); } catch(e){} llm.engine = null; }
+    if (llm.engine) { try { await llm.engine.unload(); } catch(e){} llm.engine = null; } checkCancelled();
     if (llm.worker) { try { llm.worker.terminate(); } catch(e){} llm.worker = null; }
     /* prefer a Web Worker so generation never freezes the UI; fall back to the main thread */
     try {
@@ -197,6 +202,11 @@ async function loadLLMImpl(key, onProgress){
       const worker = llm.worker;
       let rejectFailure;
       const failure = new Promise((_, reject) => { rejectFailure = reject; });
+      let cancelled=false;
+      const cancel=()=>{if(cancelled)return;cancelled=true;const e=new Error("AI 준비가 중단됐어요.");e.code="cancelled";rejectFailure(e);try{worker.terminate();}catch(_){};};
+      llm.cancelWorkerLoad=cancel;
+      llm.loadPhase="worker";
+      if(onPhase)onPhase("worker");
       const onError = event => rejectFailure(new Error(event.message || "AI worker failed"));
       worker.addEventListener("error", onError);
       worker.addEventListener("messageerror", onError);
@@ -207,16 +217,21 @@ async function loadLLMImpl(key, onProgress){
           worker.addEventListener("message", onReady);
           failure.catch(error => { clearTimeout(timer); worker.removeEventListener("message", onReady); reject(error); });
         }), failure]);
-        llm.engine = await Promise.race([lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: onProgress }, chatOptions), failure]);
+        const pendingEngine=Promise.resolve(lib.CreateWebWorkerMLCEngine(worker, id, { initProgressCallback: p=>{if(!cancelled && onProgress)onProgress(p);} }, chatOptions));
+        pendingEngine.then(engine=>{if(cancelled && engine && typeof engine.unload==="function"){try{Promise.resolve(engine.unload()).catch(()=>{});}catch(_){}}},()=>{});
+        llm.engine = await Promise.race([pendingEngine, failure]);
       } finally {
+        if(llm.cancelWorkerLoad===cancel)llm.cancelWorkerLoad=null;
         worker.removeEventListener("error", onError);
         worker.removeEventListener("messageerror", onError);
       }
     } catch(e) {
       if (llm.worker) { try { llm.worker.terminate(); } catch(_){} llm.worker = null; }
+      if(e && e.code==="cancelled")throw e;
       if (/memory|OOM|allocate|Device was lost/i.test(String(e && e.message || e))) throw e;
       // Retrying the largest model on the iPhone UI thread can increase pressure after a worker failure.
       if (key === "pro" && isIOS()) throw new Error("고품질 모델을 안전하게 시작하지 못했어요. 가벼운 모델을 선택하거나 AI 없이 학습해 주세요.");
+      llm.loadPhase="fallback";if(onPhase)onPhase("fallback");
       try { llm.engine = await lib.CreateMLCEngine(id, { initProgressCallback: onProgress }, chatOptions); }
       catch (fallbackError) {
         const error = new Error("AI 초기화 실패: " + String(fallbackError && fallbackError.message || fallbackError));

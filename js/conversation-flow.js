@@ -1,12 +1,18 @@
 /* A conversation session records participation and assistance, not linguistic accuracy. */
 const conversationTranscript=new WeakMap();
+function conversationReviewCandidate(curriculum){
+  const units=curriculum.units.filter(u=>u.lvl===myLevel() && conversationFor(u.id));
+  const last=S.rotation && S.rotation[myLevel()];
+  const due=Array.isArray(S.conversationReviews)?S.conversationReviews.filter(x=>x && x.due<=Date.now()):[];
+  const revisit=due.find(x=>units.some(u=>u.id!==last && u.id!==x.unit && conversationFor(u.id).expression?.text===x.text));
+  return revisit ? {review:revisit,unit:units.find(u=>u.id!==last && u.id!==revisit.unit && conversationFor(u.id).expression?.text===revisit.text)} : null;
+}
 function conversationNextUnit(curriculum){
   const units=curriculum.units.filter(u=>u.lvl===myLevel() && conversationFor(u.id));
   if (!units.length) return null;
   const last=S.rotation && S.rotation[myLevel()];
-  const due=Array.isArray(S.conversationReviews)?S.conversationReviews.filter(x=>x && x.due<=Date.now()):[];
-  const revisit=due.find(x=>units.some(u=>u.id!==last && u.id!==x.unit && conversationFor(u.id).expression?.text===x.text));
-  if(revisit) return units.find(u=>u.id!==last && u.id!==revisit.unit && conversationFor(u.id).expression?.text===revisit.text);
+  const candidate=conversationReviewCandidate(curriculum);
+  if(candidate) return candidate.unit;
   return units[(units.findIndex(u=>u.id===last)+1)%units.length];
 }
 function buildConversationSession(){
@@ -20,6 +26,18 @@ function buildConversationSession(){
     rotationUnit:chosen?null:unit.id,unit:{id:unit.id,complete:unit.complete,lvl:unit.lvl},story:true,storyViewed:false,
     integrated:{unit:unit.id,goal:lesson.goal,listen:[],words:[],speak:[]}};
 }
+function correctionReviewPrompt(unit){
+  if(!unit || !Array.isArray(S.correctionReviews))return null;
+  const current=unitById(unit.id);
+  if(!current)return null;
+  const entry=S.correctionReviews.find(x=>x && x.lvl===unit.lvl && x.sourceTag && x.sourceTag!==current.tag && Number.isFinite(x.due) && x.due<=Date.now() && cardById(x.cardId));
+  if(!entry)return null;
+  const card=cardById(entry.cardId), field=h('textarea',{rows:'2','aria-label':'지난 표현 떠올리기',placeholder:'기억나는 표현을 입력해요'}), result=h('div',{hidden:true,role:'status'});
+  const confirm=h('button',{class:'ghost sm',type:'button',onclick:()=>{entry.lastPractice={at:Date.now(),attempted:!!field.value.trim(),shown:true};entry.due=Date.now()+3*DAY;save();result.hidden=false;result.replaceChildren(h('p',{class:'ctx'},'저장한 표현 · 뜻과 상황에 맞는지 직접 확인해요.'),h('b',{},card.en),h('p',{class:'ctx'},'자동으로 정답이나 숙달을 판정하지 않아요.'));confirm.disabled=true;later.disabled=true;}},'저장한 표현 확인');
+  const later=h('button',{class:'ghost sm',type:'button',onclick:()=>{entry.due=Date.now()+DAY;save();details.remove();const task=document.querySelector('.conversation-task');if(task)task.focus({preventScroll:true});toast('이 표현은 다음에 다시 만나요.');}},'다음에 하기');
+  const details=h('details',{class:'card-s correction-review'},h('summary',{},'지난 AI 제안 떠올리기 · 선택'),h('p',{class:'ctx'},'이전에 저장한 표현이에요. 지금 장면과 어울릴 때만 써 보세요.'),h('p',{},card.ko),field,h('div',{class:'row'},confirm,later),result);
+  return details;
+}
 function taskConversation(box,step){
   box.classList.add('conversation-task');
   const lesson=conversationFor(step.id), branch=lesson && lesson.branches && lesson.branches[session.storyIntent], turn=lesson && ((step.turn>0 && branch && branch.turns && branch.turns[step.turn-1]) || lesson.turns[step.turn]);
@@ -27,6 +45,7 @@ function taskConversation(box,step){
   const [en,ko,answer,answerKo]=turn;
   const hasExpression=!!(lesson.expression && (answer.toLowerCase().includes(lesson.expression.text.toLowerCase()) || en.toLowerCase().includes(lesson.expression.text.toLowerCase())));
   box.append(h('div',{class:'step-purpose'},h('span',{},lesson.goal),h('b',{},`대화 ${step.turn+1}/${lesson.turns.length}`),h('small',{},'상대의 말을 듣고 나답게 답해요.')));
+  if(step.turn===0){const review=correctionReviewPrompt(session.unit);if(review)box.append(review);}
   if(step.turn===0)box.append(h('p',{class:'ctx'},'준비된 연습 대화예요. 답변의 뜻은 자동으로 판정하지 않아요.'));
   const previousTurns=conversationTranscript.get(session)||[];
   if(previousTurns.length)box.append(h('details',{class:'card-s'},h('summary',{},'앞의 대화 보기'),...previousTurns.map(t=>h('div',{},h('p',{class:'ctx'},'상대'),h('p',{},t.question),h('p',{class:'ctx'},'나'),h('p',{},t.answer)))));
@@ -54,14 +73,14 @@ function taskConversation(box,step){
     const saveExpression=h('button',{class:'ghost sm',type:'button',onclick:()=>{const n=addCustom([{en:ex.text,ko:ex.meaning}],unitById(step.id)?.tag||'일상',session.unit.lvl,ex.usage);toast(n?'표현함에 저장했어요.':'이미 표현함에 있어요.');}},'표현함에 저장');
     hint.append(h('p',{class:'ctx'},`${ex.text} · ${ex.meaning}`),h('p',{class:'ctx'},ex.usage),h('a',{href:ex.source,target:'_blank',rel:'noopener noreferrer'},'표현 사전 보기'),saveExpression);
   }
-  if(hasExpression && Array.isArray(S.conversationReviews) && S.conversationReviews.some(x=>x && x.text===lesson.expression.text && x.unit!==step.id && x.due<=Date.now())) box.append(h('p',{class:'ctx'},'지난 대화에서 만난 표현을 여기서도 떠올려 볼까요?'));
+  if(hasExpression && Array.isArray(S.conversationReviews) && S.conversationReviews.some(x=>x && x.text===lesson.expression.text && x.unit!==step.id && x.due<=Date.now())) box.append(h('p',{class:'review-invitation'},'지난 대화에서 만난 표현을 떠올려 볼까요? 필요하면 답변 예시를 볼 수 있어요.'));
   const showHint=h('button',{class:'ghost sm',type:'button','aria-controls':'conversation-example','aria-expanded':'false',onclick:()=>{hinted=true;hint.hidden=!hint.hidden;showHint.setAttribute('aria-expanded',String(!hint.hidden));if(!hint.hidden && hasExpression) session.storyViewed=true;showHint.textContent=hint.hidden?'답변 예시 보기':'답변 예시 접기';if(!hint.hidden)requestAnimationFrame(()=>{if(hint.isConnected&&!hint.hidden)hint.scrollIntoView({block:'start',behavior:reduced()?'auto':'smooth'});});}},'답변 예시 보기');
   const ta=h('textarea',{rows:'2',placeholder:'말하거나 영어로 입력해요','data-ph':'말하거나 영어로 입력해요','aria-label':'직접 답하기','aria-describedby':'conversation-input-help'}),mic=micFor(ta),again=h('button',{class:'ghost sm',type:'button'},'다시 말하기');
   hint.append(h('button',{class:'ghost sm',type:'button',onclick:()=>ta.focus()},'답변하러 돌아가기'));
   again.hidden=true;again.onclick=()=>{if(caps.dict&&!rec)mic.recordAgain();};ta._onSpoken=()=>{again.hidden=!caps.dict;};
   const send=h('button',{class:'primary',type:'button',disabled:true},'내 답 확인하기'),review=h('div',{class:'card-s',hidden:true}); let followupMode=null;
   const inputHelp=h('p',{id:'conversation-input-help',class:'ctx',role:'status'});
-  const updateInputHelp=()=>{inputHelp.textContent=(mic.hidden?'음성 입력을 사용할 수 없어 입력으로 계속해요. 다시 쓰려면 브라우저의 마이크 권한과 음성 입력 지원 여부를 확인한 뒤 앱을 다시 열어 주세요. ':'인식한 내용을 확인하고 고치거나 다시 말해요. ')+'입력한 답은 말하기 완료로 기록하지 않아요. 작성 중인 답은 나가거나 새로고침하면 저장되지 않아요.';};
+  const updateInputHelp=()=>{inputHelp.textContent=(mic.hidden?'음성 입력을 사용할 수 없어 입력으로 계속해요. 다시 쓰려면 브라우저의 마이크 권한과 음성 입력 지원 여부를 확인한 뒤 앱을 다시 열어 주세요. ':'음성은 브라우저의 인식 서비스를 거치며 제공자에 따라 외부로 전송될 수 있어요. 인식한 내용이 다르면 고치거나 다시 말해요. ')+'직접 입력한 답은 말하기 완료로 기록하지 않아요. 작성 중인 답은 나가거나 새로고침하면 저장되지 않아요.';};
   updateInputHelp();new MutationObserver(updateInputHelp).observe(mic,{attributes:true,attributeFilter:['hidden']});
   ta.addEventListener('focus',()=>{
     const revealInput=()=>{if(box.isConnected&&document.activeElement===ta)ta.scrollIntoView({block:'center',behavior:'auto'});};
@@ -104,6 +123,6 @@ function taskConversation(box,step){
     (firstIntent||nextButton).focus();
   };
   const compose=h('div',{class:'conversation-compose'},h('div',{class:'answer'},mic,ta,again),send);
-  box.append(h('div',{class:'row'},play,slow,reveal,translate),status,transcript,translation,showHint,compose,inputHelp,hint,review);
+  box.append(h('div',{class:'conversation-controls'},play,h('div',{class:'row conversation-support'},slow,reveal,translate)),status,transcript,translation,showHint,compose,inputHelp,hint,review);
   setTimeout(()=>{if(box.isConnected)run(1);},300);
 }

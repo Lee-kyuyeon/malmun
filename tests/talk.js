@@ -30,15 +30,16 @@ const { chromium, devices } = require('playwright');
   await send("I want a americano", 2400);                 // error → prompt, reply held
   const held = await p.evaluate(() => ({pending: !!talk.pendingFix, aiMsgs: document.querySelectorAll('.msg.ai').length, promptShown: !!document.body.innerText.includes("AI가 다른 표현을 제안했어요")}));
   await send("I want an americano", 2000);                // self-repair
-  const afterRepair = await p.evaluate(() => ({pending: !!talk.pendingFix, aiMsgs: document.querySelectorAll('.msg.ai').length, repairedNote: document.body.innerText.includes("스스로 고쳤어요")}));
+  const afterRepair = await p.evaluate(() => ({pending: !!talk.pendingFix, aiMsgs: document.querySelectorAll('.msg.ai').length, repairedNote: document.body.innerText.includes("제안과 비슷하게 다시 표현했어요")}));
   await send("Large please", 1500);                       // meaning-changing "correction" → filtered
   const filtered = await p.evaluate(() => ({pending: !!talk.pendingFix, fb: talk.feedback.length, aiMsgs: document.querySelectorAll('.msg.ai').length}));
   await send("for here");                                 // error → prompt → skip
   await p.click('button:has-text("제안 보고 넘어가기")'); await p.waitForTimeout(300);
-  const skipped = await p.evaluate(() => ({fb: talk.feedback.map(f=>[f.type,f.selfRepaired]), recast: document.body.innerText.includes("이렇게 말하면 더 자연스러워요"), errors: S.errors}));
+  const skipped = await p.evaluate(() => ({fb: talk.feedback.map(f=>[f.type,f.selfRepaired]), recast: document.body.innerText.includes("AI 표현 제안"), errors: S.errors}));
   await p.screenshot({ path: process.argv[3] + '/talk-chat.png', fullPage: true });
   await p.click('button:has-text("피드백 받기")'); await p.waitForTimeout(600);
   const recap = await p.evaluate(() => ({kpis: [...document.querySelectorAll('.kpi')].map(k=>k.innerText.replace(/\n/g,' | ')), checks: document.querySelectorAll('input[type=checkbox]').length, types: [...document.querySelectorAll('.note .chip')].map(c=>c.innerText)}));
+  await p.locator('input[id^="fix-"]').first().check();
   await p.click('button:has-text("체크한 문장 복습에 넣기")'); await p.waitForTimeout(200);
   const added = await p.evaluate(() => S.custom.map(c=>[c.tag,c.en,c.ko]));
   await p.screenshot({ path: process.argv[3] + '/talk-recap.png', fullPage: true });
