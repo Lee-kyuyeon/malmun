@@ -36,7 +36,7 @@ const assert=require('assert');
   await p.getByRole('textbox',{name:'제안 1의 한국어 뜻'}).fill('직접 확인한 뜻');
   await p.getByRole('button',{name:'체크한 문장 복습에 넣기'}).click();
   assert.deepStrictEqual(await p.evaluate(()=>S.custom.map(x=>x.ko)),['직접 확인한 뜻','번역 3']);
-  await p.waitForFunction(()=>JSON.parse(localStorage.getItem('malmun.v1')).correctionReviews?.length===2);
+  await p.waitForFunction(()=>{const saved=JSON.parse(localStorage.getItem('malmun.v1'));return saved.correctionReviews?.length===2 && saved.custom?.some(c=>c.ko==='직접 확인한 뜻');});
   await p.reload();
   assert.equal(await p.evaluate(()=>S.correctionReviews.length),2,'chosen reviews should survive reload');
   await p.evaluate(()=>{S.correctionReviews[0].due=Date.now()-1000;S.focusUnit='A1·카페·식당';session=buildConversationSession();renderStep();say=async()=>true;});
