@@ -83,12 +83,13 @@ function viewPlacement(app){
     box.append(h("div",{class:"row"}, ...["이름","하는 일","취미","영어 공부하는 이유"].map(t=>h("span",{class:"chip"}, t))),
       h("p",{class:"ctx"},"틀려도 괜찮아. 말이 끊기면 마이크를 다시 눌러서 이어 말해 줘."));
     const ta = h("textarea",{id:"intro",rows:"4",placeholder:"마이크를 누르고 말하기","data-ph":"마이크를 누르고 말하기","aria-label":"자기소개"});
+    ta.addEventListener("input",e=>{if(e.isTrusted && ta.dataset.voiceInput==="1")ta.dataset.voiceEdited="1";});
     box.append(h("div",{class:"answer"}, micFor(ta), ta));
     const done = h("button",{class:"primary"},"다 말했어");
     const skip = h("button",{class:"ghost",type:"button",onclick:()=>result()},"건너뛰기");
     done.onclick = async () => { await stopDict();
       const words = toks(ta.value).length, ms = Number(ta.dataset.speechMs||0);
-      P.words = words; P.wpm = ms >= 3000 && words ? Math.round(words/(ms/60000)) : null;
+      P.words = words; P.wpm = ta.dataset.voiceEdited!=="1" && ms >= 3000 && words ? Math.round(words/(ms/60000)) : null;
       /* fluency nudges the estimate a quarter step: long, fluent answers up; very short ones down */
       P.speak = null;
       result(); };
@@ -105,7 +106,7 @@ function viewPlacement(app){
     const hb = (lab, pct, val) => h("div",{class:"hbar"}, h("span",{}, lab), h("span",{class:"t"}, h("i",{style:`width:${Math.round(pct*100)}%`})), h("span",{class:"v"}, val));
     app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"영역별 결과"), hb("듣기", listen, Math.round(listen*100)+"%"), hb("표현 문제", spk, Math.round(spk*100)+"%"),
       hb("말하기 속도", P.wpm ? Math.min(1, P.wpm/140) : 0, P.wpm ? P.wpm+" WPM" : "–"),
-      h("p",{class:"ctx"}, "듣기·표현 문제의 정답률과 자기소개의 속도예요. 말하기 속도는 참고 지표예요.")));
+      h("p",{class:"ctx"}, "듣기·표현 문제의 정답률과 자기소개의 속도예요. 속도는 유창성 점수가 아니며 인식 후 수정한 답변은 제외해요.")));
     const seg = h("div",{class:"seg",role:"group","aria-label":"시작 레벨 고르기"});
     const preview = h("div",{style:"display:flex;flex-direction:column;gap:8px"});
     const draw = () => {

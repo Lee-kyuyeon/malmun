@@ -24,7 +24,7 @@ function route(){
   }, 450);
 }
 window.addEventListener("hashchange", () => {
-  stopDict(); session = null; if (talk) talk.active = false; if (location.hash !== "#talk") recommendedTalkNext = null; route();
+  stopDict(); session = null; if (talk) talk.active = false; if (location.hash !== "#talk") { recommendedTalkNext = null; stopLoadingLLM(); } route();
   if (location.hash !== "#learn" && !document.querySelector(".sheet")) {
     const heading = $("#app h1, #app h2");
     if (heading) { heading.setAttribute("tabindex","-1"); heading.focus({preventScroll:true}); }
@@ -75,7 +75,7 @@ function viewOnboarding(app){
       ob.append(pick);
     } else {
       const m = mascot(110); speaker = m;
-      ob.append(m, h("h1",{class:"title"},"소리랑 마이크를 확인해 볼까?"), h("p",{class:"muted"},"내가 먼저 말해 볼게. 들리면 따라 해 봐!"));
+      ob.append(m, h("h1",{class:"title"},"소리랑 마이크를 확인해 볼까?"), h("p",{class:"muted"},"내가 먼저 말해 볼게. 들리면 따라 해 봐!"),h("p",{class:"ctx"},"음성 입력은 브라우저의 인식 서비스를 사용해요. 제공자에 따라 음성이 외부로 전송될 수 있으며, 직접 입력할 수도 있어요."));
       const hear = h("button",{class:"speak",type:"button",html:ICON.spk+"<span>소리 듣기</span>"}); hear.onclick = () => say("Hi! Nice to meet you.", 1, hear, m);
       ob.append(h("div",{class:"row",style:"justify-content:center"}, hear));
       if (caps.dict) {

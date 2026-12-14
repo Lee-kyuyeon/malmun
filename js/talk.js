@@ -31,7 +31,7 @@ function viewTalk(app, preferredTag){
   const m = mascot(80); speaker = m; S.practiceMode = "talk";
   app.append(practiceSwitch("talk"), h("p",{class:"eyebrow"},"AI 상황극"), h("section",{class:"greet"}, m, h("div",{class:"bubble"}, h("b",{},"말로 써 봐야 남아!"), "상황을 고르면 내가 역할을 맡을게. 틀려도 괜찮아, 힌트 주고 다시 말할 기회를 줄게.")),
     h("p",{class:"practice-purpose"},"배운 표현을 상황에 맞게 직접 말하고 대화를 이어 가는 연습이에요."),
-    h("p",{class:"ctx"},"AI 대화는 이 기기 안에서 처리돼요. 음성 입력은 브라우저의 음성인식 서비스를 써요."));
+    h("p",{class:"ctx"},"AI 추론은 이 기기에서 처리돼요. 음성 입력은 브라우저의 음성인식 서비스를 사용하며, 제공자에 따라 음성이 외부로 전송될 수 있어요. 직접 입력할 수도 있어요."));
   const setup = h("section",{class:"card-s"});
   const list = h("div",{class:"scen"});
   const li = LEVELS.indexOf(myLevel());
@@ -70,6 +70,7 @@ async function renderSetup(box, onReady){
   const picker = h("div",{class:"models",role:"radiogroup","aria-label":"AI 모델 고르기"});
   const go = h("button",{class:"primary"}, "");
   const withoutAI = h("button",{class:"ghost",type:"button",onclick:()=>{location.hash="#home";}},"AI 없이 기본 학습하기");
+  const cancel = h("button",{class:"ghost",type:"button",hidden:true,disabled:true,onclick:()=>{if(cancelWorkerLLM()){cancel.disabled=true;cancel.textContent="AI 준비를 중단하는 중…";}}},"AI 준비 중단하고 학습하기");
   const dl = h("div",{class:"dl",hidden:true}, h("div",{class:"bar"}, h("i",{})), h("div",{class:"txt"}));
   const error = h("p",{class:"ctx",role:"status",hidden:true});
   const cached = {};
@@ -78,8 +79,7 @@ async function renderSetup(box, onReady){
       h("span",{class:"dot","aria-hidden":"true"}), h("div",{}, h("div",{class:"nm"}, m.nm), h("div",{class:"sub"}, m.sub)), h("span",{class:"sz"}, cached[m.key] ? "저장됨" : m.sz))));
     go.textContent = cached[modelPick] ? "AI 깨우기" : "모델 받기 (" + (MODELS.find(m=>m.key===modelPick)||MODELS[0]).sz + ", 처음 한 번)";
   };
-  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), picker, h("p",{class:"ctx"}, "처음 사용할 때 모델을 내려받아요. 실행할 때는 다운로드 크기보다 더 많은 기기 메모리가 필요해요. iPhone에서 고품질 모델 준비 중 화면이 종료된 사례가 있으며 원인은 확인 중이에요. Wi-Fi에서 가벼운 모델부터 시도해 보세요."), dl, error, go,
-    withoutAI);
+  box.replaceChildren(h("h2",{},"폰 안의 AI 준비"), h("p",{class:"ctx"},"AI 없이도 기본 학습을 바로 시작할 수 있어요."), withoutAI, picker, h("p",{class:"ctx"}, "처음 사용할 때 모델을 내려받아요. 실행할 때는 다운로드 크기보다 더 많은 기기 메모리가 필요해요. iPhone에서 고품질 모델 준비 중 화면이 종료된 사례가 있으며 원인은 확인 중이에요. Wi-Fi에서 가벼운 모델부터 시도해 보세요."), dl, error, go,cancel);
   draw();
   MODELS.forEach(async m => { cached[m.key] = await isCached(m.key); draw(); });
   go.onclick = async () => {
@@ -87,10 +87,12 @@ async function renderSetup(box, onReady){
     go.disabled = true; withoutAI.disabled = true; picker.querySelectorAll("button").forEach(b=>b.disabled=true); dl.hidden = false;
     const bar = dl.querySelector("i"), txt = dl.querySelector(".txt");
     try {
-      await loadLLM(modelPick, r => { bar.style.width = Math.round((r.progress||0)*100) + "%"; txt.textContent = r.text || ""; });
+      await loadLLM(modelPick, r => { bar.style.width = Math.round((r.progress||0)*100) + "%"; txt.textContent = r.text || ""; },phase=>{cancel.hidden=phase!=="worker";cancel.disabled=phase!=="worker";if(phase==="fallback")txt.textContent="이 방식은 준비가 끝날 때까지 중단할 수 없어요.";});
       toast("AI가 준비됐어요. 상황을 골라 주세요.");
-      renderSetup(box, onReady);
+      if(document.contains(box))renderSetup(box, onReady);
     } catch(e) {
+      if(e && e.code==="cancelled"){if(document.contains(box)){toast("AI 준비를 중단했어요. 기본 학습을 시작할 수 있어요.");location.hash="#home";}return;}
+      cancel.hidden=true;cancel.disabled=true;
       dl.hidden = true; go.disabled = false; withoutAI.disabled = false; picker.querySelectorAll("button").forEach(b=>b.disabled=false);
       const msg = String(e && e.message || e);
       const hint = /memory|OOM|allocate|device.*lost|buffer.*size|out of bounds/i.test(msg) ? "기기 메모리가 부족하거나 GPU 한도에 도달했을 수 있어요. 다른 앱을 닫고 가벼운 모델을 골라 다시 시도해 주세요." : /quota|storage/i.test(msg) ? "저장 공간을 확인하고 다시 시도해 주세요." : /fetch|network|Failed to/i.test(msg) ? "모델을 받지 못했어요. 인터넷 연결을 확인해 주세요." : "AI를 켜지 못했어요. 다시 시도하거나 더 가벼운 모델을 골라 주세요.";
@@ -172,6 +174,18 @@ function addCustom(items, tag, lvl, note){
   if (n) save();
   return n;
 }
+function scheduleCorrectionReviews(items, sc){
+  if(!sc || typeof sc.tag!=="string" || !sc.tag.trim())return;
+  const list=Array.isArray(S.correctionReviews)?S.correctionReviews:[];
+  for(const item of items){
+    const key=toks(item.en).join(" "), card=allCards().find(c=>toks(c.en).join(" ")===key && String(c.ko||"").trim()===item.ko.trim());
+    if(!card || !key)continue;
+    const existing=list.find(x=>x && x.cardId===card.id);
+    if(existing){existing.due=Date.now()+DAY;existing.sourceTag=sc.tag;existing.lvl=sc.lvl;}
+    else list.push({cardId:card.id,sourceTag:sc.tag,lvl:sc.lvl,due:Date.now()+DAY});
+  }
+  S.correctionReviews=list;save();
+}
 function startTalk(sc, opening){
   S.lastTalkT = Date.now();
   talk = {sc, turns:[], missions:new Set(), feedback:[], speech:[], pendingFix:null, active:true, busy:false, started:Date.now()};
@@ -184,6 +198,7 @@ function startTalk(sc, opening){
   const historyBtn = h("button",{class:"ghost sm talk-history-toggle",type:"button","aria-expanded":"false","aria-controls":"talk-history",hidden:true},"대화 기록 보기");
   historyBtn.onclick = () => { const show=historyBtn.getAttribute("aria-expanded")!=="true"; historyBtn.setAttribute("aria-expanded",String(show)); chat.classList.toggle("show-history",show); historyBtn.textContent=show ? "대화 기록 접기" : "대화 기록 보기"; };
   const ta = h("textarea",{id:"talk-input",rows:"2",placeholder:"영어로 답하기","data-ph":"영어로 답하기",autocomplete:"off",spellcheck:"false","aria-label":"영어로 답하기"});
+  ta.addEventListener("input",e=>{if(e.isTrusted && ta.dataset.voiceInput==="1")ta.dataset.voiceEdited="1";});
   const send = h("button",{class:"primary"},"보내기");
   const hintBtn = h("button",{class:"ghost",type:"button"},"뭐라고 하지?");
   const finishBtn = h("button",{class:"ghost",type:"button",onclick:()=>endTalk()},"대화 마치고 피드백 받기");
@@ -194,7 +209,7 @@ function startTalk(sc, opening){
   const hf = h("input",{type:"checkbox",class:"switch",id:"hf-toggle",role:"switch"}); hf.checked = !!S.settings.handsfree;
   hf.onchange = () => { S.settings.handsfree = hf.checked; save(); sfx("tap"); toast(hf.checked ? "AI가 말을 마치면 바로 들을게요" : "핸즈프리를 껐어요"); };
   app.append(historyBtn, chat, status, h("div",{class:"composer talk-composer"}, sugg, h("div",{class:"answer"}, ta, mic, again), h("div",{class:"row"}, send, hintBtn),
-    h("p",{class:"ctx"},"말이 끝나면 마이크를 다시 누르거나 잠시 기다려요. 인식된 내용을 수정하거나 다시 말한 뒤 보내세요."),
+    h("p",{class:"ctx"},"음성은 브라우저의 음성인식 서비스에서 처리하며 제공자에 따라 외부로 전송될 수 있어요. 인식된 내용이 다르면 고치거나 다시 말한 뒤 보내세요. 직접 입력해도 돼요."),
     caps.dict ? h("label",{class:"hf",for:"hf-toggle"}, hf, "핸즈프리: AI가 말을 마치면 자동으로 듣기") : "", finishBtn));
   send.style.width = "auto"; send.style.flex = "1";
   let lastSugg = [];
@@ -211,7 +226,7 @@ function startTalk(sc, opening){
       } catch(e) {} finally { active.busy = false; if (talk === active && active.active) { hintBtn.disabled = false; send.disabled = false; } }
     }
     if (!talk || !talk.active) return;
-    sugg.replaceChildren(...lastSugg.map(t=>h("button",{onclick:()=>{ ta.value=t; ta.dispatchEvent(new Event("input")); }}, t))); if (!lastSugg.length) toast("힌트를 준비하지 못했어요. 다시 시도해 주세요."); };
+    sugg.replaceChildren(...lastSugg.map(t=>h("button",{onclick:()=>{ ta.value=t; delete ta.dataset.voiceInput; delete ta.dataset.voiceEdited; delete ta.dataset.speechMs; ta.dispatchEvent(new Event("input")); }}, t))); if (!lastSugg.length) toast("힌트를 준비하지 못했어요. 다시 시도해 주세요."); };
   ta.addEventListener("keydown", e=>{ if (e.key==="Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send.click(); } });
   const addAI = (r) => {
     /* the partner is the mascot: its beak follows the voice (a light take on viseme-driven avatars) */
@@ -229,7 +244,7 @@ function startTalk(sc, opening){
       if (S.settings.handsfree && caps.dict && talk && talk.active && !talk.busy && !rec && document.contains(mic)) { try { mic.click(); } catch(e){} }
     });
   };
-  const recastBubble = (f) => h("div",{class:"recast"}, h("span",{class:"ctx"},"이렇게 말하면 더 자연스러워요"), h("b",{}, f.corrected), f.note ? h("span",{class:"ctx"}, f.note) : "");
+  const recastBubble = (f) => h("div",{class:"recast"}, h("span",{class:"ctx"},"AI 표현 제안 · 틀릴 수 있으니 뜻을 확인해 주세요"), h("span",{class:"ctx"},"내 답: "+f.said), h("b",{}, f.corrected), f.note ? h("span",{class:"ctx"}, f.note) : "");
   /* show the partner's reply that was held back while the learner got a chance to self-repair */
   function continueAI(r){
     (Array.isArray(r.missions_done)?r.missions_done:[]).forEach(i=>{ i = Number(i); if (Number.isInteger(i) && i>=0 && i<sc.missions.length && !talk.missions.has(i)) { talk.missions.add(i); addXP(10); sfx("combo"); haptic(20); toast("미션 완료 · "+sc.missions[i]); track("talk_mission"); } });
@@ -243,16 +258,17 @@ function startTalk(sc, opening){
   function promptRepair(fix){
     talk.pendingFix = fix; hintBtn.disabled = true;
     const box = h("div",{class:"recast"},
-      h("span",{class:"ctx"},"AI가 다른 표현을 제안했어요"),
+      h("span",{class:"ctx"},"AI가 다른 표현을 제안했어요 · 제안이 틀릴 수도 있어요"),
       h("b",{}, fix.note || (ERR_KO[fix.type] ? ERR_KO[fix.type]+"을(를) 다시 확인해 보세요." : "한 군데만 다시 확인해 보세요.")),
       h("span",{class:"ctx"},"제안을 확인하거나 다시 말해 볼까요?"));
     const skip = h("button",{class:"ghost",type:"button"},"제안 보고 넘어가기");
     skip.onclick = () => resolveRepair(null);
-    box.append(h("div",{class:"row"}, skip));
+    const keep = h("button",{class:"ghost",type:"button",onclick:()=>resolveRepair(null,true)},"내 표현 유지하고 넘어가기");
+    box.append(h("div",{class:"row"}, skip,keep));
     fix.box = box; chat.append(box);
     ta.dataset.ph = "고친 문장을 다시 말하거나 입력하세요"; ta.placeholder = ta.dataset.ph;
   }
-  function resolveRepair(retry){
+  function resolveRepair(retry,keepOriginal=false){
     const fix = talk.pendingFix; if (!fix) return; talk.pendingFix = null;
     fix.box.querySelectorAll("button").forEach(b=>b.remove());
     ta.dataset.ph = "영어로 답하기"; ta.placeholder = ta.dataset.ph;
@@ -262,19 +278,19 @@ function startTalk(sc, opening){
       repaired = sim(retry, fix.corrected) >= 0.8 || toks(retry).join(" ") === toks(fix.corrected).join(" ");
     }
     if (repaired) {
-      chat.append(h("div",{class:"recast"}, h("b",{},"스스로 고쳤어요!"), h("span",{class:"ctx"}, fix.corrected))); sfx("ding"); haptic(15);
+      chat.append(h("div",{class:"recast"}, h("b",{},"제안과 비슷하게 다시 표현했어요"), h("span",{class:"ctx"}, fix.corrected))); sfx("ding"); haptic(15);
       addXP(8); S.selfRepairs = (S.selfRepairs||0) + 1; track("self_repair"); checkBadges();
       const last = [...talk.turns].reverse().find(t=>t.role==="me"); if (last) last.text = retry;
-    } else { chat.append(recastBubble(fix)); addXP(2); }
+    } else { chat.append(keepOriginal ? h("div",{class:"recast"},h("span",{class:"ctx"},"내 표현을 유지했어요"),h("b",{},fix.said)) : recastBubble(fix)); addXP(2); }
     talk.feedback.push({said:fix.said, corrected:fix.corrected, note:fix.note, type:fix.type, selfRepaired:repaired});
     { const wc = wordChips(missedWords(fix.said, fix.corrected), {en:fix.corrected, ko:"(상황극) "+talk.sc.t}); if (wc) chat.append(h("div",{class:"recast"}, wc)); }
     continueAI(fix.r);
     status.scrollIntoView({block:"end",behavior:"smooth"});
   }
-  async function turn(userText, speechMs, spoken){
+  async function turn(userText, speechMs, spoken,voiceEdited=false){
     const activeTalk = talk;
     if (!activeTalk || activeTalk.busy || !activeTalk.active) return; activeTalk.busy = true; send.disabled = true; status.hidden = false; sugg.replaceChildren();
-    if (userText) { talk.turns.push({role:"me", text:userText, spoken:!!spoken}); chat.append(h("div",{class:"msg me"}, userText));
+    if (userText) { talk.turns.push({role:"me", text:userText, spoken:!!spoken,voiceEdited:!!voiceEdited}); chat.append(h("div",{class:"msg me"}, userText));
       if (speechMs > 0) talk.speech.push({words: toks(userText).length, ms: speechMs}); }
     try {
       if (!llm.engine) throw {code:"no_engine"};
@@ -294,7 +310,7 @@ function startTalk(sc, opening){
       if (e && e.code === "no_engine") { toast("먼저 AI 모델을 준비해 주세요."); endTalk(true); return; }
       toast(userText ? "AI가 답하지 못했어요. 다시 보내 주세요." : "첫 질문을 불러오지 못했어요. 다시 시도해 주세요.");
       if (!userText) { const retry=h("button",{class:"ghost",type:"button",onclick:()=>{retry.remove();turn("");}},"첫 질문 다시 불러오기"); chat.append(retry); }
-      if (userText) { talk.turns.pop(); if (speechMs > 0) talk.speech.pop(); chat.lastChild && chat.lastChild.remove(); ta.value = userText; if (spoken) { ta.dataset.voiceInput = "1"; again.hidden = !caps.dict; } if (speechMs > 0) ta.dataset.speechMs = String(speechMs); }
+      if (userText) { talk.turns.pop(); if (speechMs > 0) talk.speech.pop(); chat.lastChild && chat.lastChild.remove(); ta.value = userText; if (spoken) { ta.dataset.voiceInput = "1"; again.hidden = !caps.dict; } if(voiceEdited)ta.dataset.voiceEdited="1"; if (speechMs > 0) ta.dataset.speechMs = String(speechMs); }
     } finally {
       activeTalk.busy = false;
       if (talk === activeTalk && activeTalk.active && document.contains(status)) { send.disabled = false; status.hidden = true; status.scrollIntoView({block:"end",behavior:"smooth"}); }
@@ -304,9 +320,9 @@ function startTalk(sc, opening){
     const activeTalk = talk;
     await stopDict(); if (talk !== activeTalk || !activeTalk || !activeTalk.active || !document.contains(ta)) return;
     const v = ta.value.trim(); if (!v || talk.busy) return;
-    const speechMs = Number(ta.dataset.speechMs||0), spoken = ta.dataset.voiceInput === "1"; ta.dataset.speechMs = "0"; delete ta.dataset.voiceInput; ta.value = ""; again.hidden = true;
+    const spoken = ta.dataset.voiceInput === "1", voiceEdited=spoken && ta.dataset.voiceEdited === "1", speechMs = voiceEdited ? 0 : Number(ta.dataset.speechMs||0); ta.dataset.speechMs = "0"; delete ta.dataset.voiceInput; delete ta.dataset.voiceEdited; ta.value = ""; again.hidden = true;
     if (talk.pendingFix) { if (speechMs > 0) talk.speech.push({words: toks(v).length, ms: speechMs}); resolveRepair(v); return; }
-    turn(v, speechMs, spoken);
+    turn(v, speechMs, spoken,voiceEdited);
   };
   if (opening) continueAI({reply:opening.en,reply_ko:opening.ko,missions_done:[],suggestions:[]}); else turn("");
 }
@@ -317,7 +333,7 @@ function conversationHistoryCard(){
   const dayKeys = days.map(dayKey), week = history.filter(x=>dayKeys.includes(dayKey(new Date(x.t))));
   const sec = Math.round(week.reduce((n,x)=>n+(Number(x.durationMs)||0),0)/1000);
   return h("section",{class:"card-s",id:"conversation-history"}, h("h2",{class:"sec-h"},"최근 AI 대화"),
-    h("p",{class:"ctx"},`최근 7일 ${week.length}회 · 대화 ${Math.floor(sec/60)}분 ${sec%60}초 · 음성 입력 ${week.reduce((n,x)=>n+(Number(x.spokenTurns)||0),0)}회`),
+    h("p",{class:"ctx"},`최근 7일 ${week.length}회 · 대화 ${Math.floor(sec/60)}분 ${sec%60}초 · 음성 입력 ${week.reduce((n,x)=>n+(Number(x.spokenTurns)||0),0)}회 (인식 후 수정 ${week.reduce((n,x)=>n+(Number(x.editedSpokenTurns)||0),0)}회)`),
     h("div",{class:"conversation-week","aria-label":"최근 7일 하루별 대화 횟수"}, ...days.map((d,i)=>h("div",{},h("b",{},String(week.filter(x=>dayKey(new Date(x.t))===dayKeys[i]).length)),h("span",{},["일","월","화","수","목","금","토"][d.getDay()])))),
     ...history.slice(0,5).map(x=>h("p",{class:"ctx"},`${dayKey(new Date(x.t))} · ${x.topic} · 답변 ${Number(x.turns)||0}회`)),
     h("p",{class:"ctx"},"대화 내용은 기록에 저장하지 않아요."));
@@ -330,7 +346,7 @@ async function endTalk(silent){
   const mine = t.turns.filter(x=>x.role==="me");
   if (silent || !mine.length) { talk = null; route(); return; }
   const durationMs = Math.max(0,Date.now()-t.started);
-  S.talkHistory = [{t:Date.now(),topic:t.sc.t,durationMs,turns:mine.length,spokenTurns:mine.filter(x=>x.spoken).length}, ...(Array.isArray(S.talkHistory)?S.talkHistory:[])].slice(0,100);
+  S.talkHistory = [{t:Date.now(),topic:t.sc.t,durationMs,turns:mine.length,spokenTurns:mine.filter(x=>x.spoken).length,editedSpokenTurns:mine.filter(x=>x.spoken&&x.voiceEdited).length}, ...(Array.isArray(S.talkHistory)?S.talkHistory:[])].slice(0,100);
   S.talks++; save();
   const app = $("#app"), loading = h("p",{class:"typing"},"대화를 돌아보는 중…");
   app.replaceChildren(h("p",{class:"eyebrow"},"대화 피드백"), loading);
@@ -367,7 +383,7 @@ Respond as JSON.`, 480);
     h("div",{class:"kpi"}, h("b",{}, mlu), h("span",{},"평균 발화 길이 · 단어")),
     h("div",{class:"kpi"}, h("b",{}, acc+"%"), h("span",{},"교정 제안이 없던 턴")),
     h("div",{class:"kpi"}, h("b",{}, wpm == null ? "–" : String(wpm)), h("span",{}, wpm == null ? "말하기 속도 · 참고" : "말하기 속도 · 참고 (WPM)")),
-    h("div",{class:"kpi"}, h("b",{}, repaired+"/"+t.feedback.length), h("span",{},"스스로 고친 문장")));
+    h("div",{class:"kpi"}, h("b",{}, repaired+"/"+t.feedback.length), h("span",{},"제안과 비슷한 재시도")));
   const types = {}; t.feedback.forEach(f => types[f.type] = (types[f.type]||0)+1);
   if (Object.keys(types).length) app.append(h("p",{class:"note"}, "AI 교정 제안 유형", ...Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>h("span",{class:"chip"}, (ERR_KO[k]||"기타")+" "+v))));
   if (r && typeof r === "object") {
@@ -388,21 +404,25 @@ Respond as JSON.`, 480);
   } else app.append(h("p",{class:"muted"},"자세한 피드백을 받지 못했어요. 위 숫자는 이 기기에서 계산한 값이에요."));
   if (t.feedback.length) {
     /* the learner's own gaps become review cards (Ringle-style): output gaps → spaced retrieval */
-    const kos = r && Array.isArray(r.corrections_ko) ? r.corrections_ko.map(String) : [];
+    const kos = r && Array.isArray(r.corrections_ko) ? r.corrections_ko : [];
     const shown = t.feedback.slice(-6);
-    const box = h("section",{class:"task"}, h("h2",{},"고쳐 본 문장"));
+    const box = h("section",{class:"task"}, h("h2",{},"확인할 AI 제안"),h("p",{class:"ctx"},"AI 제안과 뜻은 틀릴 수 있어요. 뜻을 확인하거나 고친 뒤 원하는 문장만 선택해 주세요."));
+    const saveStatus=h("p",{class:"ctx",role:"status"});
     const checks = shown.map((f,i) => {
-      const id = "fix-"+i; const cb = h("input",{type:"checkbox",id,checked:true});
+      const id = "fix-"+i; const cb = h("input",{type:"checkbox",id});
+      const meaning=h("input",{type:"text",value:typeof kos[i]==="string" ? kos[i].trim() : "",placeholder:"뜻을 확인하거나 입력해요","aria-label":`제안 ${i+1}의 한국어 뜻`});
       box.append(h("label",{for:id,style:"display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;cursor:pointer"}, cb,
         h("div",{style:"min-width:0"}, h("div",{class:"ctx",style:"text-decoration:line-through"}, f.said), h("div",{style:"font-weight:600"}, f.corrected),
-          h("div",{class:"ctx"}, (f.selfRepaired ? "스스로 고침 · " : "") + (ERR_KO[f.type]||"기타") + (f.note ? " · "+f.note : "")))));
-      return {cb, f, ko: (kos[t.feedback.length - shown.length + i] || kos[i] || "").trim()};
+          h("div",{class:"ctx"}, (f.selfRepaired ? "제안과 비슷하게 다시 표현함 · " : "") + (f.note ? "AI의 설명: "+f.note : "설명 없음")))));
+      box.append(meaning);
+      return {cb, f, meaning};
     });
     const add = h("button",{class:"primary"},"체크한 문장 복습에 넣기");
-    add.onclick = () => { const items = checks.filter(c=>c.cb.checked).map(c=>({en:c.f.corrected, ko: c.ko || "(내가 하려던 말) "+c.f.said}));
+    add.onclick = () => { const selected=checks.filter(c=>c.cb.checked); if(!selected.length){saveStatus.textContent="복습할 문장을 선택해 주세요.";return;} if(selected.some(c=>!c.meaning.value.trim())){saveStatus.textContent="선택한 문장의 뜻을 확인해 입력해 주세요.";return;} const items = selected.map(c=>({en:c.f.corrected, ko:c.meaning.value.trim()}));
       const n = addCustom(items, "내 교정", t.sc.lvl, "'"+t.sc.t+"'에서 고친 문장");
-      add.disabled = true; checks.forEach(c=>c.cb.disabled=true); add.textContent = n ? n+"개를 넣었어요 · 내일 복습에 나와요" : "이미 표현함에 있어요"; };
-    box.append(add); app.append(box);
+      scheduleCorrectionReviews(items,t.sc);
+      add.disabled = true; checks.forEach(c=>c.cb.disabled=true); add.textContent = n ? n+"개를 넣었어요 · 다른 상황에서 다시 만날 수 있어요" : "이미 표현함에 있어요"; };
+    box.append(saveStatus,add); app.append(box);
   }
-  app.append(stats, h("button",{class:"cta alt",onclick:()=>{ location.hash="#talk"; route(); }}, h("div",{}, h("b",{},"다른 상황 고르기")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
+  app.append(stats,h("p",{class:"ctx"},"속도는 인식 시간의 추정치이며 유창성 점수가 아니에요. 인식 후 수정한 답변은 속도 계산에서 제외해요."), h("button",{class:"cta alt",onclick:()=>{ location.hash="#talk"; route(); }}, h("div",{}, h("b",{},"다른 상황 고르기")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
 }
