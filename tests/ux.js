@@ -9,6 +9,7 @@ const fs = require('fs');
   await p.goto(file); await p.waitForTimeout(500);
   const ob0 = await p.evaluate(() => document.body.innerText.includes('나는 앵두야'));
   await p.screenshot({ path: out + '/ob1.png' });
+  await p.getByRole('button',{name:'먼저 맞춤 설정하기'}).click();
   await p.click('.pick button:has-text("불태우기")'); await p.click('.actionbar button:has-text("다음")');
   await p.click('.pick button:has-text("여행")'); await p.click('.pick button:has-text("직장·면접")');
   await p.screenshot({ path: out + '/ob2.png' });

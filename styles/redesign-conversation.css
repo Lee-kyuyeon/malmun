@@ -1,0 +1,91 @@
+/* 대화 연습: 앵두의 하늘색 화면에서 듣기와 답하기를 한 흐름으로 이어준다. */
+.conversation-task{gap:12px;min-width:0}
+.conversation-task .step-purpose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:17px}
+.conversation-task .step-purpose span{font-size:15px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+.conversation-task .step-purpose b{color:var(--mint-d);font-size:12px;white-space:nowrap;padding:3px 0}
+.conversation-task .step-purpose small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.5}
+.conversation-task .greet{align-items:center;gap:10px}
+.conversation-task .greet .bubble{margin:0;border:1px solid var(--line);border-radius:17px;padding:12px 14px}
+.conversation-task .greet .bubble::before{border-width:0 0 1px 1px}
+.conversation-task .greet .bubble b{font-size:18px;line-height:1.35;font-weight:750}
+.conversation-controls{align-items:stretch}
+.conversation-controls .speak{justify-content:center;min-height:50px;background:var(--sunk);border:1px solid var(--line);border-radius:14px;color:var(--mint-d);font-weight:750}
+.conversation-controls+.ctx{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.conversation-task #conversation-transcript:not([hidden]){border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:14px 16px;color:var(--ink);font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.conversation-task #conversation-translation{line-height:1.55}
+.conversation-help{border-block:1px solid var(--line);padding:0 2px}
+.conversation-help>summary{min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:var(--ink)}
+.conversation-help>summary::-webkit-details-marker{display:none}
+.conversation-help>summary::after{content:'+';margin-left:auto;color:var(--mint-d);font-size:20px;line-height:1}
+.conversation-help[open]>summary::after{content:'−'}
+.conversation-support{padding:0 0 12px;gap:8px}
+.conversation-support button{min-height:44px}
+.conversation-task #conversation-example:not([hidden]){margin:0 0 14px;padding:14px;border-radius:14px;scroll-margin-top:16px;scroll-margin-bottom:160px}
+.conversation-compose{gap:12px;padding-top:2px}
+.conversation-task .answer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.conversation-task .answer textarea{grid-column:2;min-height:78px;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:15px;padding:12px 14px;background:var(--surface);scroll-margin-block:24px 160px}
+.conversation-task .answer .mic{grid-column:1;grid-row:1;width:56px;height:56px;box-shadow:none}
+.conversation-task .answer .sm{grid-column:1/-1;justify-self:start}
+.conversation-task .conversation-compose>.primary{min-height:52px}
+.conversation-task #conversation-input-help{margin:0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.conversation-task>.card-s:not([hidden]){scroll-margin-bottom:170px}
+.conversation-task .conversation-review{scroll-margin-top:16px;scroll-margin-bottom:170px;overflow-wrap:anywhere}
+.conversation-task .conversation-review:focus-visible{outline:2px solid var(--mint-d);outline-offset:3px}
+.conversation-task .correction-review{padding:14px;border-radius:14px}
+.conversation-task .correction-review summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+
+/* 선택적 AI 대화: 말풍선은 대화를, 입력 영역은 실제 행동을 돕는다. */
+.talk-setup{gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px}
+.talk-setup h2{font-size:19px;line-height:1.35;letter-spacing:-.025em}
+.talk-setup .ctx{line-height:1.6}
+.talk-setup .models{gap:8px}
+.talk-setup .model{min-height:60px;border:1px solid var(--line);border-radius:14px;box-shadow:none;padding:12px}
+.talk-setup .model[aria-checked='true']{background:var(--sunk);border-color:var(--mint);box-shadow:none}
+.talk-setup .model .sub{line-height:1.45}
+.talk-setup .dl .bar{height:8px;background:var(--sunk)}
+.talk-setup .dl .bar i{background:var(--mint)}
+.talk-topbar{gap:12px;padding:0 0 12px;border-color:var(--line)}
+.talk-topbar .ctx{line-height:1.45}
+.talk-history-toggle{min-height:44px}
+.talk-chat{gap:12px}
+.talk-chat .airow:not(.past){max-width:100%;align-items:center;padding:16px;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:none}
+.talk-chat .airow:not(.past) .msg.ai{font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.talk-chat .msg.me{max-width:90%;background:var(--mint);color:var(--on-mint);padding:12px 15px;border-radius:18px 18px 5px 18px;line-height:1.5}
+.talk-chat .recast{max-width:100%;align-self:stretch;border:1px solid var(--line);border-radius:14px;background:var(--sunk);padding:12px 14px;line-height:1.5;overflow-wrap:anywhere}
+.talk-chat .recast .ctx{display:block;line-height:1.5}
+.talk-chat .msg .tools button{min-height:44px;padding:8px 12px}
+.talk-composer{position:static;display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:none}
+.talk-composer .answer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.talk-composer .answer textarea{grid-column:1/-1;min-height:88px;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:14px;scroll-margin-block:24px 160px}
+.talk-composer .answer .mic{grid-column:2;grid-row:2;width:60px;height:60px}
+.talk-composer .answer .sm{grid-column:1;grid-row:2;justify-self:start}
+.talk-composer>.row{display:flex;flex-wrap:wrap;gap:8px}
+.talk-composer>.row button{min-height:48px}
+.talk-composer>.ctx{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.talk-composer .hf{min-height:44px;line-height:1.5}
+.talk-recap .big{font-size:28px;line-height:1.25;color:var(--ink);font-weight:800;letter-spacing:-.03em}
+.talk-feedback-section .fb{position:static;max-height:none;overflow:visible;animation:none;border-radius:14px;padding:14px 16px;line-height:1.55}
+.talk-feedback-section .fb .head{font-size:16px;line-height:1.4;font-weight:750;margin-bottom:5px}
+.talk-feedback-suggestions input[type='text']{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 12px;font:inherit;font-size:16px;line-height:1.45}
+.talk-feedback-suggestions label{min-height:44px;line-height:1.5}
+.talk-stats{gap:0;border-block:1px solid var(--line)}
+.talk-stats .kpi{background:transparent;border:0;box-shadow:none;border-radius:0;padding:12px 10px}
+.talk-stats .kpi b{font-size:20px;line-height:1.3;font-weight:750}
+.talk-stats .kpi span{font-size:12px;line-height:1.4}
+.talk-feedback-details{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface)}
+.talk-feedback-details>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.guided-task .opts{gap:9px}
+.guided-task .opt{min-height:50px;border:1px solid var(--line);box-shadow:none;border-radius:14px}
+/* 단어 소개의 예문 듣기가 작은 화면에서 고정 버튼에 가리지 않도록 간격을 조정한다. */
+body.focus .wrap:has(> .actionbar [data-act='known']) > .task:has(.wordbig){gap:12px}
+@media(max-width:340px){
+  .conversation-task .step-purpose{padding:12px}
+  .conversation-task .step-purpose span{font-size:14px}
+  .conversation-task .greet .bubble b{font-size:16px}
+  .talk-setup,.talk-composer{padding:13px}
+  .talk-chat .airow:not(.past){padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .talk-setup .dl .bar i{transition:none}
+  .talk-chat .dots i{animation:none}
+}

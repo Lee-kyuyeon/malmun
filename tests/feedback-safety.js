@@ -5,7 +5,7 @@ const assert=require('assert');
  try{
   const ctx=await browser.newContext({...devices['Pixel 7']});
   await ctx.addInitScript(()=>{if(!localStorage.getItem('malmun.v1'))localStorage.setItem('malmun.v1',JSON.stringify({v:6,onboarded:true,level:'A1'}));});
-  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('file://'+process.argv[2]);
+  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(/^https?:\/\//.test(process.argv[2])?process.argv[2]:'file://'+process.argv[2]);
   async function result(count,missing=false){
    await p.evaluate(async({count,missing})=>{
     S.custom=[];S.correctionReviews=[];
@@ -69,7 +69,7 @@ const assert=require('assert');
   assert.equal(await p.evaluate(()=>talk.turns.find(x=>x.role==='me').spoken),true,'editing a transcription does not erase its voice origin');
   assert.equal(await p.evaluate(()=>talk.turns.find(x=>x.role==='me').voiceEdited),true);
   await p.evaluate(()=>{S.talkHistory=[{t:Date.now(),topic:'이전 기록',durationMs:1000,turns:1,spokenTurns:1},{t:Date.now(),topic:'새 기록',durationMs:1000,turns:2,spokenTurns:2,editedSpokenTurns:1}];const node=conversationHistoryCard();node.id='history-test';document.body.append(node);});
-  assert((await p.locator('#history-test').innerText()).includes('인식 후 수정 1회 · 이전 기록의 수정 여부는 알 수 없음'));
+  assert((await p.locator('#history-test').innerText()).includes('음성·입력 함께 사용 1회 · 이전 기록의 입력 혼합 여부는 알 수 없음'));
   assert.deepStrictEqual(errors,[]);await ctx.close();console.log('feedback safety PASS');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

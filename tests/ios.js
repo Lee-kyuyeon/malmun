@@ -82,6 +82,7 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     await ctx.addInitScript(() => { class HungSR { start(){} stop(){} abort(){} addEventListener(){} } window.webkitSpeechRecognition = HungSR; window.SpeechRecognition = undefined; });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push('pageerror: ' + e.message));
     await p.goto(base + '/'); await p.waitForTimeout(600);
+    await p.getByRole('button', {name:'먼저 맞춤 설정하기'}).click();
     for (let i = 0; i < 2; i++) { await p.click('.actionbar .primary'); await p.waitForTimeout(250); }
     await p.click('.mic'); await p.waitForTimeout(8500);
     const st = await p.evaluate(() => ({ live: !!document.querySelector('.mic.live'), rec: !!rec, hint: document.body.innerText.includes('마이크가 안 돼도') }));

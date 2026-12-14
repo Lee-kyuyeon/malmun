@@ -32,7 +32,7 @@ function viewTalk(app, preferredTag){
   app.append(practiceSwitch("talk"), h("p",{class:"eyebrow"},"AI 상황극"), h("section",{class:"greet"}, m, h("div",{class:"bubble"}, h("b",{},"말로 써 봐야 남아!"), "상황을 고르면 내가 역할을 맡을게. 틀려도 괜찮아, 힌트 주고 다시 말할 기회를 줄게.")),
     h("p",{class:"practice-purpose"},"배운 표현을 상황에 맞게 직접 말하고 대화를 이어 가는 연습이에요."),
     h("p",{class:"ctx"},"AI 추론은 이 기기에서 처리돼요. 음성 입력은 브라우저의 음성인식 서비스를 사용하며, 제공자에 따라 음성이 외부로 전송될 수 있어요. 직접 입력할 수도 있어요."));
-  const setup = h("section",{class:"card-s"});
+  const setup = h("section",{class:"card-s talk-setup"});
   const list = h("div",{class:"scen"});
   const li = LEVELS.indexOf(myLevel());
   const distance = sc => Math.abs(LEVELS.indexOf(sc.lvl)-li);
@@ -120,7 +120,7 @@ function viewGuidedTalk(app){
       actionBar(h("button",{class:"primary",onclick:()=>{ location.hash="#talk"; }},"연습으로 돌아가기"));
       return;
     }
-    const turn = turns[i], box = h("section",{class:"task"}), note = h("p",{class:"ctx",role:"status"});
+    const turn = turns[i], box = h("section",{class:"task guided-task"}), note = h("p",{class:"ctx",role:"status"});
     app.append(box); header(box, "카페에서 주문해 봐요");
     box.append(h("p",{class:"prompt-en"},turn.prompt), h("p",{class:"ctx"},turn.ko),
       h("div",{class:"row"},speakBtn(turn.prompt,"듣기")),h("p",{class:"ctx"},"알맞은 대답을 고르고 소리 내어 말해 봐요."));
@@ -160,10 +160,13 @@ function talkUser(newMsg){
 }
 /* similarity of two sentences on normalized tokens (0..1) */
 function sim(a, b){ const A = toks(a), B = toks(b); return (A.length+B.length) ? 2*lcs(A,B).len/(A.length+B.length) : 0; }
-/* a small on-device model sometimes "corrects" correct text or rewrites the meaning; keep only minimal, real edits */
-function acceptCorrection(said, corrected){
-  if (!said || !corrected) return false;
-  if (toks(said).join(" ") === toks(corrected).join(" ")) return false;
+/* These minimal checks only suppress unusable suggestions; passing them does not verify correctness or meaning. */
+function acceptCorrection(said, corrected, note){
+  if (typeof said !== "string" || typeof corrected !== "string" || typeof note !== "string") return false;
+  const explanation = note.trim(), compact = explanation.replace(/\s+/g, "").toLowerCase();
+  if (!explanation || !/[a-z가-힣]/i.test(explanation) || /^(없음|해당없음|none|n\/?a|null)$/.test(compact)) return false;
+  const before = toks(said).join(" "), after = toks(corrected).join(" ");
+  if (!before || !after || before === after) return false;
   return sim(said, corrected) >= 0.5;
 }
 function addCustom(items, tag, lvl, note){
@@ -266,7 +269,7 @@ function startTalk(sc, opening){
     const keep = h("button",{class:"ghost",type:"button",onclick:()=>resolveRepair(null,true)},"내 표현 유지하고 넘어가기");
     box.append(h("div",{class:"row"}, skip,keep));
     fix.box = box; chat.append(box);
-    ta.dataset.ph = "고친 문장을 다시 말하거나 입력하세요"; ta.placeholder = ta.dataset.ph;
+    ta.dataset.ph = "다른 표현을 다시 말하거나 입력하세요"; ta.placeholder = ta.dataset.ph;
   }
   function resolveRepair(retry,keepOriginal=false){
     const fix = talk.pendingFix; if (!fix) return; talk.pendingFix = null;
@@ -298,10 +301,12 @@ function startTalk(sc, opening){
       if (talk !== activeTalk || !activeTalk.active) return;
       if (!r || typeof r.reply !== "string" || !r.reply.trim()) throw {code:"invalid_json"};
       const fbObj = r.feedback && typeof r.feedback === "object" ? r.feedback : null;
-      const corrected = String((fbObj && fbObj.corrected) || r.corrected || "").trim();
-      const noteKo = String((fbObj && fbObj.note_ko) || r.note_ko || "").trim();
+      const rawCorrected = (fbObj && fbObj.corrected) || r.corrected;
+      const rawNote = (fbObj && fbObj.note_ko) || r.note_ko;
+      const corrected = typeof rawCorrected === "string" ? rawCorrected.trim() : "";
+      const noteKo = typeof rawNote === "string" ? rawNote.trim() : "";
       const type = ERR_KO[r.error_type] ? r.error_type : "other";
-      if (userText && acceptCorrection(userText, corrected)) {
+      if (userText && acceptCorrection(userText, corrected, noteKo)) {
         S.errors = S.errors || {}; S.errors[type] = (S.errors[type]||0) + 1; save();
         promptRepair({said:userText, corrected, note:noteKo, type, r});
       } else { if (userText) addXP(5); continueAI(r); }
@@ -334,7 +339,7 @@ function conversationHistoryCard(){
   const sec = Math.round(week.reduce((n,x)=>n+(Number(x.durationMs)||0),0)/1000);
   const editCount=week.reduce((n,x)=>n+(Number.isInteger(x.editedSpokenTurns)?x.editedSpokenTurns:0),0), editUnknown=week.some(x=>!Number.isInteger(x.editedSpokenTurns));
   return h("section",{class:"card-s",id:"conversation-history"}, h("h2",{class:"sec-h"},"최근 AI 대화"),
-    h("p",{class:"ctx"},`최근 7일 ${week.length}회 · 대화 ${Math.floor(sec/60)}분 ${sec%60}초 · 음성 입력 ${week.reduce((n,x)=>n+(Number(x.spokenTurns)||0),0)}회 (인식 후 수정 ${editCount}회${editUnknown?" · 이전 기록의 수정 여부는 알 수 없음":""})`),
+    h("p",{class:"ctx"},`최근 7일 ${week.length}회 · 대화 ${Math.floor(sec/60)}분 ${sec%60}초 · 음성 입력 ${week.reduce((n,x)=>n+(Number(x.spokenTurns)||0),0)}회 (음성·입력 함께 사용 ${editCount}회${editUnknown?" · 이전 기록의 입력 혼합 여부는 알 수 없음":""})`),
     h("div",{class:"conversation-week","aria-label":"최근 7일 하루별 대화 횟수"}, ...days.map((d,i)=>h("div",{},h("b",{},String(week.filter(x=>dayKey(new Date(x.t))===dayKeys[i]).length)),h("span",{},["일","월","화","수","목","금","토"][d.getDay()])))),
     ...history.slice(0,5).map(x=>h("p",{class:"ctx"},`${dayKey(new Date(x.t))} · ${x.topic} · 답변 ${Number(x.turns)||0}회`)),
     h("p",{class:"ctx"},"대화 내용은 기록에 저장하지 않아요."));
@@ -351,9 +356,8 @@ async function endTalk(silent){
   S.talks++; save();
   const app = $("#app"), loading = h("p",{class:"typing"},"대화를 돌아보는 중…");
   app.replaceChildren(h("p",{class:"eyebrow"},"대화 피드백"), loading);
-  /* CAF: complexity = mean length of utterance, accuracy = turns with no accepted correction, fluency = words per minute while speaking */
+  /* Descriptive activity measures, not validated measures of complexity, accuracy, or fluency. */
   const words = mine.map(m=>toks(m.text).length); const mlu = (words.reduce((a,b)=>a+b,0)/words.length).toFixed(1);
-  const acc = Math.max(0, Math.round((1 - t.feedback.length/mine.length)*100));
   const spokenMs = t.speech.reduce((a,x)=>a+x.ms,0), spokenWords = t.speech.reduce((a,x)=>a+x.words,0);
   const wpm = spokenMs >= 1500 ? Math.round(spokenWords/(spokenMs/60000)) : null;
   const repaired = t.feedback.filter(f=>f.selfRepaired).length;
@@ -376,19 +380,23 @@ Respond as JSON.`, 480);
   talk = null;
   app.replaceChildren();
   const allDone = t.missions.size === t.sc.missions.length;
-  app.append(h("section",{class:"celebrate"}, mascot(110, allDone ? "happy" : "idle"), h("p",{class:"eyebrow"}, t.sc.t+" · 대화 피드백"), h("h1",{class:"big"}, "대화를 마쳤어요"),h("p",{class:"ctx"},t.missions.size+"/"+t.sc.missions.length+" 미션을 진행했어요")));
+  app.append(h("section",{class:"celebrate talk-recap"}, mascot(110, allDone ? "happy" : "idle"), h("p",{class:"eyebrow"}, t.sc.t+" · 대화 피드백"), h("h1",{class:"big"}, "대화를 마쳤어요"),h("p",{class:"ctx"},t.missions.size+"/"+t.sc.missions.length+" 미션을 진행했어요")));
   if (allDone) { confetti(); sfx("fanfare"); haptic([20,60,20]); S.fullTalks = (S.fullTalks||0) + 1; save(); checkBadges(); }
-  const stats = h("div",{class:"kpis"},
+  const stats = h("div",{class:"kpis talk-stats"},
     h("div",{class:"kpi"}, h("b",{},`${Math.floor(durationMs/60000)}분 ${Math.floor(durationMs/1000)%60}초`), h("span",{},"대화 시간")),
     h("div",{class:"kpi"}, h("b",{},String(mine.length)), h("span",{},"답변 횟수 · 입력 포함")),
-    h("div",{class:"kpi"}, h("b",{}, mlu), h("span",{},"평균 발화 길이 · 단어")),
-    h("div",{class:"kpi"}, h("b",{}, acc+"%"), h("span",{},"교정 제안이 없던 턴")),
-    h("div",{class:"kpi"}, h("b",{}, wpm == null ? "–" : String(wpm)), h("span",{}, wpm == null ? "말하기 속도 · 참고" : "말하기 속도 · 참고 (WPM)")),
-    h("div",{class:"kpi"}, h("b",{}, repaired+"/"+t.feedback.length), h("span",{},"제안과 비슷한 재시도")));
+    h("div",{class:"kpi"}, h("b",{}, mlu), h("span",{},"평균 답변 길이 · 입력 포함")));
+  const details = h("details",{class:"card-s talk-feedback-details"}, h("summary",{},"참고 기록 자세히 보기"),
+    h("p",{class:"ctx"},"아래 기록은 연습 과정의 참고 정보이며 영어 실력이나 정확도 점수가 아니에요."),
+    h("p",{},`AI 표현 제안 ${t.feedback.length}회 · 제안과 비슷한 재시도 ${repaired}회`),
+    h("p",{class:"ctx"},"AI 제안은 틀릴 수 있고, 제안이 없어도 오류가 있을 수 있어요. 비슷하게 다시 말한 것이 정확성이나 습득을 뜻하지 않아요."),
+    h("p",{}, wpm == null ? "인식 시간 기반 말하기 속도 · 기록 없음" : `인식 시간 기반 말하기 속도 · 약 ${wpm} WPM`),
+    h("p",{class:"ctx"},"인식 시간과 단어 수로 계산한 대략적인 값이에요. 음성과 입력을 함께 사용한 답변은 제외하며, 속도는 유창성이나 실력 점수가 아니에요."));
   const types = {}; t.feedback.forEach(f => types[f.type] = (types[f.type]||0)+1);
   if (Object.keys(types).length) app.append(h("p",{class:"note"}, "AI 교정 제안 유형", ...Object.entries(types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>h("span",{class:"chip"}, (ERR_KO[k]||"기타")+" "+v))));
   if (r && typeof r === "object") {
-    const sec = h("section",{class:"task"});
+    const sec = h("section",{class:"task talk-feedback-section"});
+    sec.append(h("p",{class:"ctx"},"AI가 작성한 참고 피드백이에요. 제안과 설명이 틀릴 수 있으니 뜻을 확인해 주세요."));
     if (r.summary_ko) sec.append(h("p",{}, String(r.summary_ko)));
     if (r.strength_ko) sec.append(h("div",{class:"fb good"}, h("div",{class:"head"},"잘한 점"), h("div",{}, String(r.strength_ko))));
     if (r.fix_ko) sec.append(h("div",{class:"fb bad"}, h("div",{class:"head"},"다음엔 이것 하나만"), h("div",{}, String(r.fix_ko))));
@@ -407,13 +415,13 @@ Respond as JSON.`, 480);
     /* the learner's own gaps become review cards (Ringle-style): output gaps → spaced retrieval */
     const kos = r && Array.isArray(r.corrections_ko) ? r.corrections_ko : [];
     const shown = t.feedback.slice(-6);
-    const box = h("section",{class:"task"}, h("h2",{},"확인할 AI 제안"),h("p",{class:"ctx"},"AI 제안과 뜻은 틀릴 수 있어요. 뜻을 확인하거나 고친 뒤 원하는 문장만 선택해 주세요."));
+    const box = h("section",{class:"task talk-feedback-suggestions"}, h("h2",{},"확인할 AI 제안"),h("p",{class:"ctx"},"AI 제안과 뜻은 틀릴 수 있어요. 뜻을 확인하거나 고친 뒤 원하는 문장만 선택해 주세요."));
     const saveStatus=h("p",{class:"ctx",role:"status"});
     const checks = shown.map((f,i) => {
       const id = "fix-"+i; const cb = h("input",{type:"checkbox",id});
       const meaning=h("input",{type:"text",value:typeof kos[i]==="string" ? kos[i].trim() : "",placeholder:"뜻을 확인하거나 입력해요","aria-label":`제안 ${i+1}의 한국어 뜻`});
       box.append(h("label",{for:id,style:"display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;cursor:pointer"}, cb,
-        h("div",{style:"min-width:0"}, h("div",{class:"ctx",style:"text-decoration:line-through"}, f.said), h("div",{style:"font-weight:600"}, f.corrected),
+        h("div",{style:"min-width:0"}, h("div",{class:"ctx"}, "내 답: "+f.said), h("div",{style:"font-weight:600"}, "AI 제안: "+f.corrected),
           h("div",{class:"ctx"}, (f.selfRepaired ? "제안과 비슷하게 다시 표현함 · " : "") + (f.note ? "AI의 설명: "+f.note : "설명 없음")))));
       box.append(meaning);
       return {cb, f, meaning};
@@ -425,5 +433,5 @@ Respond as JSON.`, 480);
       add.disabled = true; checks.forEach(c=>c.cb.disabled=true); add.textContent = n ? n+"개를 넣었어요 · 다른 상황에서 다시 만날 수 있어요" : "이미 표현함에 있어요"; };
     box.append(saveStatus,add); app.append(box);
   }
-  app.append(stats,h("p",{class:"ctx"},"속도는 인식 시간의 추정치이며 유창성 점수가 아니에요. 인식 후 수정한 답변은 속도 계산에서 제외해요."), h("button",{class:"cta alt",onclick:()=>{ location.hash="#talk"; route(); }}, h("div",{}, h("b",{},"다른 상황 고르기")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
+  app.append(stats,details, h("button",{class:"cta alt",onclick:()=>{ location.hash="#talk"; route(); }}, h("div",{}, h("b",{},"다른 상황 고르기")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
 }

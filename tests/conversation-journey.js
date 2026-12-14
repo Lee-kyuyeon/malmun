@@ -68,6 +68,7 @@ const assert = require('assert');
     assert.equal(saved.history.length,1); assert.equal(saved.history[0].turns,1); assert.equal(saved.history[0].spokenTurns,1);
     assert(!saved.raw.includes('private answer') && !saved.raw.includes(chosen));
     await page.evaluate(()=>{location.hash='#me';});
+    await page.locator('.profile-group').filter({has:page.locator('#conversation-history')}).locator('summary').click();
     await page.waitForSelector('#conversation-history');
     assert((await page.locator('#conversation-history').innerText()).includes('답변 1회'));
     await page.evaluate(()=>{let tries=0;llm.engine={};llmJSON=async()=>{if(!tries++) throw new Error('offline');return {reply:'Hello again.',suggestions:[],missions_done:[]};};startTalk(SCENARIOS[0]);});

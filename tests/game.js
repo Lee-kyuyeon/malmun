@@ -98,6 +98,7 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     await p.evaluate(() => { location.hash = '#me'; }); await p.waitForTimeout(900);
     ok('celebration_sheet', !!(await p.$('.sheet')), await p.evaluate(() => document.querySelector('.sheet')?.getAttribute('aria-label')));
     await closeSheets(p);
+    await p.locator('.profile-group').filter({has:p.locator('#badges')}).locator('summary').click();
     ok('me_badges_grid', (await p.$$('#badges .badge')).length === 6); await p.click('[data-open="badges"]'); await p.waitForTimeout(300); ok('all_badges_sheet', (await p.$$('.sheet .badge')).length === await p.evaluate(() => BADGES.length)); await closeSheets(p);
     ok('me_calendar', !!(await p.$('#calendar .cal .d.today')));
     await p.screenshot({ path: out + '/g-me.png', fullPage: true });
@@ -179,6 +180,7 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     await p.click('nav a[data-tab="me"]'); await p.waitForTimeout(700); await closeSheets(p);
     const ov2 = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     await p.screenshot({ path: out + '/g-me-360-dark.png', fullPage: true });
+    await p.locator('.profile-group').filter({has:p.locator('#badges')}).locator('summary').click();
     await p.click('[data-open="shop"]'); await p.waitForTimeout(400);
     const ov3 = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     await p.screenshot({ path: out + '/g-shop-360-dark.png' });

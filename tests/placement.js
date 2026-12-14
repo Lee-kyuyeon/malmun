@@ -44,8 +44,10 @@ const { chromium, devices } = require('playwright');
     await p.evaluate(() => { location.hash = '#learn'; }); await p.waitForTimeout(300);
     const sessionLevels = await p.evaluate(() => [...new Set(session.steps.filter(s=>s.type==='listen').map(s=>cardById(s.id).lvl))]);
     await p.evaluate(() => { location.hash = '#me'; }); await p.waitForTimeout(300);
+    await p.locator('.profile-group > summary').filter({hasText:'수준과 진단'}).click();
     const me = await p.evaluate(() => ({hasDiag: document.body.innerText.includes('실력 진단'), hasSettings: !!document.querySelector('.menu button'), }));
-    await p.click('.menu button:has-text("효과적인 이유")'); await p.waitForTimeout(200);
+    await p.locator('.profile-group > summary').filter({hasText:'기기 상태와 안내'}).click();
+    await p.click('.menu button:has-text("학습 설계와 연구 근거")'); await p.waitForTimeout(200);
     const sci = await p.evaluate(() => location.hash);
     if (mode === 'right') { await p.evaluate(() => { location.hash = '#me'; }); await p.waitForTimeout(200); await p.screenshot({ path: out + '/me.png', fullPage: true }); }
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

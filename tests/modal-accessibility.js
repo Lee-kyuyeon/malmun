@@ -7,7 +7,7 @@ const assert=require('assert');
     const page=await context.newPage(),errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto('file://'+process.argv[2]);
-    const skip=page.getByRole('button',{name:'건너뛰기'});
+    const skip=page.getByRole('button',{name:'수준 고르기'});
     await skip.focus();await page.keyboard.press('Enter');
     let dialog=page.getByRole('dialog',{name:'시작 수준 고르기'});
     await dialog.waitFor();
