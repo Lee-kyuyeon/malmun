@@ -913,7 +913,7 @@ function viewHome(app){
   const tomorrow = new Date(); tomorrow.setHours(24, 0, 0, 0);
   homeDayTimer = setTimeout(refreshHomeDay, tomorrow - Date.now() + 100);
   const today = S.hist[dayKey()]||0, g = goal(), daily = ensureDaily(), sessionDone = daily.done.includes("session");
-  const curriculum = buildCurriculum(), suggested = conversationNextUnit(curriculum) || nextRotationUnit(curriculum);
+  const curriculum = buildCurriculum(), suggested = conversationNextUnit(curriculum) || nextRotationUnit(curriculum), reviewCandidate = conversationReviewCandidate(curriculum);
   const dueIds = dueList(), due = dueIds.length, fresh = sessionNewPool(curriculum, curriculum.units.indexOf(suggested)).length;
   const dueTags = {};
   dueIds.forEach(id => { const card = cardById(id); if (card) { const tag = card.tag || "내 표현"; dueTags[tag] = (dueTags[tag] || 0) + 1; } });
@@ -922,18 +922,18 @@ function viewHome(app){
   const gear = h("button",{class:"iconbtn press",type:"button","aria-label":"설정",onclick:()=>{ sfx("tap"); openSettings(); },html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'});
   const cher = h("button",{class:"tchip press",type:"button","aria-label":`체리 ${S.cherries||0}개, 앵두 꾸미기`,"data-chip":"cherry",onclick:openShop,html:CHERRY}, String(S.cherries||0));
   const fl = h("button",{class:"tchip press",type:"button","aria-label":`${streakNow()}일 연속, 달력 보기`,"data-chip":"streak",onclick:openCalendar,html:FLAME}, String(streakNow()));
-  app.append(h("div",{class:"top"}, h("div",{class:"logo"}, mascot(34, "idle"), "재잘"), h("div",{class:"topr"}, fl, cher, gear)));
+  app.append(h("div",{class:"top home-top"}, h("div",{class:"logo"}, "재잘"), h("div",{class:"topr"}, fl, cher, gear)));
 
   const hr = new Date().getHours();
-  const hello = hr < 5 ? "아직 안 잤어?" : hr < 11 ? "좋은 아침!" : hr < 17 ? "반가워!" : hr < 22 ? "좋은 저녁!" : "자기 전에 함께 연습해요!";
+  const hello = hr < 5 ? "늦은 시간에도 반가워!" : hr < 11 ? "좋은 아침!" : hr < 17 ? "반가워!" : hr < 22 ? "좋은 저녁!" : "자기 전에 함께 연습해요!";
   const line = sessionDone ? "오늘의 기본 학습을 마쳤어! 더 하고 싶다면 자유롭게 골라 봐." : due ? `복습 일정이 된 표현 ${due}개는 표현함에서 확인할 수 있어.` : S.sessions ? "새로운 대화가 기다려. 함께 이야기해 보자!" : "처음이지? 오늘의 기본 학습부터 함께 시작하자.";
   /* a freeze that just saved the streak is the more useful news */
   const msg = today === 0 && daysAway() >= 2 && !(S.freezeNotice && S.freezeNotice.day === dayKey())
     ? {b:"다시 만나서 반가워!", t:"쉬어도 괜찮아. 오늘 할 수 있는 만큼 함께 해 보자.", mood:"happy"}
     : homeMessage(today, g, due, newLeft);
-  const m = mascot(92, msg ? msg.mood : today >= g ? "happy" : "idle"); speaker = m;
-  m.addEventListener("click", () => { setMood(m,"happy"); sfx("tap"); haptic(10); setTimeout(()=>setMood(m,"idle"), 1300); });
-  const greeting = h("section",{class:"greet home-greeting"}, m, h("div",{class:"bubble"+(msg&&msg.risk?" risk":""),"data-msg":msg?msg.b:"default"}, h("b",{}, msg ? msg.b : hello), msg ? msg.t : line));
+  const m = mascot(64, msg ? msg.mood : today >= g ? "happy" : "idle"); speaker = m;
+  const mascotButton = h("button",{class:"mascot-button",type:"button","aria-label":"앵두 반응 보기",onclick:() => { setMood(m,"happy"); sfx("tap"); haptic(10); setTimeout(()=>setMood(m,"idle"), 1300); }},m);
+  const greeting = h("section",{class:"greet home-greeting"}, mascotButton, h("div",{class:"bubble"+(msg&&msg.risk?" risk":""),"data-msg":msg?msg.b:"default"}, h("b",{}, msg ? msg.b : hello), msg ? msg.t : line));
   if (boostOn()) app.append(h("p",{class:"note"}, h("span",{class:"chip boostchip",html:BOLT.replace("<svg",'<svg width="14" height="14"')}, ` 2배 XP · ${Math.ceil((S.boostUntil-Date.now())/60000)}분 남음`)));
 
   const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return {k:dayKey(d), d}; });
@@ -943,7 +943,8 @@ function viewHome(app){
     return h("div",{class:"stamp"+(on?" on":"")+(i===6?" now":""),role:"listitem","aria-label":`${WD[x.d.getDay()]}요일 ${on?"학습함":"쉼"}`}, h("i",{html:FLAME}), h("span",{}, i===6 ? "오늘" : WD[x.d.getDay()])); }));
   const ring = h("div",{class:"ring",html:ringSvg(today/g, 96, 10, today>=g?"var(--mint)":"var(--butter)")}, h("div",{class:"lbl"}, h("b",{}, String(today)), h("span",{}, "/ "+g+" XP")));
   const pending = S.pendingSession && Array.isArray(S.pendingSession.steps) ? S.pendingSession : null;
-  const unit = (pending && pending.unit && curriculum.units.find(u=>u.id===pending.unit.id)) || suggested;
+  const unit = (pending && pending.unit && curriculum.units.find(u=>u.id===pending.unit.id)) ||
+    (!pending && S.focusUnit && curriculum.units.find(u=>u.id===S.focusUnit)) || suggested;
   const pendingStep = pending && pending.steps[pending.i];
   const pendingCard = pendingStep && typeof pendingStep.type === "string" && !pendingStep.type.startsWith("word") && pendingStep.type !== "speakout" ? cardById(pendingStep.id) : null;
   const pendingWord = pending && (pending.wordOnly || (pendingStep && typeof pendingStep.type === "string" && pendingStep.type.startsWith("word")));
@@ -957,34 +958,54 @@ function viewHome(app){
   const candidateIds = oldScene && !unit.completedTask ? oldScene.cards : homeGroup ? homeGroup.cards : unit.cards;
   const sessionNew = Math.min(4,newBudget,candidateIds.filter(id=>!S.cards[id]).length);
   const focusDescription = pending ? "중단한 학습을 이어서 진행해요." : homeLesson ? homeLesson.goal : sessionNew && homeGroup ? homeGroup.goal : "익힌 표현을 다시 떠올리고 연습해요.";
-  const plan = h("section",{class:"card-s daily-plan","aria-labelledby":"daily-plan-title"},
-    h("div",{class:"daily-plan-head"}, h("div",{}, h("p",{class:"eyebrow"},"나를 위한 학습"), h("h2",{id:"daily-plan-title",class:"sec-h"}, pending ? "이어 할 학습" : sessionDone ? "기본 학습 1회 완료" : "이번에 할 학습"),
-      h("p",{class:"ctx"}, sessionDone ? "이번 학습을 마쳤어요. 아래 XP 목표는 별도예요." : "상대의 말을 듣고 내 이야기를 나눠요.")),
-      h("span",{class:"chip"+(sessionDone ? " ok" : "")}, sessionDone ? "기본 학습 완료" : "기본 학습 1회")),
-    h("div",{class:"learning-focus"}, h("span",{}, pending ? "이어서 할 학습" : "코스에서 익히는 것"), h("b",{}, focusTitle), h("p",{}, focusDescription),
-      !pending && homeLesson ? h("small",{},"대화를 듣고 같은 상황에서 바로 답해 봐요.") : "",
+  const conversationPreview = !pending && conversationFor(unit.id);
+  const flowIcons = [ICON.spk,
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4zM8 10h8"/></svg>'];
+  const flowStep = (index, label, support) => h("div",{class:"home-flow-step"},
+    h("span",{class:"home-flow-icon","aria-hidden":"true",html:flowIcons[index]}), h("b",{},label), h("small",{},support));
+  const lessonCard = h("div",{class:"home-lesson-card"},
+    h("div",{class:"daily-plan-head"}, h("div",{}, h("h2",{id:"daily-plan-title",class:"sec-h"}, pending ? "이어 할 학습" : sessionDone ? "기본 학습 1회 완료" : "이번에 할 학습"),
+      h("p",{class:"ctx"}, pending ? (sessionDone ? "오늘 기본 학습은 마쳤어요. 시작한 학습을 이어가요." : "중단한 학습을 이어가요.") : sessionDone ? "이번 학습을 마쳤어요. 아래 XP 목표는 별도예요." : "상대의 말을 듣고 내 이야기를 나눠요.")),
+      h("span",{class:"chip"+(sessionDone ? " ok" : "")}, pending ? (sessionDone ? "기본 학습 완료 · 이어하기" : "이어하기") : sessionDone ? "기본 학습 완료" : "기본 학습 1회")),
+    h("div",{class:"learning-focus"}, h("b",{}, focusTitle), h("p",{}, focusDescription),
       !pending ? h("small",{}, "일부 표현은 다른 대화에서 다시 만날 수 있어요.") : ""),
+    conversationPreview || (pending && pending.story) ? h("div",{class:"home-learning-flow","aria-label":"학습 흐름"},
+      flowStep(0,"대화 듣기","상대의 말"), h("span",{class:"home-flow-arrow","aria-hidden":"true"},"›"),
+      flowStep(1,"표현 확인 · 선택","필요할 때"), h("span",{class:"home-flow-arrow","aria-hidden":"true"},"›"),
+      flowStep(2,"내 말로 답하기","내 방식대로")) : "",
     h("button",{class:"cta",type:"button",onclick:()=>{ sfx("tap"); resumeSessionNext = !!pending; location.hash="#learn"; }},
       h("div",{}, h("b",{}, pending ? (pending.i >= pending.steps.length ? "학습 결과 보기" : `${pending.i+1}/${pending.steps.length}부터 이어하기`) : sessionDone ? "한 번 더 연습하기" : S.sessions ? "오늘 학습 시작하기" : "첫 학습 시작하기"),
         h("span",{}, pending ? "중단한 학습을 이어가요" : "듣고, 필요한 표현을 확인하고, 답해요")),
       h("span",{class:"arrow","aria-hidden":"true"},"→")),
+    due ? h("p",{class:"ctx"},`표현함에서 다시 볼 표현 ${due}개가 있어요.`) : "",
+    !pending && !S.focusUnit && reviewCandidate ? h("div",{class:"review-offer"},h("p",{},"지난 대화의 표현을 이번 장면에서 다시 만날 수 있어요."),h("button",{class:"ghost sm",type:"button",onclick:()=>{reviewCandidate.review.due=Date.now()+DAY;save();app.replaceChildren();viewHome(app);const heading=$("#daily-plan-title");if(heading){heading.setAttribute("tabindex","-1");heading.focus({preventScroll:true});}toast("이 표현은 다음에 다시 만나요.");}},"다음에 다시 만나기")) : "",
     pending ? h("button",{class:"ghost sm",type:"button",onclick:()=>{
       S.pendingSession = null; save(); resumeSessionNext = false; location.hash = "#learn";
-    }},"이전 학습을 그만두고 새로 시작") : "",
-    h("div",{class:"daily-overview"}, ring, h("div",{class:"daily-details"},
-      h("b",{}, `코스 기준 · ${unit.lvl} · ${unit.tag}`), h("span",{}, `기존 표현함 복습 대기 ${due}개`), dueSummary ? h("span",{}, dueSummary) : "",
-      h("span",{}, today >= g ? "XP 목표 달성 · 활동 보상" : `XP 목표 ${g} · 활동 보상`))),
-    missionsCard());
-  app.append(plan);
-  app.append(greeting);
-  app.append(h("section",{class:"card-s growth", "aria-labelledby":"growth-title"},
-    h("div",{class:"growth-head"}, h("h2",{id:"growth-title",class:"sec-h"},"차곡차곡 쌓이는 실력"),
+    }},"이전 학습을 그만두고 새로 시작") : "");
+  const rewards = h("details",{class:"card-s home-rewards",open:sessionDone && !daily.chest},
+      h("summary",{},sessionDone && !daily.chest ? "학습 보상 · 상자 열기 가능" : "학습 보상 · XP와 추가 미션"),
+      h("div",{class:"daily-overview"}, ring, h("div",{class:"daily-details"},
+        h("b",{}, `코스 기준 · ${unit.lvl} · ${unit.tag}`), h("span",{}, `기존 표현함 복습 대기 ${due}개`), dueSummary ? h("span",{}, dueSummary) : "",
+        h("span",{}, today >= g ? "XP 목표 달성 · 활동 보상" : `XP 목표 ${g} · 활동 보상`))),
+      missionsCard());
+  const plan = h("section",{class:"daily-plan"+(pending ? " has-pending" : ""),"aria-labelledby":"daily-plan-title"}, lessonCard, rewards);
+  app.append(greeting, plan);
+  const recentPractice = Array.isArray(S.integratedHistory) ? S.integratedHistory.find(entry=>entry && Number.isFinite(entry.t)) : null;
+  const recentAnswers = recentPractice && Array.isArray(recentPractice.speak) ? recentPractice.speak.filter(answer=>answer && answer.turn !== "ai") : [];
+  const recentVoice = recentAnswers.filter(answer=>answer.mode === "voice").length;
+  const recentEdited = recentAnswers.filter(answer=>answer.mode === "voice-edited").length;
+  const recentText = recentAnswers.filter(answer=>answer.mode === "text").length;
+  const growth = h("section",{class:"card-s growth", "aria-labelledby":"growth-title"},
+    h("div",{class:"growth-head"}, h("h2",{id:"growth-title",class:"sec-h"},"차곡차곡 쌓이는 학습 기록"),
       h("button",{class:"ghost sm",type:"button",onclick:openCalendar}, "기록 보기")),
+    h("p",{class:"ctx"},"학습에 참여한 기록이에요. 실력이 얼마나 늘었는지는 이 숫자만으로 알 수 없어요."),
+    recentPractice && recentVoice + recentEdited + recentText > 0 ? h("p",{class:"ctx", "data-recent-practice":"true"}, `최근 대화 참여 · 음성 ${recentVoice}회 · 음성·입력 함께 사용 ${recentEdited}회 · 직접 입력 ${recentText}회`) : "",
     h("div",{class:"growth-stats"},
       h("div",{}, h("b",{}, `${studiedDays}일`), h("span",{}, "최근 7일 학습")),
       h("div",{}, h("b",{}, `${Object.keys(S.scenePractice||{}).length}개`), h("span",{}, "연습한 상황")),
-      h("div",{}, h("b",{}, `${streakNow()}일`), h("span",{}, "연속 학습"))), stamps));
-  app.append(climbCard());
+      h("div",{}, h("b",{}, `${streakNow()}일`), h("span",{}, "연속 학습"))), stamps);
+  app.append(h("details",{class:"card-s home-activity"}, h("summary",{},"학습 기록과 앵두의 여행"), growth, climbCard()));
   const ic = installCard(); if (ic) app.append(ic);
   const bc = backupCard(); if (bc) app.append(bc);
 
@@ -992,7 +1013,7 @@ function viewHome(app){
     h("div",{}, h("b",{},"실력 진단하고 맞춤 코스 받기"), h("span",{},"3~4분이면 내 레벨에 맞는 단원부터 시작해요")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
   /* the one thing worth knowing from AI chats; device status lives in 나 */
   const weak = Object.entries(S.errors||{}).filter(([k,v])=>v>=2).sort((a,b)=>b[1]-a[1])[0];
-  if (weak) app.append(h("p",{class:"note"}, h("span",{class:"chip warn",title:"AI 대화에서 가장 자주 제안된 교정 유형"}, "AI 교정 제안: "+(ERR_KO[weak[0]]||"기타")+" "+weak[1]+"회")));
+  if (weak) app.append(h("p",{class:"note"}, h("span",{class:"chip warn",title:"AI 대화에서 가장 자주 제안된 유형. 실제 오류 판정은 아니에요."}, "AI 제안: "+(ERR_KO[weak[0]]||"기타")+" "+weak[1]+"회 · 오류 판정 아님")));
 }
 
 /* home shows one next practice instead of a button per mode: the next unheard 해외살이 day,
@@ -1267,7 +1288,9 @@ function taskIntegratedSpeak(box, step){
   const ta=h("textarea",{rows:"2",placeholder:"말하거나 영어로 입력해요","data-ph":"말하거나 영어로 입력해요","aria-label":"직접 답하기"}), mic=micFor(ta), again=h("button",{class:"ghost sm",type:"button"},"다시 말하기");
   again.hidden=true; again.onclick=()=>{if(caps.dict && !rec)mic.recordAgain();}; ta._onSpoken=()=>{again.hidden=!caps.dict;};
   const review=h("div",{class:"card-s",hidden:true}), send=h("button",{class:"primary",type:"button",disabled:true},"답 확인하기"); let followupMode=null;
-  ta.addEventListener("input",()=>{send.disabled=!ta.value.trim(); if(!ta.value.trim())delete ta.dataset.voiceInput;});
+  const inputMode=field=>field.dataset.voiceInput==="1"?(field.dataset.voiceEdited==="1"?"voice-edited":"voice"):"text";
+  const trackInput=(field,button)=>field.addEventListener("input",e=>{if(e.isTrusted && field.dataset.voiceInput==="1")field.dataset.voiceEdited="1";button.disabled=!field.value.trim();if(!field.value.trim()){delete field.dataset.voiceInput;delete field.dataset.voiceEdited;}});
+  trackInput(ta,send);
   send.onclick=async()=>{send.disabled=true; await stopDict(); if(!box.isConnected)return; const answer=ta.value.trim(); if(!answer){send.disabled=false;return;} followupMode=null;
     review.hidden=false; review.replaceChildren(h("p",{class:"ctx"},"내 답"),h("p",{},answer),h("p",{class:"ctx"},"참고 표현 · 다른 자연스러운 답도 괜찮아요"),h("p",{class:"prompt-en"},turn.answer),speakBtn(turn.answer,"예문 듣기"));
     if (llm.engine) { const ai=h("button",{class:"ghost",type:"button"},"AI에게 표현 제안 받기"), tip=h("p",{class:"ctx",role:"status"});
@@ -1282,14 +1305,14 @@ function taskIntegratedSpeak(box, step){
           if(!box.isConnected || review.hidden)return;
           if(!result || typeof result.reply!=="string" || !result.reply.trim()) throw new Error("empty reply");
           const next=h("textarea",{rows:"2",placeholder:"한마디 더 답해요","data-ph":"한마디 더 답해요","aria-label":"AI 후속 질문에 답하기"}), nextMic=micFor(next), done=h("button",{class:"ghost",type:"button",disabled:true},"추가 답변 확인");
-          next.addEventListener("input",()=>{done.disabled=!next.value.trim(); if(!next.value.trim())delete next.dataset.voiceInput;});
-          done.onclick=async()=>{await stopDict();if(!box.isConnected || !next.value.trim())return;followupMode=next.dataset.voiceInput==="1"?"voice":"text";next.disabled=true;nextMic.disabled=true;done.disabled=true;done.textContent="추가 답변 확인했어요";};
+          trackInput(next,done);
+          done.onclick=async()=>{await stopDict();if(!box.isConnected || !next.value.trim())return;followupMode=inputMode(next);next.disabled=true;nextMic.disabled=true;done.disabled=true;done.textContent="추가 답변 확인했어요";};
           moreBox.replaceChildren(h("p",{class:"prompt-en"},result.reply),h("p",{class:"ctx"},typeof result.reply_ko==="string"?result.reply_ko:""),speakBtn(result.reply,"질문 듣기"),h("div",{class:"answer"},nextMic,next),done);
         } catch(e) { if(box.isConnected && !review.hidden){moreBox.textContent="다음 질문을 불러오지 못했어요. 그대로 계속할 수 있어요.";more.disabled=false;} }
       }; review.append(more,moreBox); }
     send.hidden=true; actionBar(h("button",{class:"ghost",type:"button",onclick:()=>{review.hidden=true;send.hidden=false;send.disabled=false;$("#app").querySelectorAll(".actionbar").forEach(x=>x.remove());}},"다시 답하기"),
-      h("button",{class:"primary",type:"button",onclick:()=>{session.integrated.speak.push({turn:step.turn,mode:ta.dataset.voiceInput==="1"?"voice":"text"}); if(followupMode)session.integrated.speak.push({turn:"ai",mode:followupMode});
-        if (step.turn===lesson.turns.length-1) { S.scenePractice=S.scenePractice||{}; S.scenePractice[lesson.id]={at:Date.now(),modes:session.integrated.speak.map(x=>x.mode==="voice"?"음성 입력":"직접 입력")}; }
+      h("button",{class:"primary",type:"button",onclick:()=>{session.integrated.speak.push({turn:step.turn,mode:inputMode(ta)}); if(followupMode)session.integrated.speak.push({turn:"ai",mode:followupMode});
+        if (step.turn===lesson.turns.length-1) { S.scenePractice=S.scenePractice||{}; S.scenePractice[lesson.id]={at:Date.now(),modes:session.integrated.speak.map(x=>x.mode==="voice"?"음성 입력":x.mode==="voice-edited"?"음성·입력 함께 사용":"직접 입력")}; }
         session.xp+=addXP(4); track("produce");
         integratedNext();}},"다음"));
   };
@@ -1615,22 +1638,24 @@ function renderRecap(){
   const m = mascot(130,"happy"); speaker = m;
   const xp = h("h1",{class:"big"}, "+0 XP"); const n = h("span",{}, "0");
   xp.replaceChildren("+", n, " XP");
-  const recapTitle=h("h1",{class:"eyebrow",tabindex:"-1"}, s.integrated ? "이번 학습을 마쳤어요" : s.wordOnly ? "단어 복습 완료!" : s.speakOnly ? "30초 말하기 완료!" : "학습 완료!");
+  const recapTitle=h("h1",{class:"title recap-title",tabindex:"-1"}, s.integrated ? "이번 학습을 마쳤어요" : s.wordOnly ? "단어 복습 완료!" : s.speakOnly ? "30초 말하기 완료!" : "학습 완료!");
   app.append(h("section",{class:"celebrate"}, m, recapTitle));
   recapTitle.focus({preventScroll:true});
-  if (s.integrated && s.story) { const a=s.integrated, voices=a.speak.filter(x=>x.mode==="voice").length;
+  if (s.integrated && s.story) { const a=s.integrated, turns=a.speak.filter(x=>Number.isInteger(x.turn)), voices=turns.filter(x=>x.mode==="voice").length, edited=turns.filter(x=>x.mode==="voice-edited").length, typed=turns.filter(x=>x.mode==="text").length, extra=a.speak.filter(x=>x.turn==="ai").length;
     app.append(h("section",{class:"card-s",id:"integrated-result"},h("h2",{class:"sec-h"},a.goal),
       h("p",{},`재생한 상대의 말 · ${a.listen.filter(x=>x.heard).length}/${a.listen.length}회`),
-      h("p",{},`음성 답변 · ${voices}/${a.speak.length}회`),voices<a.speak.length?h("p",{class:"ctx"},"입력한 답은 말하기 미완료로 기록했어요."):"",
+      h("p",{},`음성 답변 · ${voices}/${turns.length}회`),edited?h("p",{},`음성·입력 함께 사용 · ${edited}회`):"",h("p",{},`직접 입력 · ${typed}회`),extra?h("p",{class:"ctx"},`AI 후속 답변 · ${extra}회 (별도)`):"",typed?h("p",{class:"ctx"},"입력한 답은 말하기 미완료로 기록했어요."):"",
       h("p",{class:"ctx"},"재생과 답변은 참여 기록이며, 이해나 정확도를 판정하지 않았어요."))); }
+  if (s.story) { const answers=conversationTranscript.get(s)||[];
+    if (answers.length) app.append(h("details",{class:"card-s recap-answers"},h("summary",{},"이번에 확인한 내 답"),h("p",{class:"ctx"},"이 화면을 나가거나 새로고침하면 답변은 저장되지 않아요."),...answers.map(x=>h("p",{},x.answer)))); }
   if (s.story && s.storyViewed && s.unit) { const expression=conversationFor(s.unit.id)?.expression;
     const related=expression && s.unit.lvl===myLevel() && buildCurriculum().units.some(u=>u.id!==s.unit.id && u.lvl===s.unit.lvl && conversationFor(u.id)?.expression?.text===expression.text);
     if (expression) app.append(h("section",{class:"card-s recap-learning"}, h("h2",{class:"sec-h"},"대화에서 만난 표현"),
       h("b",{},expression.text),h("p",{class:"ctx"},expression.meaning),h("p",{class:"ctx"},related?"관련 대화에서 다시 만날 수 있어요.":"표현을 다시 들어 볼 수 있어요."),speakBtn(expression.text,"표현 듣기"))); }
-  if (s.integrated && !s.story) { const a=s.integrated, clean=a.listen.filter(x=>x.heard&&!x.shown&&!x.slowed&&!x.hinted&&x.correct).length, voices=a.speak.filter(x=>x.mode==="voice").length;
+  if (s.integrated && !s.story) { const a=s.integrated, clean=a.listen.filter(x=>x.heard&&!x.shown&&!x.slowed&&!x.hinted&&x.correct).length, turns=a.speak.filter(x=>x.turn!=="ai"), voices=turns.filter(x=>x.mode==="voice").length, edited=turns.filter(x=>x.mode==="voice-edited").length, typed=turns.filter(x=>x.mode==="text").length, extra=a.speak.length-turns.length;
     app.append(h("section",{class:"card-s",id:"integrated-result"},h("h2",{class:"sec-h"},a.goal),
-      h("p",{},`듣기 · ${clean}/${a.listen.length}개 도움 없이 이해`),h("p",{},`단어 · ${a.words.filter(x=>x.recalled).length}/${a.words.length}개 직접 떠올림`),
-      h("p",{}, voices===a.speak.length && voices ? `말하기 · 음성으로 ${voices}번 답했어요` : `말하기 · 음성 ${voices}/${a.speak.length}회, 입력은 말하기 미완료`),
+      h("p",{},`듣기 문제 · ${clean}/${a.listen.length}개 도움 없이 맞힘`),h("p",{},`단어 · ${a.words.filter(x=>x.recalled).length}/${a.words.length}개 직접 떠올림`),
+      h("p",{}, `말하기 · 음성 ${voices}/${turns.length}회`), edited?h("p",{},`음성·입력 함께 사용 · ${edited}회`):"", typed?h("p",{},`직접 입력 · ${typed}회 · 말하기 미완료`):"", extra?h("p",{class:"ctx"},`AI 후속 답변 · ${extra}회 (별도)`):"",
       h("p",{class:"ctx"},"말한 내용의 정확도는 자동 판정하지 않았어요."))); }
   const learned = [...new Set(s.steps.slice(0, s.i).filter(step => ["listen","tiles","recall","shadow","cloze","firstspeak"].includes(step.type)).map(step=>step.id))].map(cardById).filter(Boolean).slice(0,2);
   if (learned.length) app.append(h("section",{class:"card-s recap-learning"}, h("h2",{class:"sec-h"},"이번에 연습한 표현"),
@@ -1642,9 +1667,20 @@ function renderRecap(){
     ...learnedWords.map(c=>h("div",{},h("b",{},c.en),h("p",{class:"ctx"},c.ko)))));
   if (s.speakOnly && s.unit) { const u = unitById(s.unit.id); if (u) app.append(h("section",{class:"card-s recap-learning"}, h("h2",{class:"sec-h"},`${u.tag} · 길게 말하기`), h("p",{class:"ctx"},"단원에서 배운 표현을 활용해 내 이야기를 해 봤어요."))); }
   if (s.sceneModes && s.sceneModes.length) { const lesson=s.unit && sceneForUnit(s.unit.id); app.append(h("section",{class:"card-s recap-learning"},h("h2",{class:"sec-h"},"상황 연습을 마쳤어요"),h("p",{class:"ctx"},lesson ? lesson.goal : "상황에서 표현을 연습했어요."),h("p",{class:"ctx"},"연습 방법 · "+[...new Set(s.sceneModes)].join(" · ")+". 직접 전한 내용의 정확도는 별도 평가하지 않았어요."))); }
-  app.append(h("section",{class:"recap-reward"}, xp,
-    h("p",{class:"streakline",html:FLAME.replace("<svg",'<svg width="20" height="20" style="vertical-align:-4px"')}, " ", h("b",{}, streakNow()+"일"), " 연속! 내일도 만나")));
-  countUp(n, s.xp); confetti(); sfx("fanfare"); haptic([20,60,20,60,40]);
+  if (worst) { const c = cardById(worst[0]);
+    app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"이것 하나만 기억하자"), h("p",{class:"prompt-en"}, tapText(c.en, {en:c.en, ko:c.ko})), h("p",{class:"ctx"}, c.ko + (c.note? " · "+c.note : "")), h("div",{class:"row"}, speakBtn(c.en,"듣기")))); }
+  else if (!s.story) app.append(h("p",{class:"muted",style:"text-align:center"},"연습을 마쳤어요. 복습 일정은 각 표현의 학습 기록에 따라 정해져요."));
+  if (s.newWords && s.newWords.length) app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"}, `오늘 단어장에 담은 단어 ${s.newWords.length}개`),
+    h("div",{class:"wchips"}, ...s.newWords.map(w => { const e = wordEntry(w); return h("button",{class:"wchip",type:"button",onclick:()=>openWord(w)}, h("b",{}, w), e ? e.ko : ""); })),
+    h("p",{class:"ctx"},"다음 세션부터 뜻 고르기와 빈칸 채우기로 복습해요.")));
+  app.append(h("button",{class:"cta",onclick:()=>{session=null;location.hash="#home";route();}},h("div",{},h("b",{},"홈으로"),h("span",{},"다음 학습을 확인해요")),h("span",{class:"arrow","aria-hidden":"true"},"→")));
+  const rewardDetails = h("details",{class:"card-s recap-rewards"}, h("summary",{},"학습 보상과 활동 기록"), h("section",{class:"recap-reward"}, xp,
+    h("p",{class:"ctx"},"XP와 연속 기록은 참여에 대한 보상이에요. 영어 실력이나 향상도를 측정한 점수는 아니에요."),
+    h("p",{class:"streakline",html:FLAME.replace("<svg",'<svg width="20" height="20" style="vertical-align:-4px"')}, " ", h("b",{}, streakNow()+"일"), " 연속 학습 · 쉬어도 괜찮아요")));
+  app.append(rewardDetails);
+  n.textContent=String(s.xp);
+  if(S.sessions===1){confetti();sfx("fanfare");haptic([20,60,20]);}
+  else {sfx("ding");haptic(15);}
   if (s.unit && !s.unit.complete) { const after = buildCurriculum(); const u = after.units.find(x=>x.id===s.unit.id);
     if (u && u.complete) { const lvlDone = after.units.filter(x=>x.lvl===u.lvl).every(x=>x.complete||x.status==="skipped"); const nxt = after.units[after.cur];
       const bonus = lvlDone ? 30 : 10; earn(lvlDone ? `${u.lvl} 레벨 졸업` : `${u.lvl} · ${u.tag} 단원 완료`, bonus); s.cherries = (s.cherries||0) + bonus; checkBadges();
@@ -1655,7 +1691,7 @@ function renderRecap(){
   { const up = gradeCheck(); if (up) { const g = GRADES.find(x=>x.id===up.to);
     app.append(h("section",{class:"card-s",id:"grade-up",style:"text-align:center;align-items:center"}, gradeEmblem(g, 64), h("b",{class:"sec-h"}, `어휘 등급 상승! ${up.from} → ${up.to}`), h("p",{class:"ctx"}, "어휘 추정치가 달라졌어요. 말하기와 듣기는 따로 확인해요."))); } }
   { const cr = climbRecap(s); if (cr) app.append(cr); }
-  app.append(h("div",{class:"kpis"},
+  rewardDetails.append(h("div",{class:"kpis"},
     s.story ? "" : h("div",{class:"kpi"}, h("b",{}, acc == null ? "–" : acc+"%"), h("span",{},"채점한 문제의 정답률")),
     h("div",{class:"kpi"}, h("b",{}, streakNow()+"일"), h("span",{},"연속 학습")),
     h("div",{class:"kpi"}, h("b",{}, String(s.steps.length)), h("span",{},s.story?"대화 차례":"푼 문제")),
@@ -1665,20 +1701,20 @@ function renderRecap(){
   gbox.append(h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"오늘의 미션"), h("span",{class:"tchip",style:"min-height:0",html:CHERRY}, "+"+(s.cherries||0))));
   dd.missions.forEach(mm => { const cur = Math.min(mm.n, dd.counts[mm.ev]||0), ok = dd.done.includes(mm.id), now = (s.missions||[]).includes(mm.id);
     gbox.append(h("div",{class:"mrow"+(ok?" done":"")}, h("span",{class:"ck"}, ok?"✓":""), h("span",{class:"mt"}, missionLabel(mm)), h("span",{class:"mv"}, now ? "방금 완료!" : `${cur}/${mm.n}`), h("span",{class:"bar"}, h("i",{style:`width:${cur/mm.n*100}%`})))); });
-  if (dd.done.includes("session") && !dd.chest) gbox.append(h("button",{class:"chest ready",type:"button",html:CHEST_SVG,onclick:openChest}, h("b",{},"상자 열기! 체리 10~20개")));
+  if (dd.done.includes("session") && !dd.chest) {
+    const recapChest=h("button",{class:"chest ready",type:"button",html:CHEST_SVG,onclick:()=>{
+      openChest(()=>{});
+      if(dd.chest){recapChest.disabled=true;recapChest.classList.remove("ready");recapChest.textContent="체리 보상을 받았어요.";
+        document.addEventListener("sheetclosed",()=>{if(rewardDetails.isConnected)rewardDetails.querySelector("summary")?.focus();},{once:true});}
+    }}, h("b",{},"상자 열기! 체리 10~20개"));
+    rewardDetails.before(recapChest);
+  }
   (s.badges||[]).forEach(id => { const b = BADGES.find(x=>x.id===id); if (b) gbox.append(h("div",{class:"row"}, h("span",{class:"badge-ic on",style:"width:32px;height:32px",html:BADGE_SVG}), h("b",{}, "새 배지: "+b.t))); });
-  app.append(gbox);
-  if (worst) { const c = cardById(worst[0]);
-    app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"이것 하나만 기억하자"), h("p",{class:"prompt-en"}, tapText(c.en, {en:c.en, ko:c.ko})), h("p",{class:"ctx"}, c.ko + (c.note? " · "+c.note : "")), h("div",{class:"row"}, speakBtn(c.en,"듣기")))); }
-  else if (!s.story) app.append(h("p",{class:"muted",style:"text-align:center"},"연습을 마쳤어요. 복습 일정은 각 표현의 학습 기록에 따라 정해져요."));
-  if (s.newWords && s.newWords.length) app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"}, `오늘 단어장에 담은 단어 ${s.newWords.length}개`),
-    h("div",{class:"wchips"}, ...s.newWords.map(w => { const e = wordEntry(w); return h("button",{class:"wchip",type:"button",onclick:()=>openWord(w)}, h("b",{}, w), e ? e.ko : ""); })),
-    h("p",{class:"ctx"},"다음 세션부터 뜻 고르기와 빈칸 채우기로 복습해요.")));
+  rewardDetails.append(gbox);
   const practicedCafe = !s.wordOnly && s.steps.some(step=>cardById(step.id)?.tag === "카페·식당");
-  if (practicedCafe) app.append(h("button",{class:"cta",onclick:()=>{ location.hash="#abroad-cafe"; }},
+  if (practicedCafe) app.append(h("button",{class:"cta alt",onclick:()=>{ location.hash="#abroad-cafe"; }},
     h("div",{}, h("b",{},"카페에서 한 장면 연습하기"), h("span",{},"점원의 말을 듣고 영어로 주문해 봐요")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
-  else if (!s.wordOnly) app.append(h("button",{class:"cta",onclick:()=>{ location.hash="#talk"; }},
+  else if (!s.wordOnly) app.append(h("button",{class:"cta alt",onclick:()=>{ location.hash="#talk"; }},
     h("div",{}, h("b",{},"AI 상황극 둘러보기"), h("span",{},"AI를 준비한 뒤 상황을 골라 대화해요")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
-  app.append(h("button",{class:"cta alt",onclick:()=>{ session=null; location.hash="#home"; route(); }}, h("div",{}, h("b",{},"홈으로")), h("span",{class:"arrow","aria-hidden":"true"},"→")));
   app.append(h("button",{class:"ghost",type:"button","data-act":"share-card",style:"align-self:center",onclick:shareCard},"오늘 기록 카드 공유하기"));
 }

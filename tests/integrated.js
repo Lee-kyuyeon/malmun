@@ -40,13 +40,15 @@ const file='file://'+process.argv[2], errs=[];
   await p.getByRole('button',{name:'답변 예시 보기'}).click();
   if(!await p.getByRole('button',{name:'답변 예시 듣기'}).isVisible()) throw Error('speaking example should be available before answering');
   for(let i=0;i<2;i++){
+    if(i===0) await p.evaluate(()=>{const ta=document.querySelector('textarea[aria-label="직접 답하기"]');ta.value='I would like coffee';ta.dataset.voiceInput='1';ta.dispatchEvent(new Event('input'));});
     await p.locator('textarea[aria-label="직접 답하기"]').fill('I would like some tea.');
     await p.getByRole('button',{name:'답 확인하기'}).click();
     await p.locator('.actionbar button:has-text("다음")').click();
   }
   const result=await p.locator('#integrated-result').innerText();
-  if(!result.includes('듣기 · 0/1') || !result.includes('음성 0/2회') || !result.includes('말하기 미완료')) throw Error('incorrect summary: '+result);
+  if(!result.includes('듣기 문제 · 0/1') || !result.includes('음성 0/2회') || !result.includes('음성·입력 함께 사용 · 1회') || !result.includes('직접 입력 · 1회 · 말하기 미완료')) throw Error('incorrect summary: '+result);
   await p.evaluate(()=>{const app=document.querySelector('#app');app.replaceChildren();viewMe(app);});
+  await p.locator('.profile-group').filter({has:p.locator('#integrated-history')}).locator('summary').click();
   const history=await p.locator('#integrated-history').innerText();
   if(!history.includes('재생한 발화 0개') || !history.includes('음성 답변 0회')) throw Error('history treated text fallback as listening or speech: '+history);
   for(const help of ['none','slow','hint']){
@@ -58,7 +60,7 @@ const file='file://'+process.argv[2], errs=[];
     const state=await p.evaluate(()=>session.integrated.listen[0]);
     if(!state.heard || state.shown || state.slowed!==(help==='slow') || state.hinted!==(help==='hint')) throw Error('audio or help state incorrect: '+JSON.stringify(state));
     await p.locator('.actionbar button:has-text("다음")').click();
-    if(!(await p.locator('#integrated-result').innerText()).includes('듣기 · '+(help==='none'?'1':'0')+'/1')) throw Error('help-aware listening result incorrect');
+    if(!(await p.locator('#integrated-result').innerText()).includes('듣기 문제 · '+(help==='none'?'1':'0')+'/1')) throw Error('help-aware listening result incorrect');
   }
   await p.evaluate(()=>{session=buildIntegratedSession();session.steps=[session.steps.find(s=>s.type==='integratedSpeak')];session.i=0;llm.engine={};llmJSON=async()=>({reply:'What else would you like?',reply_ko:'또 무엇을 원하세요?'});renderStep();});
   await p.locator('textarea[aria-label="직접 답하기"]').fill('I would like tea.');

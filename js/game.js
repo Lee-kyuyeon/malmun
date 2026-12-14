@@ -48,7 +48,7 @@ function completedConversationTurns(day){
   return (Array.isArray(S.integratedHistory) ? S.integratedHistory : []).reduce((n,entry)=>{
     if (!entry || !Number.isFinite(entry.t) || dayKey(new Date(entry.t)) !== day || !Array.isArray(entry.speak)) return n;
     const key=entry.t+"|"+String(entry.unit||""); if(seen.has(key)) return n; seen.add(key);
-    return n + new Set(entry.speak.filter(turn=>turn && Number.isInteger(turn.turn) && turn.turn>=0 && ["voice","text"].includes(turn.mode)).map(turn=>turn.turn)).size;
+    return n + new Set(entry.speak.filter(turn=>turn && Number.isInteger(turn.turn) && turn.turn>=0 && ["voice","voice-edited","text"].includes(turn.mode)).map(turn=>turn.turn)).size;
   },0);
 }
 function missionRewardToday(day, prefix){
@@ -101,10 +101,10 @@ function track(ev, n=1, mode){
   save();
 }
 const CHEST = [10, 20];
-function openChest(){
+function openChest(onClose){
   const d = ensureDaily(); if (!d.done.includes("session") || d.chest) return;
   const n = CHEST[0] + Math.floor(Math.random()*(CHEST[1]-CHEST[0]+1)); d.chest = true; earn("미션 상자", n);
-  openSheet("미션 상자", inner => { const m = mascot(120, "happy"); inner.append(h("section",{class:"celebrate"}, m, h("h1",{class:"big"}, "+"+n), h("p",{class:"muted"}, `체리 ${n}개를 받았어! 상자에는 항상 체리 ${CHEST[0]}~${CHEST[1]}개가 들어 있어.`), h("button",{class:"primary",onclick:()=>{ closeSheet(); route(); }},"좋아!"))); });
+  openSheet("미션 상자", inner => { const m = mascot(120, "happy"); inner.append(h("section",{class:"celebrate"}, m, h("h1",{class:"big"}, "+"+n), h("p",{class:"muted"}, `체리 ${n}개를 받았어! 상자에는 항상 체리 ${CHEST[0]}~${CHEST[1]}개가 들어 있어.`), h("button",{class:"primary",onclick:()=>{ closeSheet(); if(typeof onClose === "function") onClose(); else route(); }},"좋아!"))); });
   confetti(); sfx("fanfare"); haptic([20,60,20]);
 }
 
@@ -124,7 +124,7 @@ const BADGES = [
   {id:"w100", t:"단어 부자", d:"단어장 100개", p:()=>[Object.keys(S.words||{}).length,100], r:40},
   {id:"wm50", t:"단어 장인", d:"단어 50개 외우기", p:()=>[Object.keys(S.words||{}).filter(w=>mastery("w:"+w)>=3).length,50], r:40},
   {id:"talk5", t:"상황극 배우", d:"상황극 미션 모두 달성 5번", p:()=>[S.fullTalks||0,5], r:30},
-  {id:"fix10", t:"스스로 고치는 힘", d:"AI 대화에서 스스로 고치기 10번", p:()=>[S.selfRepairs||0,10], r:25},
+  {id:"fix10", t:"다시 표현하기", d:"AI 제안과 비슷하게 다시 표현하기 10번 · 정확도 판정 아님", p:()=>[S.selfRepairs||0,10], r:25},
   {id:"gA1", t:"A1 졸업", d:"A1 단원 모두 완료", p:()=>[gradDone("A1")?1:0,1], r:30},
   {id:"gA2", t:"A2 졸업", d:"A2 단원 모두 완료", p:()=>[gradDone("A2")?1:0,1], r:40},
   {id:"gB1", t:"B1 졸업", d:"B1 단원 모두 완료", p:()=>[gradDone("B1")?1:0,1], r:50},
@@ -134,7 +134,7 @@ const BADGES = [
   {id:"owl", t:"올빼미", d:"밤 11시 이후에 공부하기", p:()=>[S.nightOwl?1:0,1], r:10},
   {id:"ear10", t:"귀가 트였다", d:"해외살이 장면 10개를 자막 없이 알아듣기", p:()=>[(S.ear&&S.ear.clean)||0,10], r:20},
   {id:"summit", t:"여행 완주", d:"앵두의 여행 한 시즌 끝까지 가기", p:()=>[((S.climb&&S.climb.hall)||[]).length,1], r:30},
-  {id:"perfect", t:"완벽주의자", d:"정확도 100%로 세션 끝내기", p:()=>[S.perfectSessions||0,1], r:15}
+  {id:"perfect", t:"문제 모두 맞히기", d:"한 세션에서 3문제 이상 모두 맞히기 · 말하기 실력 판정 아님", p:()=>[S.perfectSessions||0,1], r:15}
 ];
 let badgeBusy = false;
 function checkBadges(){
@@ -216,12 +216,14 @@ function openShop(){
 /* ---------- small game widgets ---------- */
 function missionsCard(compact){
   const d = ensureDaily(); const box = h("section",{class:"card-s",id:"missions"});
-  box.append(h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"추가 미션"), h("span",{class:"chip"}, "선택")));
-  d.missions.filter(m=>m.id !== "session").forEach(m => { const cur = Math.min(m.n, d.counts[m.ev]||0), ok = d.done.includes(m.id);
+  const optional=d.missions.filter(m=>m.id !== "session"), completed=optional.filter(m=>d.done.includes(m.id)).length;
+  const details=h("details",{class:"mission-details"},h("summary",{},`추가 미션 · 선택 ${completed}/${optional.length}`));
+  optional.forEach(m => { const cur = Math.min(m.n, d.counts[m.ev]||0), ok = d.done.includes(m.id);
     const destination = ({words:"#words", talk:"#talk", repair:"#talk", speakout:"#speak", abroad:"#abroad"})[m.id] || "#learn";
     const go = !ok ? h("button",{class:"mission-go",type:"button","aria-label":missionLabel(m)+" 연습하기",onclick:()=>{ if (destination === "#learn") resumeSessionNext = !!S.pendingSession; location.hash=destination; }},"연습") : "";
-    box.append(h("div",{class:"mrow"+(ok?" done":""),"data-m":m.id}, h("span",{class:"ck","aria-hidden":"true"}, ok?"✓":""), h("span",{class:"mt"}, missionLabel(m) + (m.id === "session" ? "" : " · 선택"), " ", go), h("span",{class:"mv"}, `${cur}/${m.n}`),
+    details.append(h("div",{class:"mrow"+(ok?" done":""),"data-m":m.id}, h("span",{class:"ck","aria-hidden":"true"}, ok?"✓":""), h("span",{class:"mt"}, missionLabel(m) + (m.id === "session" ? "" : " · 선택"), " ", go), h("span",{class:"mv"}, `${cur}/${m.n}`),
       h("span",{class:"bar"}, h("i",{style:`width:${cur/m.n*100}%`})))); });
+  box.append(details);
   const all = d.done.includes("session");
   const chest = h("button",{class:"chest"+(all && !d.chest ? " ready" : ""),type:"button",html:CHEST_SVG,"data-chest":"1"});
   chest.append(h("span",{}, d.chest ? "오늘 상자는 열었어. 내일 새 미션이 와!" : all ? h("b",{},"상자 열기! 체리 10~20개") : "오늘의 학습을 마치면 상자가 열려요 · 추가 미션마다 체리 +5"));
@@ -236,8 +238,8 @@ function weekRace(){
 }
 function raceCard(){
   const {tw, lw} = weekRace(); const mx = Math.max(tw, lw, 1);
-  const msg = !tw && !lw ? "이번 주 첫 XP를 쌓아 보자. 다음 주엔 오늘의 내가 경쟁 상대야!" : tw >= lw ? `지난주의 나보다 +${tw-lw} XP 앞서고 있어!` : `${lw-tw} XP만 더 하면 지난주의 나를 따라잡아!`;
-  return h("section",{class:"card-s race",id:"race"}, h("h2",{class:"sec-h"},"지난주의 나와 대결"), h("p",{class:"ctx",style:"margin-top:-6px"},"월요일부터 오늘 요일까지 비교해요"),
+  const msg = !tw && !lw ? "아직 기록이 없어요. 내 속도로 시작해 보세요." : "XP는 참여 활동을 기록한 보상이며, 영어 실력을 나타내지는 않아요.";
+  return h("section",{class:"card-s race",id:"race"}, h("h2",{class:"sec-h"},"주간 활동 기록"), h("p",{class:"ctx",style:"margin-top:-6px"},"지난주와 이번 주의 같은 요일까지 기록이에요"),
     h("div",{class:"hbar me"}, h("span",{},"이번 주"), h("span",{class:"t"}, h("i",{style:`width:${tw/mx*100}%`})), h("span",{class:"v","data-tw":tw}, tw+" XP")),
     h("div",{class:"hbar past"}, h("span",{},"지난주"), h("span",{class:"t"}, h("i",{style:`width:${lw/mx*100}%`})), h("span",{class:"v","data-lw":lw}, lw+" XP")),
     h("p",{style:"font-weight:700"}, msg));
@@ -277,10 +279,10 @@ function homeMessage(today, g, due, newLeft){
   if (!studied && st > 0 && hr >= 20) return {b:"오늘도 반가워!", t:"시간이 짧아도 괜찮아. 배운 표현 하나만 다시 만나 볼까?", mood:"happy"};
   if (S.freezeNotice && S.freezeNotice.day === k) return {b:"기록을 지켰어!", t:`못 한 날이 ${S.freezeNotice.days}일 있었지만 보호권이 ${S.freezeNotice.streak}일 기록을 지켰어.`, mood:"happy"};
   const stn = studyTimeNow(); if (stn && !studied) return {b:"약속한 시간이야!", t:`${stn}에 하기로 했지? 함께 연습해요!`, mood:"happy"};
-  if (d.done.includes("session") && !d.chest) return {b:"상자가 열렸어!", t:"오늘의 학습을 마쳤어. 아래 상자를 열어 봐!", mood:"happy"};
-  if (left === 1 && studied) return {b:"거의 다 왔어!", t:"남은 미션도 천천히 해 봐요.", mood:"idle"};
+  if (d.done.includes("session") && !d.chest) return {b:"학습을 마쳤어!", t:"학습 보상에서 상자를 열어 볼 수 있어요.", mood:"happy"};
+  if (left === 1 && studied) return {b:"함께 연습했어요!", t:"남은 미션은 선택이에요. 쉬어도 괜찮아요.", mood:"idle"};
   const next = Object.keys(MILESTONES).map(Number).find(n=>n>st);
-  if (st > 0 && next && next - st <= 3 && !studied) return {b:"곧 기록이야!", t:`${next-st}일만 더 하면 ${next}일 연속! 체리 ${MILESTONES[next]}개가 기다려.`, mood:"happy"};
+  if (st > 0 && next && next - st <= 3 && !studied) return {b:"다시 만나 반가워!", t:`${st}일 연속 연습한 기록이 있어요. 오늘도 내 속도로 해요.`, mood:"happy"};
   return null;
 }
 function updateTabBadges(){
@@ -306,7 +308,7 @@ function flushCelebration(){
   if (c.kind === "welcome") { welcomeBack(c.days); return; }
   if (c.kind === "landmark") { landmarkSheet(c.id); return; }
   if (c.kind === "summit") { summitSheet(); return; }
-  if (c.kind === "calm") { openSheet("화 풀렸어!", inner => inner.append(h("section",{class:"celebrate"}, mascot(120,"happy"), h("h1",{class:"title"},"다시 와 줘서 고마워!"), h("p",{class:"muted"},"이제 화 다 풀렸어. 내일도 오면 더 좋아할 거야."), h("button",{class:"primary",onclick:closeSheet},"약속!")))); sfx("ding"); return; }
+  if (c.kind === "calm") { openSheet("다시 만나 반가워요", inner => inner.append(h("section",{class:"celebrate"}, mascot(120,"happy"), h("h1",{class:"title"},"다시 와 줘서 고마워요!"), h("p",{class:"muted"},"쉬어도 괜찮아요. 오늘 할 수 있는 만큼 함께해요."), h("button",{class:"primary",onclick:closeSheet},"계속하기")))); sfx("ding"); return; }
   if (c.kind === "streak") openSheet(`${c.n}일 연속!`, inner => inner.append(h("section",{class:"celebrate"}, mascot(120,"happy"), h("h1",{class:"big"}, `${c.n}일`), h("p",{class:"muted"}, `${c.n}일 동안 하루도 빠짐없이 했어! 체리 ${c.r}개를 줄게.`), h("button",{class:"primary",onclick:closeSheet},"계속 가자!"))));
   else if (c.kind === "badge") { const b = BADGES.find(x=>x.id===c.id); if (b) openSheet("새 배지!", inner => inner.append(h("section",{class:"celebrate"}, h("span",{class:"badge-ic big on",html:BADGE_SVG}), h("h1",{class:"title"}, b.t), h("p",{class:"muted"}, `${b.d} · 체리 +${b.r}`), h("button",{class:"primary",onclick:closeSheet},"좋아!")))); }
   confetti(); sfx("fanfare");

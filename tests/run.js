@@ -12,14 +12,14 @@ const run = (file, args) => new Promise(resolve => { const t0 = Date.now(); let 
 (async () => {
   await new Promise(r => server.listen(0, r)); const base = 'http://localhost:' + server.address().port; const index = path.join(root, 'index.html');
   const suites = [['check-content', [path.join(root, 'content.js')]], ['shell', []], ...['regression', 'ux', 'placement', 'words', 'talk', 'game', 'ladder', 'abroad'].map(n => [n, [index, out]]),
-    ['curriculum', [index]], ['integrated', [index]], ['conversations', [index]], ...['onboarding-levels-qa','conversation-recap-qa','conversation-access-qa','conversation-missions-qa','modal-accessibility','storage-warning-qa'].map(n=>[n,[index]]), ['speakout', [index, out]], ['wordcourse', [index, out]], ['grade', [index, out]], ['cloze', [index, out]], ['climb', [index, out]], ['goals', [index, out]], ['dict', [index, out]], ['pron', [index, out]], ['pwa', [base, out]], ['ios', [base, out]], ['daily-backup', [base]], ['journey', [base]], ['conversation-journey', [base]], ['speech-input', [base]], ['rotation-pilot', [base]], ['perf', ['file://' + index]]];
+    ['curriculum', [index]], ['integrated', [index]], ['conversations', [index]], ...['onboarding-levels-qa','onboarding-quick-start','profile-groups','reward-continuity','conversation-recap-qa','conversation-access-qa','conversation-missions-qa','conversation-input-mode','transfer-review','modal-accessibility','storage-warning-qa','design-flow','home-design','llm-cancel'].map(n=>[n,[index]]), ['feedback-safety', [base]], ['speakout', [index, out]], ['wordcourse', [index, out]], ['grade', [index, out]], ['cloze', [index, out]], ['climb', [index, out]], ['goals', [index, out]], ['dict', [index, out]], ['pron', [index, out]], ['pwa', [base, out]], ['ios', [base, out]], ['daily-backup', [base]], ['journey', [base]], ['conversation-journey', [base]], ['speech-input', [base]], ['rotation-pilot', [base]], ['perf', ['file://' + index]]];
   const only = process.argv.slice(2); let failed = 0;
   for (const [name, args] of suites) { if (only.length && !only.includes(name)) continue;
     const r = await run(name + '.js', args);
     const bad = r.code !== 0 || /FAIL|pageerror|Error:/.test(r.txt) || /"errs":\s*\[\s*"/.test(r.txt);
     if (bad) failed++;
     console.log(`${bad ? 'FAIL' : 'PASS'}  ${name.padEnd(13)} ${(r.ms / 1000).toFixed(1)}s${name === 'perf' ? '  ' + r.txt.trim() : ''}`);
-    if (bad) console.log(r.txt.split('\n').filter(l => /FAIL|rror|errs/.test(l)).slice(0, 12).join('\n'));
+    if (bad) console.log(r.txt.slice(-6000));
   }
   server.close(); console.log(failed ? `\n${failed} suite(s) failed` : '\nall suites passed'); process.exit(failed ? 1 : 0);
 })();

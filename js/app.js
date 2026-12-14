@@ -24,7 +24,7 @@ function route(){
   }, 450);
 }
 window.addEventListener("hashchange", () => {
-  stopDict(); session = null; if (talk) talk.active = false; if (location.hash !== "#talk") recommendedTalkNext = null; route();
+  stopDict(); session = null; if (talk) talk.active = false; if (location.hash !== "#talk") { recommendedTalkNext = null; stopLoadingLLM(); } route();
   if (location.hash !== "#learn" && !document.querySelector(".sheet")) {
     const heading = $("#app h1, #app h2");
     if (heading) { heading.setAttribute("tabindex","-1"); heading.focus({preventScroll:true}); }
@@ -50,14 +50,32 @@ function chooseStartLevel(onChosen){
 }
 function viewOnboarding(app){
   setFocusMode(true);
-  let step = 0; const picked = new Set(S.settings.interests||[]); let goalPick = S.settings.goal || 50;
+  let step = -1; const picked = new Set(S.settings.interests||[]); let goalPick = S.settings.goal || 50;
   const finishOb = (toPlacement) => { killDict(); S.onboarded = true; S.settings.goal = goalPick; S.settings.interests = [...picked]; save(); sfx("tap"); location.hash = toPlacement ? "#placement" : "#home"; route(); };
+  const startConversation = () => {
+    killDict();
+    if (!LEVELS.includes(S.level)) S.level = "A1";
+    S.onboarded = true; save(); sfx("tap");
+    if (location.hash === "#learn") route(); else location.hash = "#learn";
+  };
   const draw = () => {
     app.replaceChildren(); speaker = null;
-    const skip = h("button",{class:"ghost",type:"button",onclick:()=>chooseStartLevel(()=>finishOb(false))},"건너뛰기");
+    const skip = h("button",{class:"ghost",type:"button",onclick:()=>chooseStartLevel(()=>finishOb(false))},step === -1 ? "수준 고르기" : "건너뛰기");
+    if (step === -1) {
+      if (isStandalone()) app.append(h("button",{class:"ghost",type:"button","data-act":"import-start",style:"align-self:center",onclick:importBackup}, isIOS() ? "Safari에서 쓰던 기록 가져오기" : "기록 파일 가져오기"));
+      app.append(h("div",{class:"top"},h("span",{}),skip));
+      const m=mascot(110,"happy"); speaker=m;
+      app.append(h("section",{class:"ob onboarding-welcome"},m,h("h1",{class:"title"},`안녕, 나는 ${MASCOT_NAME}야!`),
+        h("p",{class:"muted"},"상대의 말을 듣고 내 말로 답하며 대화를 시작해요."),
+        h("p",{class:"ctx"},(LEVELS.includes(S.level) ? `선택한 ${S.level} 수준으로 시작해요.` : "입문 수준의 대화부터 시작해요.")+" 수준과 학습 목표는 나중에 설정에서 바꿀 수 있어요."),
+        h("p",{class:"ctx"},"음성은 브라우저의 인식 서비스를 거쳐 외부로 전송될 수 있어요. 직접 입력도 가능해요.")));
+      actionBar(h("button",{class:"primary",type:"button",onclick:startConversation},"바로 대화 시작하기"),
+        h("button",{class:"ghost",type:"button",onclick:()=>{step=0;draw();}},"먼저 맞춤 설정하기")).classList.add("onboarding-actions");
+      return;
+    }
     if (step === 0 && isStandalone()) app.append(h("button",{class:"ghost",type:"button","data-act":"import-start",style:"align-self:center;margin-bottom:8px",onclick:importBackup}, isIOS() ? "Safari에서 쓰던 기록 가져오기" : "기록 파일 가져오기"));
     app.append(h("div",{class:"top"}, h("div",{class:"ob"}, h("div",{class:"dots-step","aria-label":`${step+1}/3 단계`}, ...[0,1,2].map(i=>h("i",{class:i===step?"on":""})))), skip));
-    const ob = h("section",{class:"ob"}); app.append(ob);
+    const ob = h("section",{class:"ob onboarding-setup"}); app.append(ob);
     const next = h("button",{class:"primary"}, step < 2 ? "다음" : "실력 진단 시작하기");
     if (step === 0) {
       const m = mascot(120,"happy"); speaker = m;
@@ -75,7 +93,7 @@ function viewOnboarding(app){
       ob.append(pick);
     } else {
       const m = mascot(110); speaker = m;
-      ob.append(m, h("h1",{class:"title"},"소리랑 마이크를 확인해 볼까?"), h("p",{class:"muted"},"내가 먼저 말해 볼게. 들리면 따라 해 봐!"));
+      ob.append(m, h("h1",{class:"title"},"소리랑 마이크를 확인해 볼까?"), h("p",{class:"muted"},"내가 먼저 말해 볼게. 들리면 따라 해 봐!"),h("p",{class:"ctx"},"음성 입력은 브라우저의 인식 서비스를 사용해요. 제공자에 따라 음성이 외부로 전송될 수 있으며, 직접 입력할 수도 있어요."));
       const hear = h("button",{class:"speak",type:"button",html:ICON.spk+"<span>소리 듣기</span>"}); hear.onclick = () => say("Hi! Nice to meet you.", 1, hear, m);
       ob.append(h("div",{class:"row",style:"justify-content:center"}, hear));
       if (caps.dict) {
@@ -87,7 +105,7 @@ function viewOnboarding(app){
       } else ob.append(h("p",{class:"ctx"},"이 브라우저는 음성 입력을 지원하지 않아 타이핑으로 진행해요. Android Chrome에서는 말로 답할 수 있어요."));
     }
     next.onclick = () => { sfx("tap"); if (step < 2) { step++; draw(); } else finishOb(true); };
-    actionBar(next);
+    actionBar(next).classList.add("onboarding-actions");
   };
   draw();
 }
@@ -113,36 +131,41 @@ function downloadStudyReminder(){
 /* ---------- SETTINGS (bottom sheet) ---------- */
 function openSettings(){
   openSheet("설정", inner => {
+    inner.classList.add("settings-panel");
     const set = (k, v) => { S.settings[k] = v; save(); sfx("tap"); };
     const seg = (label, sub, opts, key, fmt) => { const box = h("div",{class:"seg",role:"group","aria-label":label});
       const draw = () => box.replaceChildren(...opts.map(o => h("button",{type:"button","aria-pressed":String(S.settings[key]===o),onclick:()=>{ set(key,o); draw(); if (key==="rate") say("Nice to meet you.",1); }}, fmt(o))));
       draw(); return h("div",{style:"display:flex;flex-direction:column;gap:8px"}, h("div",{class:"lab"}, h("b",{}, label), sub ? h("small",{class:"ctx"}, sub) : ""), box); };
     const sw = (key, label, sub) => { const id = "set-"+key; const cb = h("input",{type:"checkbox",class:"switch",id,role:"switch"}); cb.checked = !!S.settings[key]; cb.onchange = () => set(key, cb.checked);
       return h("label",{class:"setrow",for:id}, h("span",{class:"lab"}, h("b",{}, label), sub ? h("small",{}, sub) : ""), cb); };
-    inner.append(h("div",{class:"lab"}, h("b",{},"시작 수준"), h("small",{class:"ctx"},"해당 수준의 코스부터 시작해요")),
+    const learning = h("section",{class:"settings-group","aria-label":"학습 설정"}, h("h3",{class:"settings-heading"},"학습 설정"));
+    const audio = h("section",{class:"settings-group","aria-label":"소리와 입력"}, h("h3",{class:"settings-heading"},"소리와 입력"));
+    const storage = h("section",{class:"settings-group","aria-label":"기록과 저장"}, h("h3",{class:"settings-heading"},"기록과 저장"));
+    inner.append(learning, audio, storage);
+    learning.append(h("div",{class:"lab"}, h("b",{},"시작 수준"), h("small",{class:"ctx"},"해당 수준의 코스부터 시작해요")),
       h("div",{class:"seg",role:"group","aria-label":"시작 수준"}, ...LEVELS.map(level =>
         h("button",{type:"button","aria-pressed":String(myLevel()===level),onclick:()=>{ S.level=level; save(); closeSheet(); route(); }},level))));
-    inner.append(seg("하루 목표", "XP 활동 보상 목표예요. 기본 학습 완료와는 별도예요.", [10,30,50,100], "goal", o=>o+" XP"));
-    inner.append(seg("보통 언제 공부할래?", "그 시간에 앱을 열면 앵두가 알려 줘요 (앱 밖 알림은 없어요)", Object.keys(STUDY_TIMES), "studyTime", o=>STUDY_TIMES[o]));
-    inner.append(h("button",{class:"ghost",type:"button",onclick:downloadStudyReminder},"매일 공부할 캘린더 일정 파일 받기"));
-    inner.append(seg("하루 새 단어", "단어 코스에서 하루에 만나는 새 단어 수", [5,10,15], "wordsPerDay", o=>o+"개"));
-    inner.append(sw("sound","효과음","정답·오답·축하 소리"));
-    if (navigator.vibrate) inner.append(sw("haptic","진동","정답·오답 때 짧게 떨림"));
-    if (caps.dict) inner.append(sw("handsfree","핸즈프리 대화","AI가 말을 마치면 자동으로 듣기 시작 (일부 기기에선 동작하지 않아요)"));
-    inner.append(sw("showKo","번역 먼저 보기","AI 대화에서 한국어 번역을 펼쳐 둬요"));
-    inner.append(seg("원어민 말하기 속도", "", [0.8,1,1.2], "rate", o=>o===1?"보통":o<1?"천천히":"빠르게"));
+    learning.append(seg("하루 목표", "XP 목표이며 일부 기존 연습의 분량에도 반영돼요. 기본 대화 완료와는 별도예요.", [10,30,50,100], "goal", o=>o+" XP"));
+    learning.append(seg("보통 언제 공부할래?", "그 시간에 앱을 열면 앵두가 알려 줘요 (앱 밖 알림은 없어요)", Object.keys(STUDY_TIMES), "studyTime", o=>STUDY_TIMES[o]));
+    learning.append(h("button",{class:"ghost",type:"button",onclick:downloadStudyReminder},"매일 공부할 캘린더 일정 파일 받기"));
+    learning.append(seg("하루 새 단어", "단어 코스에서 하루에 만나는 새 단어 수", [5,10,15], "wordsPerDay", o=>o+"개"));
+    audio.append(sw("sound","효과음","정답·오답·축하 소리"));
+    if (navigator.vibrate) audio.append(sw("haptic","진동","정답·오답 때 짧게 떨림"));
+    if (caps.dict) audio.append(sw("handsfree","핸즈프리 대화","AI가 말을 마치면 자동으로 듣기 시작 (일부 기기에선 동작하지 않아요)"));
+    audio.append(sw("showKo","번역 먼저 보기","AI 대화에서 한국어 번역을 펼쳐 둬요"));
+    audio.append(seg("원어민 말하기 속도", "", [0.8,1,1.2], "rate", o=>o===1?"보통":o<1?"천천히":"빠르게"));
     if (hasClips() && "serviceWorker" in navigator && location.protocol.startsWith("http")) {
       const dl = h("button",{class:"ghost",type:"button","data-act":"save-audio"}, S.audioSaved ? "다시 받기" : `받기 (약 ${typeof AUDIO_MB !== "undefined" ? AUDIO_MB : "?"}MB)`);
       dl.onclick = async () => { dl.disabled = true; const r = await saveClipsOffline((n, t) => { dl.textContent = `받는 중 ${Math.round(n/t*100)}%`; });
         S.audioSaved = !r.fail; save(); dl.disabled = false; dl.textContent = r.fail ? `${r.fail}개 실패 · 다시 받기` : "저장 완료"; toast(r.fail ? "인터넷 연결을 확인하고 다시 받아 주세요" : "원어민 음성을 이 기기에 저장했어요"); };
-      inner.append(h("div",{class:"setrow"}, h("span",{class:"lab"}, h("b",{},"원어민 음성 오프라인 저장"), h("small",{}, "들은 음성은 자동으로 저장돼요. 비행기 모드에서도 다 들으려면 한 번에 받아 두세요 (와이파이 추천)")), dl)); }
+      storage.append(h("div",{class:"setrow"}, h("span",{class:"lab"}, h("b",{},"원어민 음성 오프라인 저장"), h("small",{}, "들은 음성은 자동으로 저장돼요. 비행기 모드에서도 다 들으려면 한 번에 받아 두세요 (와이파이 추천)")), dl)); }
     const exp = h("button",{class:"ghost",type:"button",onclick:exportBackup},"기록 내보내기");
     const imp = h("button",{class:"ghost",type:"button",onclick:importBackup},"기록 가져오기");
-    inner.append(h("div",{style:"display:flex;flex-direction:column;gap:8px"}, h("div",{class:"lab"}, h("b",{},"학습 기록 백업"), h("small",{class:"ctx"}, (isIOS() ? "Safari와 홈 화면 앱의 기록은 따로 저장돼요. 파일로 옮길 수 있어요. " : "기록은 이 기기에 저장돼요. 파일로 옮길 수 있어요. ")+"백업 파일은 암호화되지 않으므로 보관과 공유에 주의해 주세요.")), h("div",{class:"row"}, exp, imp)));
+    storage.append(h("div",{style:"display:flex;flex-direction:column;gap:8px"}, h("div",{class:"lab"}, h("b",{},"학습 기록 백업"), h("small",{class:"ctx"}, (isIOS() ? "Safari와 홈 화면 앱의 기록은 따로 저장돼요. 파일로 옮길 수 있어요. " : "기록은 이 기기에 저장돼요. 파일로 옮길 수 있어요. ")+"백업 파일은 암호화되지 않으므로 보관과 공유에 주의해 주세요.")), h("div",{class:"row"}, exp, imp)));
     if ("setAppBadge" in navigator) { const cb = h("input",{type:"checkbox",class:"switch",id:"set-badge",role:"switch"}); cb.checked = !!S.settings.badge;
       cb.onchange = async () => { if (cb.checked && "Notification" in window && Notification.permission === "default") { try { await Notification.requestPermission(); } catch(e) {} }
         S.settings.badge = cb.checked; save(); updateAppBadge(); sfx("tap"); };
-      inner.append(h("label",{class:"setrow",for:"set-badge"}, h("span",{class:"lab"}, h("b",{},"아이콘에 복습 수 표시"), h("small",{}, isIOS() ? "홈 화면 앱 아이콘에 숫자가 떠요 (알림 권한 필요, 알림은 보내지 않아요)" : "홈 화면 앱 아이콘에 오늘 복습할 개수를 표시해요")), cb)); }
+      storage.append(h("label",{class:"setrow",for:"set-badge"}, h("span",{class:"lab"}, h("b",{},"아이콘에 복습 수 표시"), h("small",{}, isIOS() ? "홈 화면 앱 아이콘에 숫자가 떠요 (알림 권한 필요, 알림은 보내지 않아요)" : "홈 화면 앱 아이콘에 오늘 복습할 개수를 표시해요")), cb)); }
   });
 }
 

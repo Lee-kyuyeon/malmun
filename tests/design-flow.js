@@ -1,0 +1,41 @@
+const {chromium,devices}=require('playwright');
+const assert=require('assert');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  const ctx=await browser.newContext({...devices['Pixel 7'],viewport:{width:320,height:700}});
+  await ctx.addInitScript(()=>localStorage.setItem('malmun.v1',JSON.stringify({v:6,onboarded:true,level:'A1'})));
+  const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('file://'+process.argv[2]);
+  await p.evaluate(()=>{S.focusUnit='A1·카페·식당';session=buildConversationSession();rememberSession(1);ensureDaily().done.push('session');const app=document.querySelector('#app');app.replaceChildren();viewHome(app);});
+  const home=await p.locator('.daily-plan').innerText();
+  assert(home.includes('이어 할 학습') && home.includes('오늘 기본 학습은 마쳤어요. 시작한 학습을 이어가요.'));
+  assert(home.includes('2/3부터 이어하기'));
+  assert(!home.includes('이번 학습을 마쳤어요. 아래 XP 목표는 별도예요.'));
+  const mission=p.locator('#missions details');assert.equal(await mission.getAttribute('open'),null);
+  assert((await mission.locator('summary').innerText()).includes('선택 0/2'));
+  await mission.locator('summary').click();assert.equal(await mission.locator('.mrow').count(),2);
+  assert.equal(await p.locator('#missions .chest').isVisible(),true,'reward remains accessible');
+  await p.evaluate(()=>{S.pendingSession=null;S.focusUnit=null;S.rotation.A1='A1·카페·식당';S.conversationReviews=[{text:'thank you',unit:'A1·카페·식당',due:Date.now()-1000},{text:'kept',unit:'A1·쇼핑',due:Date.now()+50000}];const app=document.querySelector('#app');app.replaceChildren();viewHome(app);});
+  assert(await p.getByText('지난 대화의 표현을 이번 장면에서 다시 만날 수 있어요.').isVisible());
+  assert.equal(await p.evaluate(()=>conversationNextUnit(buildCurriculum()).id),'A1·여행');
+  await p.getByRole('button',{name:'다음에 다시 만나기'}).click();
+  assert.equal(await p.getByText('지난 대화의 표현을 이번 장면에서 다시 만날 수 있어요.').count(),0);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'daily-plan-title','postponing should preserve a useful focus target');
+  assert.equal(await p.evaluate(()=>S.conversationReviews.length),2,'postponing preserves other review records');
+  assert(await p.evaluate(()=>S.conversationReviews[0].due>Date.now()));
+  await p.locator('.toast').waitFor({state:'detached'});
+  await p.evaluate(()=>{S.badges.first=dayKey();S.focusUnit='A1·카페·식당';session=buildConversationSession();session.i=session.steps.length;session.integrated.listen=[{heard:true},{heard:false},{heard:true}];session.integrated.speak=[{turn:0,mode:'voice'},{turn:1,mode:'text'},{turn:2,mode:'voice'},{turn:'ai',mode:'voice'}];conversationTranscript.set(session,[{question:'Hi',answer:'A coffee, please.'}]);renderRecap();});
+  const recap=await p.locator('#integrated-result').innerText();
+  assert(recap.includes('음성 답변 · 2/3회') && recap.includes('직접 입력 · 1회') && recap.includes('AI 후속 답변 · 1회 (별도)'));
+  assert(recap.includes('입력한 답은 말하기 미완료') && recap.includes('정확도를 판정하지 않았어요'));
+  await p.getByText('이번에 확인한 내 답').click();
+  assert(await p.getByText('A coffee, please.').isVisible());
+  assert.equal(await p.evaluate(()=>JSON.stringify(S).includes('A coffee, please.')),false,'answers should remain in session memory only');
+  assert(await p.getByRole('button',{name:/홈으로/}).isVisible());
+  await p.evaluate(()=>{S.pending=[{kind:'calm'}];flushCelebration();});
+  assert((await p.locator('.sheet').innerText()).includes('쉬어도 괜찮아요'));
+  assert(!(await p.locator('.sheet').innerText()).includes('화 다 풀렸어'));
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.deepStrictEqual(errors,[]);await ctx.close();console.log('design flow PASS');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

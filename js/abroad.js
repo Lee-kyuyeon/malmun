@@ -23,8 +23,8 @@ const epUnlocked = i => i === 0 || LEVELS.indexOf(EPISODES[i].lvl) <= LEVELS.ind
 function practiceSwitch(cur){
   const go = mode => { if (mode === cur) return; S.practiceMode = mode; save(); sfx("tap"); location.hash = mode === "talk" ? "#talk" : "#abroad"; };
   return h("div",{class:"seg2 practice-seg",role:"group","aria-label":"연습 고르기"},
-    h("button",{type:"button","aria-pressed":String(cur==="listen"),"data-mode":"listen",onclick:()=>go("listen")}, "🎧 듣기 · 해외살이"),
-    h("button",{type:"button","aria-pressed":String(cur==="talk"),"data-mode":"talk",onclick:()=>go("talk")}, "💬 말하기 · AI 상황극"));
+    h("button",{type:"button","aria-pressed":String(cur==="listen"),"data-mode":"listen",onclick:()=>go("listen")}, "듣기 · 해외살이"),
+    h("button",{type:"button","aria-pressed":String(cur==="talk"),"data-mode":"talk",onclick:()=>go("talk")}, "말하기 · AI 상황극"));
 }
 function viewPractice(app){
   const talkMode = S.practiceMode === "talk";

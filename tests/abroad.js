@@ -48,7 +48,7 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
     ok('clip_second_voice', r.alt, r);
     const ctas = await p.$$eval('.cta', c => c.map(x => x.innerText.split(String.fromCharCode(10))[0]));
     ok('home_unified_learning', (await p.locator('.daily-plan .cta').innerText()).includes('듣고, 필요한 표현을 확인하고, 답해요'), ctas);
-    await p.click('nav.tabs a[data-tab="explore"]'); await p.click('details summary:has-text("학습 자료와 목표 관리")'); await p.click('[data-explore="listen"]'); await p.waitForTimeout(400);
+    await p.click('nav.tabs a[data-tab="explore"]'); await p.click('[data-explore="listen"]'); await p.waitForTimeout(400);
     ok('practice_tab_opens_listening', await p.evaluate(() => location.hash === '#abroad' && !!document.querySelector('.practice-seg [data-mode="listen"][aria-pressed="true"]') && document.querySelector('nav.tabs a[data-tab="explore"]').getAttribute('aria-current') === 'page'));
     await p.click('.practice-seg [data-mode="talk"]'); await p.waitForTimeout(400);
     ok('practice_switch_to_talk', await p.evaluate(() => location.hash === '#talk' && !!document.querySelector('.scen')));
@@ -60,6 +60,15 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
 
   // 2) episode list: A1 learner sees the first episode open and A2+ ones locked
   { const { p, ctx } = await open({ level: 'A1' }, '#abroad');
+    const originalViewport = p.viewportSize();
+    await p.setViewportSize({ width: 320, height: 700 });
+    const ticket = await p.evaluate(() => {
+      const destination = document.querySelector('.pass-row>div:last-child').getBoundingClientRect();
+      const stub = document.querySelector('.pass-stub').getBoundingClientRect();
+      return { destinationRight: destination.right, stubLeft: stub.left, scrollWidth: document.documentElement.scrollWidth, width: innerWidth };
+    });
+    ok('narrow_ticket_destination_visible', ticket.destinationRight <= ticket.stubLeft && ticket.scrollWidth === ticket.width, ticket);
+    await p.setViewportSize(originalViewport);
     const st = await p.$$eval('[data-ep]', bs => bs.map(x => [x.dataset.ep, x.disabled]));
     ok('ep_list', st.length === 9 && st[0][1] === false && st.find(x => x[0] === 'beginner-a1')[1] === false && st.find(x => x[0] === 'neighbor')[1] === true, st);
     await p.screenshot({ path: out + '/ab-list.png' });

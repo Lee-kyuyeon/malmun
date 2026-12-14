@@ -10,7 +10,7 @@ const base = process.argv[2];
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(base);
-    await page.getByRole('button', { name:'건너뛰기' }).click();
+    await page.getByRole('button', { name:'수준 고르기' }).click();
     await page.getByRole('button', { name:'입문 · 짧은 인사부터' }).click();
     assert.equal(await page.evaluate(() => S.level), 'A1');
     assert((await page.locator('.daily-plan').innerText()).includes('상대의 말을 듣고 내 이야기를 나눠요'));
@@ -21,7 +21,9 @@ const base = process.argv[2];
     await page.locator('nav a[data-tab="explore"]').focus();
     await page.keyboard.press('Enter');
     await page.locator('[data-explore="integrated"]').waitFor();
-    await page.locator('details summary:has-text("학습 자료와 목표 관리")').click();
+    assert(await page.getByRole('heading',{name:'학습 둘러보기'}).isVisible());
+    assert.equal(await page.locator('[data-explore]').count(),5, 'all four resources and the secondary start remain available');
+    assert.equal(await page.locator('[data-explore]').last().getAttribute('data-explore'),'integrated', 'the main learning start follows the resource list');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'explore fits a narrow screen');
     for (const [selector, hash] of [['course','#course'],['listen','#abroad'],['talk','#talk']]) {
       await page.locator(`[data-explore="${selector}"]`).click();
@@ -29,7 +31,6 @@ const base = process.argv[2];
       assert.equal(await page.locator('nav a[data-tab="explore"]').getAttribute('aria-current'), 'page');
       await page.locator('nav a[data-tab="home"]').click();
       await page.locator('nav a[data-tab="explore"]').click();
-      await page.locator('details summary:has-text("학습 자료와 목표 관리")').click();
     }
     await page.locator('[data-explore="words"]').click();
     await page.waitForFunction(()=>location.hash==='#deck');
@@ -60,7 +61,7 @@ const base = process.argv[2];
     assert.equal(await page.evaluate(() => session.steps.filter(step=>step.type === 'conversation').length), 3);
 
     const start = await page.evaluate(() => ({ step:session.steps[0].id, count:session.steps.length }));
-    if(await page.locator('#conversation-transcript').isHidden())await page.getByRole('button',{name:'영어 보기'}).click();
+    if(await page.locator('#conversation-transcript').isHidden()){await page.getByText('도움 받기 · 선택').click();await page.getByRole('button',{name:'영어 보기'}).click();}
     await page.locator('textarea[aria-label="직접 답하기"]').fill('That sounds good.');
     await page.getByRole('button',{name:'답 확인하기'}).click();
     await page.getByRole('button',{name:'다음 대화'}).click();

@@ -1,0 +1,83 @@
+/* Browsing, expression library and profile share the same calm sky-blue language. */
+.section-page{display:flex;flex-direction:column;gap:16px;min-width:0}
+.section-page > .title,.section-page .deck-heading > .title{font-weight:800;letter-spacing:-.035em}
+.section-page > .muted,.section-page > .lead{line-height:1.6;word-break:keep-all}
+.section-page .sec-h{font-weight:750;letter-spacing:-.025em}
+
+/* A short, scannable list is easier to use repeatedly than a grid of cards. */
+.explore-resources{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column}
+.explore-resources li{margin:0;padding:0}
+.explore-resource{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:82px;padding:15px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.explore-resources li:first-child .explore-resource{border-top:1px solid var(--line)}
+.explore-resource > span:first-child{min-width:0}
+.explore-resource b{display:block;font-size:16px;line-height:1.4;letter-spacing:-.025em}
+.explore-resource small{display:block;margin-top:4px;line-height:1.45;word-break:keep-all}
+.resource-arrow{color:var(--mint-d);font-size:20px;flex:none}
+.explore-start{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:48px;color:var(--mint-d);font-weight:750;text-decoration:none}
+
+/* Course rows remain actionable at any content length and keep true progress. */
+.section-course .top{gap:12px;align-items:flex-start}
+.section-course .lvl-badge{flex:none}
+.section-course .lvl-sec{display:flex;flex-direction:column;gap:0}
+.section-course .lvl-h{padding:8px 0 10px}
+.section-course .pu{margin:0;padding:14px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none;min-height:76px}
+.section-course .pu:active:not(:disabled){transform:none;background:var(--sunk);box-shadow:none}
+.section-course .pu .tg{font-weight:750;line-height:1.35}
+.section-course .pu .unit-purpose{line-height:1.5;word-break:keep-all}
+.section-course .pu .sb{line-height:1.5}
+.section-course .pu .st{background:var(--sunk);border-radius:12px;color:var(--mint-d)}
+
+/* Profile sections are a compact list; only the expanded content adds height. */
+.section-me{gap:0}
+.section-me > .title{margin-bottom:16px}
+.section-me .greet{align-items:center;margin:0 0 22px}
+.section-me .greet .bubble{margin-bottom:0;line-height:1.55}
+.section-me .greet .bubble b{font-weight:750;font-size:17px}
+.section-me .profile-group{display:block;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding:0!important}
+.section-me .profile-group:first-of-type{border-top:1px solid var(--line)}
+.section-me .profile-group > summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px!important;padding:14px 2px!important;font-weight:750;line-height:1.4;list-style:none}
+.section-me .profile-group > summary::-webkit-details-marker{display:none}
+.section-me .profile-group > summary::after{content:"+";color:var(--mint-d);font-size:22px;font-weight:400;line-height:1;flex:none}
+.section-me .profile-group[open] > summary::after{content:"−"}
+.section-me .profile-group > .ctx{line-height:1.55;margin-bottom:10px}
+.section-me .profile-group > .card-s{margin-top:12px;padding:14px 0 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+.section-me .profile-group > .cta{margin-top:12px}
+.section-me .profile-group .statgrid{margin-top:12px}
+.section-me .profile-group[open]{padding-bottom:14px!important}
+.section-me > .menu{margin:12px 0}
+.section-me .menu button{min-height:56px}
+.section-me .hbar .v{font-variant-numeric:tabular-nums}
+
+/* Expression rows read as a library rather than hundreds of separate tiles. */
+.section-deck .deck-heading{gap:4px}
+.section-deck .deck-body{gap:14px;min-width:0}
+.section-deck .deck-body > .title{font-size:23px;line-height:1.3}
+.section-deck .deck-body > .lead{line-height:1.6;word-break:keep-all}
+.section-deck .filters{gap:6px}
+.section-deck .filters button{min-height:44px}
+.section-deck .cards{gap:0}
+.section-deck .deck-card{width:100%;min-height:68px;padding:15px 2px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;text-align:left;box-shadow:none}
+.section-deck .deck-card:active{background:var(--sunk);transform:none;box-shadow:none}
+.section-deck .deck-card .en,.section-deck .deck-card .ko{overflow-wrap:anywhere}
+.section-deck .deck-card .en{font-weight:700;line-height:1.45}
+.section-deck .deck-card .ko{margin-top:4px;line-height:1.45}
+.section-deck .deck-card .m{margin-top:7px}
+.section-deck #vocab-course{padding:18px;border-radius:18px}
+.section-science .prin article{border-color:var(--line)}
+/* Keep both airport codes visible beside the stamp on narrow phones. */
+.pass-row > div{min-width:0}
+@media(max-width:380px){
+  .pass{grid-template-columns:minmax(0,1fr) auto}
+  .pass-main{padding:14px 10px;gap:10px}
+  .pass-row{gap:6px}
+  .pass-row b{font-size:28px}
+  .pass-plane{min-width:18px;font-size:16px}
+  .pass-stub{padding:8px}
+  .pass-stub .stamp-ring{width:64px;height:64px}
+}
+@media(max-width:340px){
+  .section-page{gap:14px}
+  .section-me .greet .bubble{font-size:14px}
+  .section-deck #vocab-course{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){.section-page .pu,.section-page .deck-card{transition:none}}
