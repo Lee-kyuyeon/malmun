@@ -12,7 +12,7 @@ const assert=require('assert');
    const initial=JSON.parse(localStorage.getItem('malmun.v1'));window.__bootCheckpoint=initial.pendingSession&&{i:initial.pendingSession.i,length:initial.pendingSession.steps?.length,episode:initial.pendingSession.unifiedEpisode};
   });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('file://'+process.argv[2]);
+  const target=process.argv[2];await page.goto(/^https?:\/\//.test(target)?target:'file://'+target);
   const coverage=await page.evaluate(()=>({units:Object.keys(CONVERSATIONS).length,episodes:EPISODES.length,
     scenes:EPISODES.reduce((n,e)=>n+e.scenes.length,0),missing:EPISODES.filter(e=>!unifiedEpisodeLesson(e.id)).map(e=>e.id),
     mapping:[unifiedUnitAudio({id:'A1·카페·식당',turn:1})?.lines[0].en,unifiedUnitAudio({id:'A1·카페·식당',turn:2})?.lines[0].en,unifiedUnitAudio({id:'A1·스몰토크',turn:1})?.lines[0].en]}));

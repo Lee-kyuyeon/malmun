@@ -103,8 +103,12 @@ const assert = require('assert');
     const narrow=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth}));
     assert.equal(narrow.scrollWidth,narrow.width,'the panel must not overflow a narrow viewport');
     await voiceField.fill('Temporary typed answer');
-    await page.evaluate(()=>{location.hash='#explore';});
-    await page.waitForFunction(()=>location.hash==='#explore');
+    // Hash assignment changes location synchronously, but the app's router
+    // runs on the later hashchange event. Wait for that handler before the
+    // test installs another panel, otherwise it can replace the new DOM.
+    await page.evaluate(()=>new Promise(resolve=>{
+      window.addEventListener('hashchange',resolve,{once:true});location.hash='#explore';
+    }));
     assert.equal(await page.evaluate(()=>String(localStorage.getItem('malmun.v1')).includes('Temporary typed answer')),false,'navigation must not persist the answer');
     await page.evaluate(()=>{
       window.__challengeHushCount=0;hush=()=>{window.__challengeHushCount++;};
@@ -138,14 +142,22 @@ const assert = require('assert');
     assert.equal(await page.locator('.task-challenge').count(),1,'a C1 recap must offer the optional extension');
     assert.equal(await page.locator('.task-challenge').getAttribute('open'),null,'the extension must remain optional');
     assert((await page.locator('#integrated-result').innerText()).includes('직접 입력 · 3회'),'typed turns must remain distinct from speaking');
+    async function returnHome(){
+      // The app has already registered its hashchange handler, so this flag
+      // becomes true only after its synchronous home route has completed.
+      await page.evaluate(()=>{window.__challengeHomeRouted=false;window.addEventListener('hashchange',()=>{window.__challengeHomeRouted=true;},{once:true});});
+      await page.getByRole('button',{name:/홈으로/}).click();
+      await page.waitForFunction(()=>location.hash==='#home' && window.__challengeHomeRouted && !!document.querySelector('.daily-plan'));
+    }
     await page.evaluate(()=>closeSheet());
-    await page.getByRole('button',{name:/홈으로/}).click();
-    await page.waitForFunction(()=>location.hash==='#home');
+    await returnHome();
     await completeConversation('A1·카페·식당');
     assert.equal(await page.locator('.task-challenge').count(),0,'A1 recaps must not show C1-only extension tasks');
     await page.evaluate(()=>closeSheet());
+    // The synthetic second session remains at #home already; its completion
+    // cannot fire hashchange, so assert the rendered home directly.
     await page.getByRole('button',{name:/홈으로/}).click();
-    await page.waitForFunction(()=>location.hash==='#home');
+    await page.waitForFunction(()=>location.hash==='#home' && !!document.querySelector('.daily-plan'));
     assert.equal(await page.evaluate(()=>String(localStorage.getItem('malmun.v1')).includes('A private practice response.')),false);
     assert.deepStrictEqual(errors,[]);
     console.log('task challenges PASS');
