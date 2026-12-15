@@ -1,7 +1,9 @@
 /* 대화 연습: 앵두의 하늘색 화면에서 듣기와 답하기를 한 흐름으로 이어준다. */
 .conversation-task{gap:12px;min-width:0}
 .conversation-task .step-purpose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:17px}
-.conversation-task .step-purpose span{font-size:15px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+.conversation-task .step-purpose span{font-size:15px;font-weight:750;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.conversation-task .ctx{word-break:keep-all;overflow-wrap:anywhere}
+#integrated-result .sec-h{word-break:keep-all;overflow-wrap:anywhere}
 .conversation-task .step-purpose b{color:var(--mint-d);font-size:12px;white-space:nowrap;padding:3px 0}
 .conversation-task .step-purpose small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.5}
 .conversation-task .greet{align-items:center;gap:10px}
@@ -30,6 +32,8 @@
 .conversation-task #conversation-input-help{margin:0;color:var(--muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 .conversation-task>.card-s:not([hidden]){scroll-margin-bottom:170px}
 .conversation-task .conversation-review{scroll-margin-top:16px;scroll-margin-bottom:170px;overflow-wrap:anywhere}
+.immersive-word-card [role="region"] .row{scroll-margin-bottom:170px}
+.episode-branch-choices{scroll-margin-bottom:170px}
 .conversation-task .conversation-review:focus-visible{outline:2px solid var(--mint-d);outline-offset:3px}
 .conversation-task .correction-review{padding:14px;border-radius:14px}
 .conversation-task .correction-review summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}

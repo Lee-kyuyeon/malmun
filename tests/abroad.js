@@ -5,7 +5,7 @@ const file = 'file://' + process.argv[2], out = process.argv[3], root = path.dir
 const R = {}; const errs = []; let b;
 const ok = (name, cond, extra) => { R[name] = cond ? 'PASS' : 'FAIL ' + JSON.stringify(extra ?? ''); };
 
-async function open(state, hash = '') {
+async function open(state, hash = '', {unified = false} = {}) {
   const ctx = await b.newContext({ ...devices['Pixel 7'] });
   await ctx.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('malmun.v1', JSON.stringify(s)); sessionStorage.setItem('seeded', '1'); } }, { onboarded: true, ...state });
   const p = await ctx.newPage();
@@ -15,7 +15,9 @@ async function open(state, hash = '') {
   await p.clock.install({ time: new Date(2026, 10, 18, 12, 0, 0) }); await p.clock.resume();
   await p.goto(file + hash); await p.waitForTimeout(600);
   /* playback is not under test here: make every line finish at once */
-  await p.evaluate(() => { window.say = async () => true; });
+  // Explicitly exercise the retained legacy fallback unless this case opts in
+  // to the unified renderer. The app normally uses the unified renderer.
+  await p.evaluate(unified => { window.say = async () => true; if (!unified) window.startUnifiedEpisode = undefined; }, unified);
   return { p, ctx };
 }
 // plays one scene: optional wrong pick first, optional help presses, then the right answer
@@ -55,7 +57,7 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
     await p.click('nav.tabs a[data-tab="home"]'); await p.waitForTimeout(300); await p.evaluate(() => { location.hash = '#practice'; }); await p.waitForTimeout(400);
     ok('practice_tab_remembers_mode', await p.evaluate(() => location.hash === '#talk'));
     await p.evaluate(() => { location.hash = '#me'; }); await p.waitForTimeout(500);
-    ok('me_device_chips', (await p.textContent('[data-note="device"]')).includes('원어민 녹음 음성'));
+    ok('me_device_chips', (await p.textContent('[data-note="device"]')).includes('미리 생성한 합성 음성'));
     await ctx.close(); }
 
   // 2) episode list: A1 learner sees the first episode open and A2+ ones locked
@@ -102,7 +104,7 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
     await p.waitForTimeout(300);
     const ear = await p.evaluate(() => S.ear), clean = N - 5 + 1, want = '0010' + '0' + '1'.repeat(N - 5);
     ok('episode_end_stats', ear.eps.arrive.best === clean && ear.clean === clean && ear.scenes === N && ear.firstListens.join('') === want, { ear, want });
-    ok('episode_end_screen', (await p.textContent('.celebrate')).includes(`${clean}장면`) && (await p.$$('.card-s .sub-line')).length === lines);
+    ok('episode_end_screen', (await p.textContent('.celebrate')).includes(`${clean}개를 도움 없이`) && (await p.$$('.card-s .sub-line')).length === lines);
     await p.screenshot({ path: out + '/ab-end.png', fullPage: true });
     // 4) replaying improves the episode best without changing first-listen results
     await p.waitForTimeout(700); await p.evaluate(() => closeSheet()); /* a badge popup (e.g. early bird before 7am) can cover the end screen */
@@ -154,6 +156,79 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
     await p.getByRole('button', { name: 'AI 상황극에서 더 말하기' }).click();
     await p.locator('.scen button').first().waitFor();
     ok('cafe_recap_to_talk', (await p.locator('.scen button').first().innerText()).includes('카페에서 주문하기'));
+    await ctx.close(); }
+
+  // The public episode entry now uses the same conversation renderer as the
+  // unit path. Legacy listening records remain untouched by this new task.
+  { const prior={clean:2,scenes:3,eps:{arrive:{best:2,plays:1,t:12}},firstListens:[1,0,1],seen:{'arrive:0':true}};
+    const {p,ctx}=await open({level:'A1',ear:prior},'#abroad',{unified:true});
+    await p.click('[data-ep="beginner-a1"]');
+    await p.waitForSelector('.conversation-task textarea[aria-label="직접 답하기"]');
+    ok('episode_uses_unified_session',await p.evaluate(()=>session?.unifiedEpisode==='beginner-a1' && session.steps.length===3));
+    ok('unified_first_scene_hidden_transcript',await p.evaluate(()=>document.querySelector('#conversation-transcript')?.hidden===true));
+    await p.locator('.conversation-help > summary').click();
+    await p.locator('.scene-understanding > summary').click();
+    const right=await p.evaluate(()=>EPISODES.find(e=>e.id==='beginner-a1').scenes[0].opts.find(x=>x[1]===true)[0]);
+    await p.locator('.scene-understanding').getByRole('button',{name:right,exact:true}).click();
+    ok('listening_check_is_optional_and_not_skill_score',(await p.locator('.scene-understanding').innerText()).includes('듣기 능력 점수는 아니에요'));
+    await p.screenshot({path:out+'/ab-unified-help.png'});
+    for(let turn=0;turn<3;turn++){
+      await p.waitForFunction(()=>document.querySelector('.conversation-task [role="status"]')?.textContent.includes('들은 내용에 답해 보세요.'));
+      const answer=await p.evaluate(i=>IMMERSIVE_ABROAD_REPLIES['beginner-a1'][i].answer,turn);
+      await p.locator('textarea[aria-label="직접 답하기"]').fill(answer);
+      await p.getByRole('button',{name:'내 답 확인하기'}).click();
+      await p.getByRole('button',{name:turn===2?'대화 마치기':'다음 대화',exact:true}).click();
+    }
+    await p.locator('.recap-title').waitFor();
+    const state=await p.evaluate(()=>({ear:S.ear,completion:S.unifiedEpisodeProgress?.['beginner-a1'],history:S.integratedHistory[0]}));
+    ok('unified_episode_preserves_past_quiz',JSON.stringify(state.ear)===JSON.stringify(prior),state.ear);
+    ok('unified_episode_completion',state.completion?.plays===1,state.completion);
+    ok('unified_listen_and_input_recorded_separately',state.history?.listen.length===3 && state.history.listen.every(x=>x.heard) && state.history.speak.length===3 && state.history.speak.every(x=>x.mode==='text'),state.history);
+    ok('unified_text_is_not_speech',(await p.locator('#integrated-result').innerText()).includes('입력한 답은 말하기 미완료'));
+    await p.screenshot({path:out+'/ab-unified-end.png',fullPage:true});
+    await ctx.close(); }
+
+  // A failed recording should expose its transcript and never count as heard.
+  { const {p,ctx}=await open({level:'A1'},'#abroad',{unified:true});
+    await p.evaluate(()=>{window.say=async()=>false;});await p.click('[data-ep="beginner-a1"]');
+    await p.waitForFunction(()=>document.querySelector('#conversation-transcript') && !document.querySelector('#conversation-transcript').hidden);
+    await p.locator('textarea[aria-label="직접 답하기"]').fill('Iced, please.');
+    await p.getByRole('button',{name:'내 답 확인하기'}).click();await p.getByRole('button',{name:'다음 대화',exact:true}).click();
+    ok('unified_failed_audio_not_heard',await p.evaluate(()=>session.integrated.listen[0].heard===false && session.integrated.listen[0].shown===true));
+    await ctx.close(); }
+
+  // An interrupted episode resumes its exact scene without persisting a draft.
+  { const {p,ctx}=await open({level:'A1'},'#abroad',{unified:true});
+    await p.click('[data-ep="beginner-a1"]');
+    await p.locator('textarea[aria-label="직접 답하기"]').fill('Iced, please.');
+    await p.getByRole('button',{name:'내 답 확인하기'}).click();await p.getByRole('button',{name:'다음 대화',exact:true}).click();
+    await p.locator('textarea[aria-label="직접 답하기"]').fill('private unfinished draft');
+    await p.getByRole('button',{name:'그만하기'}).click();await p.locator('.daily-plan').waitFor();
+    const checkpoint=await p.evaluate(()=>({id:S.pendingSession?.unifiedEpisode,i:S.pendingSession?.i,stored:JSON.stringify(S)}));
+    ok('unified_episode_checkpoint',checkpoint.id==='beginner-a1' && checkpoint.i===1 && !checkpoint.stored.includes('private unfinished draft'),checkpoint);
+    await p.getByRole('button',{name:/2\/3부터 이어하기/}).click();
+    await p.waitForFunction(()=>session?.unifiedEpisode==='beginner-a1' && session.i===1);
+    ok('unified_episode_resume',await p.locator('textarea[aria-label="직접 답하기"]').inputValue()==='');
+    await ctx.close(); }
+
+  // The prior cafe deep-link still starts one scene, but one scene cannot be
+  // promoted into a full episode completion.
+  { const {p,ctx}=await open({level:'B1'},'',{unified:true});
+    await p.evaluate(()=>{location.hash='#abroad-cafe';});
+    await p.waitForFunction(()=>session?.unifiedEpisode==='cafe' && session?.unifiedQuick===true);
+    await p.waitForSelector('textarea[aria-label="직접 답하기"]');
+    await p.locator('textarea[aria-label="직접 답하기"]').fill('Iced with almond milk, please.');
+    await p.getByRole('button',{name:'내 답 확인하기'}).click();await p.getByRole('button',{name:'대화 마치기'}).click();
+    await p.locator('.recap-title').waitFor();
+    ok('quick_scene_is_not_full_episode',await p.evaluate(()=>!S.unifiedEpisodeProgress?.cafe));
+    await ctx.close(); }
+
+  // The quick link stays at the learner's common level when the B1 original
+  // episode would otherwise raise or lower the task's language level.
+  { const {p,ctx}=await open({level:'A1'},'',{unified:true});
+    await p.evaluate(()=>{location.hash='#abroad-cafe';});
+    await p.waitForFunction(()=>session?.unit?.id==='A1·카페·식당');
+    ok('quick_scene_respects_common_level',await p.evaluate(()=>session.unit.lvl==='A1' && !session.unifiedEpisode));
     await ctx.close(); }
 
   await b.close();

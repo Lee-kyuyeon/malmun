@@ -35,7 +35,31 @@ function unambiguousFormFor(t, w){ const owners = FORM_OWNERS.get(t); return !ow
 /* "lives" is also a form of "life"; keep the existing verb lookup until context-aware disambiguation is available. */
 if (WORDS.live) WORD_FORM.set("lives", WORDS.live);
 const BAND_KO = {1:"자주 씀 · 상위 1,000", 2:"꽤 씀 · 상위 3,000", 3:"가끔 씀"};
-function wordEntry(w){ return WORDS[w] || (S.wordCache||{})[w] || null; }
+const IMMERSIVE_SPOKEN_WORDS = {
+  "gonna":{w:"gonna",ko:"~할 거야 (going to의 구어체)",pos:"구어 표현",band:3,forms:[],parts:[],contextual:true},
+  "wanna":{w:"wanna",ko:"~하고 싶어 (want to의 구어체)",pos:"구어 표현",band:3,forms:[],parts:[],contextual:true},
+  "gotta":{w:"gotta",ko:"~해야 해 (got to의 구어체)",pos:"구어 표현",band:3,forms:[],parts:[],contextual:true},
+  "can't":{w:"can't",ko:"할 수 없다",pos:"축약형",band:3,forms:[],parts:[],contextual:true},
+  "don't":{w:"don't",ko:"~하지 않다",pos:"축약형",band:3,forms:[],parts:[],contextual:true}
+};
+// Reviewed meanings for recurring phrases in the existing listening scenes.
+// Region is included where the scene itself uses a non-American expression.
+for(const [w,ko] of Object.entries({
+  "ran out":"다 떨어졌다", "ran out of":"~이 다 떨어졌다", "never showed":"오지 않았다",
+  "heads up":"미리 알려 드리면", "up to you":"당신이 선택할 일이에요",
+  "ring you up":"계산해 드리다", "on us":"저희가 부담해요 · 무료예요",
+  "every other week":"격주로", "empty stomach":"빈속", "keep you up":"잠을 못 자게 하다",
+  "mess with":"영향을 주다 · 이 상황에서는 약이 잘 맞지 않게 하다",
+  "short-shipped":"물량이 부족하게 발송된 · 이 장면에서는 짐이 미탑재된",
+  "a wash":"결국 차이가 거의 없는 것", "nip across":"잠깐 건너가다 · 영국식 표현",
+  "half eleven":"11시 30분 · 영국식 표현", "half ten":"10시 30분 · 영국식 표현",
+  "quarter to":"~시 15분 전", "walking distance":"걸어갈 수 있는 거리",
+  "push back":"반론을 제기하다 · 문맥에 따라 일정을 미루다",
+  "pulled forward":"앞당겨진", "before we commit":"확정하기 전에",
+  "to go":"이 상황에서는 포장하여", "for both":"두 개 합쳐서"
+})) IMMERSIVE_SPOKEN_WORDS[w]={w,ko,pos:"문맥 표현",band:3,forms:[],parts:[],contextual:true};
+const ownValue = (obj,key) => obj && Object.prototype.hasOwnProperty.call(obj,key) ? obj[key] : null;
+function wordEntry(w){ return ownValue(WORDS,w) || ownValue(S.wordCache,w) || ownValue(IMMERSIVE_SPOKEN_WORDS,w) || null; }
 function lookupTok(t){ t = t.replace(/'s$/,""); if (WORD_IGNORE.includes(t) || FUNC_WORDS.has(t)) return null; return WORD_FORM.get(t) || (S.wordCache||{})[t] || null; }
 /* words in the target the learner did not produce: content words only, most frequent first, then longest */
 function missedWords(answer, target, max=2){
@@ -45,14 +69,23 @@ function missedWords(answer, target, max=2){
     else { const u = t.replace(/'s$/,""); if (u.length >= 4 && !FUNC_WORDS.has(u) && !WORD_IGNORE.includes(u) && !unknown.includes(u)) unknown.push(u); } });
   return {known: out.sort((a,b)=>a.band-b.band || b.w.length-a.w.length).slice(0,max), unknown: unknown.slice(0,1), ambiguous: ambiguous.slice(0,max)};
 }
-function hasWord(w){ return !!(S.words && S.words[w]); }
-function addWord(w, src, auto){
-  S.words = S.words || {}; if (!S.words[w]) setTimeout(()=>track("word_saved"), 0); const e = S.words[w] || {added:Date.now(), src:null, misses:0, auto:!!auto, stage:0};
-  e.misses++; if (src && !e.src) e.src = src; S.words[w] = e;
-  if (session && !session.done) { session.newWords = session.newWords || []; if (!session.newWords.includes(w)) session.newWords.push(w); }
+function hasWord(w){ return !!ownValue(S.words,w); }
+function addWord(w, src, auto, opts={}){
+  S.words = S.words || {}; const existed=hasWord(w);
+  if (!existed) setTimeout(()=>track("word_saved"), 0);
+  const e = existed ? S.words[w] : {added:Date.now(), src:null, misses:0, auto:!!auto, stage:0};
+  if(opts.countMiss!==false)e.misses=(e.misses||0)+1;
+  if (src && !e.src) e.src = src;
+  if(src && typeof src.en==="string" && typeof src.ko==="string"){
+    const context={en:src.en,ko:src.ko};
+    e.contexts=[...(Array.isArray(e.contexts)?e.contexts:[]).filter(x=>x && x.en!==context.en),context].slice(-6);
+    CTX_CACHE.delete(w);
+  }
+  Object.defineProperty(S.words,w,{value:e,writable:true,configurable:true,enumerable:true});
+  if (!existed && session && !session.done) { session.newWords = session.newWords || []; if (!session.newWords.includes(w)) session.newWords.push(w); }
   save();
 }
-function removeWord(w){ if (S.words) { delete S.words[w]; delete S.cards["w:"+w]; save(); } }
+function removeWord(w){ if (S.words) { delete S.words[w]; delete S.cards["w:"+w]; save(); document.dispatchEvent(new Event("immersivewordchanged")); } }
 /* where a word was met: the learner's own sentence, else the first deck chunk using it, else the dictionary example.
    The deck lookup is cached: the deck never changes while the app runs and the course has ~2,900 words */
 const SRC_CACHE = new Map();
@@ -69,14 +102,24 @@ const WORD_NEW_PER_DAY = 5; /* default; the learner picks 5/10/15 in settings */
 /* with an exam date, the daily amount is worked out so the course is finished a little before the exam (last 15% of days for review) */
 const wordsPerDay = () => goalDaily() || S.settings.wordsPerDay || WORD_NEW_PER_DAY;
 /* words saved before the ladder existed start from their memory strength */
-const wordStage = w => { const e = S.words && S.words[w]; if (!e) return 0; if (typeof e.stage === "number") return e.stage; return S.cards["w:"+w] ? Math.min(3, 1 + Math.max(0, mastery("w:"+w)-1)) : 0; };
+// Multiword expressions and contractions currently have only an introduction
+// and meaning check. Keep old stage values intact, but display the stage that
+// the available exercise actually supports.
+function meaningOnlyWord(w){ return toks(w).length!==1 || /\s/.test(w) || toks(w)[0]!==w.toLowerCase(); }
+const wordStage = w => { const e = S.words && S.words[w]; if (!e) return 0; const hasCard=!!S.cards["w:"+w];
+  const stage=typeof e.stage === "number" ? e.stage : hasCard ? Math.min(3, 1 + Math.max(0, mastery("w:"+w)-1)) : 0;
+  return meaningOnlyWord(w) ? Math.min(1,Math.max(stage,hasCard?1:0)) : stage; };
 function setStage(w, ok){ const e = S.words && S.words[w]; if (!e) return; const st = wordStage(w);
+  if(meaningOnlyWord(w)){if(typeof e.stage!=="number" || e.stage<1)e.stage=1;return;}
   e.stage = ok ? Math.min(5, Math.max(1, st) + 1) : Math.max(1, st - 1); e.best = Math.max(e.best||0, e.stage); }
 function formsOf(w){ const e = wordEntry(w); return new Set(e ? [e.w, ...(e.forms||[])] : [w]); }
 /* which exercise fits a word now; rung 5 needs the on-device AI, otherwise it alternates recall and new-context cloze */
 function wordStepFor(w){
   const st = wordStage(w), src = srcFor(w);
   if (!S.cards["w:"+w] && st === 0) return {type:"wordintro", id:"w:"+w};
+  // Existing cloze widgets accept single tokens only; expressions and
+  // contractions are reviewed by meaning rather than an impossible blank.
+  if(meaningOnlyWord(w))return {type:"wordmean",id:"w:"+w};
   const lvl = Math.max(1, st);
   if (lvl <= 1) return {type:"wordmean", id:"w:"+w};
   if (lvl === 2) return src ? {type:"wordcloze", id:"w:"+w} : {type:"wordrecall", id:"w:"+w};
@@ -88,14 +131,23 @@ function wordStepFor(w){
    Reviews rotate through them so a word is recalled in a sentence the learner has not just seen */
 const CTX_CACHE = new Map();
 function contextsFor(w){
-  if (CTX_CACHE.has(w)) return CTX_CACHE.get(w);
-  const f = formsOf(w), has = en => toks(en).some(t => f.has(t.replace(/'s$/,""))), out = [], seen = new Set();
-  const add = (en, ko, own=false) => { const k = en.toLowerCase(); if (!seen.has(k) && has(en) && (own || toks(en).some(t=>{ t=t.replace(/'s$/,""); return f.has(t) && unambiguousFormFor(t,w); }))) { seen.add(k); out.push({en, ko}); } };
-  const e = wordEntry(w); if (e && e.e) add(e.e.en, e.e.ko, true);
-  if (typeof EX2 !== "undefined" && EX2[w]) add(EX2[w].en, EX2[w].ko, true);
-  DECK.forEach(c => { if (out.length < 12) add(c.en, c.ko); });
-  if (out.length < 4) Object.values(WORDS).forEach(x => { if (out.length < 8 && x.e && x.w !== w) add(x.e.en, x.e.ko); });
-  CTX_CACHE.set(w, out); return out;
+  let common=CTX_CACHE.get(w);
+  if(!common){
+    const f = formsOf(w), has = en => toks(en).some(t => f.has(t.replace(/'s$/,""))), out = [], seen = new Set();
+    const add = (en, ko, own=false) => { const k = en.toLowerCase(); if (!seen.has(k) && has(en) && (own || toks(en).some(t=>{ t=t.replace(/'s$/,""); return f.has(t) && unambiguousFormFor(t,w); }))) { seen.add(k); out.push({en, ko}); } };
+    const e = wordEntry(w); if (e && e.e) add(e.e.en, e.e.ko, true);
+    if (typeof EX2 !== "undefined" && EX2[w]) add(EX2[w].en, EX2[w].ko, true);
+    DECK.forEach(c => { if (out.length < 12) add(c.en, c.ko); });
+    if (out.length < 4) Object.values(WORDS).forEach(x => { if (out.length < 8 && x.e && x.w !== w) add(x.e.en, x.e.ko); });
+    CTX_CACHE.set(w,out);common=out;
+  }
+  // User-selected contexts are never cached across backup imports or profile
+  // resets. Read them from the active state every time.
+  const saved=ownValue(S.words,w), own=(saved && Array.isArray(saved.contexts)?saved.contexts:[]).slice().reverse(), seen=new Set(), out=[];
+  for(const c of [...own,...common])if(c && typeof c.en==="string" && typeof c.ko==="string" && !seen.has(c.en.toLowerCase())){
+    seen.add(c.en.toLowerCase());out.push({en:c.en,ko:c.ko});
+  }
+  return out;
 }
 /* a sentence other than the one shown last time, preferring ones never shown */
 function nextContext(w, notEn){
@@ -160,6 +212,74 @@ function tapText(en, src){
     el.append(h("button",{class:"tw"+(saved?" in":""),type:"button","data-w":w,"aria-label":`${tok} ${multiple ? "뜻 고르기" : "단어 카드"}`,onclick:(ev)=>{ ev.stopPropagation(); sfx("tap"); openWordFromText(bare, src); }}, tok)); });
   return el;
 }
+/* Scene transcripts allow the learner to mark any word as unfamiliar, or
+   select a contiguous phrase. Only this explicit action saves it. */
+function immersiveMarkWord(word,src){
+  const key=String(word||"").trim().toLowerCase().replace(/[’‘]/g,"'").replace(/^[^a-z]+|[^a-z]+$/g,"").replace(/\s+/g," ");
+  if(!key || !/[a-z]/.test(key))return null;
+  addWord(key,src,false,{countMiss:false});
+  if(typeof session!=="undefined" && session && !session.done){
+    session.immersiveWords=Array.isArray(session.immersiveWords)?session.immersiveWords:[];
+    if(!session.immersiveWords.includes(key))session.immersiveWords.push(key);
+    // Save only selected IDs to an existing matching checkpoint. Never copy
+    // transient answer text or replace an unrelated pending lesson.
+    const pending=S.pendingSession, currentStep=Array.isArray(session.steps)?session.steps[session.i]:null;
+    const savedStep=pending && Array.isArray(pending.steps)?pending.steps[pending.i]:null;
+    if(session.resumable!==false && pending && pending.i===session.i && currentStep && savedStep &&
+       currentStep.id===savedStep.id && currentStep.type===savedStep.type && currentStep.turn===savedStep.turn){
+      pending.immersiveWords=[...session.immersiveWords];
+      if(Array.isArray(session.newWords))pending.newWords=[...session.newWords];
+      save();
+    }
+  }
+  document.dispatchEvent(new Event("immersivewordchanged"));
+  openWord(key,src);return key;
+}
+function immersiveOpenToken(token,src){
+  const key=String(token||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’‘]/g,"'").replace(/^[^a-z]+|[^a-z']+$/g,"");
+  if(!key)return;
+  const owners=[...(FORM_OWNERS.get(key)||[])].map(w=>ownValue(WORDS,w)).filter(Boolean);
+  if(owners.length>1){
+    openSheet("단어 뜻 고르기",inner=>{
+      inner.append(h("p",{class:"ctx"},`‘${key}’은 여러 뜻이 있어요. 문맥에 맞는 뜻을 골라 담아요.`));
+      owners.forEach(entry=>inner.append(h("button",{class:"ghost",type:"button","data-word-choice":entry.w,onclick:()=>immersiveMarkWord(entry.w,src)},h("b",{},entry.w)," · ",entry.ko)));
+    });return;
+  }
+  const entry=ownValue(WORDS,key)||ownValue(IMMERSIVE_SPOKEN_WORDS,key)||WORD_FORM.get(key)||ownValue(S.wordCache,key);
+  immersiveMarkWord(entry ? entry.w : key,src);
+}
+function immersiveWordTap(en,src){
+  const text=String(en||""), source={en:src && typeof src.en==="string"?src.en:text,ko:src && typeof src.ko==="string"?src.ko:""};
+  const wrap=h("span",{class:"taptext immersive-word-tokens"}), parts=text.split(/(\s+)/), words=[];
+  let selecting=false,anchor=null,edge=null;
+  const status=h("span",{class:"ctx",role:"status",hidden:true}), select=h("button",{class:"ghost sm",type:"button","aria-pressed":"false"},"여러 단어 선택");
+  const savePhrase=h("button",{class:"ghost sm",type:"button",hidden:true},"선택한 표현 담기");
+  const renderSelection=()=>{
+    const lo=Math.min(anchor,edge),hi=Math.max(anchor,edge);
+    words.forEach((x,i)=>{if(selecting)x.button.setAttribute("aria-pressed",String(anchor!==null && i>=lo && i<=hi));else x.button.removeAttribute("aria-pressed");});
+    const phrase=anchor===null?"":words.slice(lo,hi+1).map(x=>x.text).join(" ");
+    status.textContent=phrase? `선택한 표현 · ${phrase}` : "첫 단어와 마지막 단어를 차례로 골라요.";
+    savePhrase.disabled=!phrase;
+  };
+  for(const part of parts){
+    if(!/[a-z]/i.test(part)){wrap.append(part);continue;}
+    const index=words.length, button=h("button",{class:"tw",type:"button","aria-label":`${part} 모르는 표현으로 담기`,onclick:ev=>{
+      ev.stopPropagation();
+      if(selecting){if(anchor===null){anchor=index;edge=index;}else edge=index;renderSelection();}
+      else immersiveOpenToken(part,source);
+    }},part);
+    words.push({text:part,button});wrap.append(button);
+  }
+  select.onclick=()=>{selecting=!selecting;anchor=edge=null;select.setAttribute("aria-pressed",String(selecting));select.textContent=selecting?"표현 선택 취소":"여러 단어 선택";status.hidden=!selecting;savePhrase.hidden=!selecting;renderSelection();};
+  savePhrase.onclick=()=>{if(anchor===null)return;const phrase=words.slice(Math.min(anchor,edge),Math.max(anchor,edge)+1).map(x=>x.text).join(" ");selecting=false;anchor=edge=null;select.setAttribute("aria-pressed","false");select.textContent="여러 단어 선택";status.hidden=true;savePhrase.hidden=true;renderSelection();immersiveMarkWord(phrase,source);};
+  if(words.length>1)wrap.append(" ",select," ",status," ",savePhrase);
+  return wrap;
+}
+function immersiveWordsForSession(current,limit=3){
+  if(!current || !Array.isArray(current.immersiveWords))return [];
+  const n=Number.isFinite(limit)?Math.max(0,Math.floor(limit)):3;
+  return [...new Set(current.immersiveWords)].filter(hasWord).map(wordEntry).filter(x=>x && typeof x.ko==="string" && x.ko.trim()).slice(0,n);
+}
 function highlight(en, w){
   const entry = wordEntry(w); const forms = new Set(entry ? [entry.w, ...(entry.forms||[])] : [w]);
   const el = h("span",{});
@@ -200,6 +320,9 @@ async function ensureEntry(w){
   if (!llm.engine) return null;
   const r = await llmJSON('You are an English vocabulary tutor for Korean learners. Answer with one JSON object: {"pos": Korean part of speech, "ko": short Korean meaning, "ipa": American IPA between slashes like /ˈwɔtər/, "parts": array of {"p": word part, "m": its Korean meaning} if the word is built from clear parts (else []), "story": one short Korean memory hook based on real etymology, or ""}. Do not invent etymology.', `Word: ${w}`, 260);
   if (!r || !r.ko) return null;
+  // A manually entered meaning takes precedence if it arrived while the
+  // optional model request was running.
+  if(wordEntry(w))return wordEntry(w);
   const entry = {w, pos:String(r.pos||""), ko:String(r.ko), band:3, forms:[], parts:(Array.isArray(r.parts)?r.parts:[]).filter(x=>x&&x.p&&x.m).slice(0,4).map(x=>({p:String(x.p),m:String(x.m)})), story:String(r.story||""), idiom:false, ai:true, ipa: /^\/[^\/]{1,40}\/$/.test(String(r.ipa||"").trim()) ? String(r.ipa).trim() : ""};
   S.wordCache = S.wordCache || {}; S.wordCache[w] = entry; save(); return entry;
 }
@@ -211,18 +334,28 @@ function openWord(w, src){
       body.replaceChildren();
       body.append(h("div",{class:"row",style:"justify-content:space-between;align-items:center;flex-wrap:nowrap"}, h("div",{style:"min-width:0"}, h("div",{class:"wordbig"}, w), entry && entry.ipa ? h("div",{class:"ipa","aria-label":"발음기호"}, entry.ipa) : ""), speakBtn(w,"듣기")));
       if (entry) {
-        body.append(h("p",{}, h("span",{class:"ctx"}, entry.pos+" · "), h("b",{}, entry.ko)), h("div",{class:"row"}, h("span",{class:"chip band"+entry.band}, BAND_KO[entry.band]), entry.ai ? h("span",{class:"chip"},"앵두가 정리한 뜻") : ""));
+        body.append(h("p",{}, h("span",{class:"ctx"}, entry.pos+" · "), h("b",{}, entry.ko)), h("div",{class:"row"}, entry.manual ? h("span",{class:"chip"},"직접 적은 뜻") : entry.contextual ? h("span",{class:"chip"},"문맥 표현") : h("span",{class:"chip band"+entry.band}, BAND_KO[entry.band]), entry.ai ? h("span",{class:"chip"},"앵두가 정리한 뜻") : ""));
         const pv = partsView(entry); if (pv.childNodes.length) body.append(pv);
         const sv = synView(w); if (sv) body.append(sv);
         if (canRecord()) body.append(h("div",{class:"row"}, h("button",{class:"ghost sm",type:"button","data-act":"pron",onclick:()=>{ const sc = src || srcFor(w); openPronounce(sc ? sc.en : w, sc ? sc.ko : entry.ko); }}, "발음 연습 (문장)")));
         if (hasWord(w)) { const st = wordStage(w); body.append(h("div",{style:"display:flex;flex-direction:column;gap:6px"}, h("div",{class:"ctx"}, `학습 단계 ${st}/5 · ${STAGE_KO[st]}`), h("div",{class:"ladder","aria-hidden":"true"}, ...[1,2,3,4,5].map(i=>h("i",{class:i<=st?"on":""}))))); }
-      } else body.append(h("p",{class:"muted"}, llm.engine ? "앵두가 단어를 정리하는 중…" : "이 단어는 사전에 없어요. AI 대화 탭에서 모델을 준비하면 뜻과 어원을 정리해 줄게."));
+      } else body.append(h("p",{class:"muted"},"아직 뜻이 없는 표현이에요. 지금 적거나 나중에 단어장에서 적을 수 있어요."));
+      if(!entry || entry.manual || entry.ai){
+        const meaning=h("input",{class:"field",type:"text","aria-label":"표현의 뜻",placeholder:"이 문맥에서의 뜻을 적어요",value:entry ? entry.ko : ""});
+        const saveMeaning=h("button",{class:"ghost sm",type:"button",onclick:()=>{
+          const ko=meaning.value.trim();if(!ko){toast("뜻을 적어 주세요.");meaning.focus();return;}
+          S.wordCache=S.wordCache||{};
+          Object.defineProperty(S.wordCache,w,{value:{w,ko,pos:"직접 기록",band:3,forms:[],parts:[],manual:true},enumerable:true,writable:true,configurable:true});
+          entry=S.wordCache[w];save();document.dispatchEvent(new Event("immersivewordchanged"));toast("뜻을 저장했어요.");draw();
+        }},"뜻 저장");
+        body.append(h("label",{class:"ctx"}, "이 문맥에서의 뜻",meaning),saveMeaning);
+      }
       const sc = src || srcFor(w);
       if (sc) body.append(h("div",{class:"card-s",style:"gap:6px;padding:12px"}, h("div",{class:"ctx"},"이 표현에서 만났어"), h("div",{style:"font-weight:700"}, highlight(sc.en, w)), h("div",{class:"ctx"}, sc.ko), h("div",{class:"row"}, speakBtn(sc.en,"표현 듣기"))));
       const inBook = hasWord(w);
       const btn = h("button",{class:inBook?"ghost":"primary",type:"button"}, inBook ? "단어장에서 빼기" : "단어장에 담기");
       btn.onclick = () => { if (hasWord(w)) { removeWord(w); toast("단어장에서 뺐어요"); } else { addWord(w, sc, false); sfx("ding"); toast("단어장에 담았어"); } draw(); };
-      body.append(btn, h("p",{class:"ctx"},"빈도 구간은 영어 고빈도 단어 목록(NGSL·COCA)을 참고한 대략적인 값이에요."));
+      body.append(btn, entry && !entry.manual && !entry.contextual ? h("p",{class:"ctx"},"빈도 구간은 영어 고빈도 단어 목록(NGSL·COCA)을 참고한 대략적인 값이에요.") : "");
     };
     draw();
     if (!entry && llm.engine) { try { entry = await ensureEntry(w); } catch(e) {} if (document.contains(body)) draw(); }

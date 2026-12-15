@@ -9,7 +9,7 @@ const CONVERSATIONS = {
   ["Nice to meet you, too! Where are you from?","나도 반가워! 어디에서 왔어?","I'm from Korea.","한국에서 왔어."],
   ["How do you like it here?","여기는 마음에 들어?","I like it here.","여기가 마음에 들어."]]},
  "A1·집·생활":{goal:"집에서 도움이 필요한 것을 말하기",turns:[
-  ["Is everything okay in your room?","방에 괜찮지 않은 곳이 있나요?","The light doesn't work.","불이 켜지지 않아요."],
+  ["Is everything okay in your room?","방에 불편한 곳은 없나요?","The light doesn't work.","불이 켜지지 않아요."],
   ["Oh, which light is it?","아, 어떤 불인가요?","The light by the door.","문 옆에 있는 불이에요."],
   ["I can take a look now. Is that okay?","지금 살펴볼 수 있어요. 괜찮을까요?","Yes, thank you.","네, 고맙습니다."]]},
  "A2·카페·식당":{goal:"음료를 주문하고 우유를 바꾸기",turns:[
@@ -112,11 +112,11 @@ Object.assign(CONVERSATIONS, {
   ["Of course. Which part was unclear?","물론이죠. 어떤 부분이 어려웠나요?","I didn't understand the last example.","마지막 예시를 이해하지 못했어요."],
   ["Let's go through it slowly.","천천히 함께 살펴봅시다.","Thank you. That would help.","고맙습니다. 도움이 될 거예요."]]},
  "A2·집·생활":{goal:"집의 고장 난 전등을 고쳐 달라고 하기",turns:[
-  ["How is everything in your apartment?","집은 다 괜찮으세요?","The kitchen light isn't working.","부엌 불이 켜지지 않아요."],
+  ["How is everything in your apartment?","집은 다 괜찮으세요?","The kitchen light isn't working. Could you take a look?","부엌 불이 켜지지 않아요. 한번 살펴봐 주시겠어요?"],
   ["I'm sorry. When did it stop working?","죄송해요. 언제부터 안 됐나요?","It stopped working yesterday.","어제부터 안 됐어요."],
   ["I can come by tomorrow. Is the afternoon okay?","내일 들를 수 있어요. 오후 괜찮으세요?","Yes, the afternoon works for me.","네, 오후 괜찮아요."]]},
  "A2·여행":{goal:"기차역에서 승강장 찾기",turns:[
-  ["Hello. Do you need help?","안녕하세요. 도움이 필요하세요?","Which platform is the train to Boston?","보스턴행 기차는 몇 번 승강장인가요?"],
+  ["Hello. Do you need help?","안녕하세요. 도움이 필요하세요?","Which platform does the train to Boston leave from?","보스턴행 기차는 몇 번 승강장에서 출발하나요?"],
   ["It leaves from platform four.","4번 승강장에서 출발해요.","Thank you. Where is platform four?","고맙습니다. 4번 승강장은 어디인가요?"],
   ["Sorry, it just changed to platform five.","죄송해요, 방금 5번 승강장으로 바뀌었어요.","No worries. Thanks for letting me know.","괜찮아요. 알려 주셔서 고마워요."]]},
  "A2·직장·면접":{goal:"동료와 회의 시간을 확인하기",turns:[
@@ -141,7 +141,7 @@ Object.assign(CONVERSATIONS, {
   ["Can everyone see the document?","모두 문서가 보이나요?","I can't see it yet. Could you share your screen?","아직 안 보여요. 화면을 공유해 주시겠어요?"],
   ["Sure. Can you see it now?","네. 이제 보이나요?","Yes, I can see it now.","네, 이제 보여요."],
   ["I'll send the document after the meeting.","회의 후에 문서를 보내 드릴게요.","Thanks. Could you share the link in the chat too?","고마워요. 채팅에도 링크를 공유해 주시겠어요?"]]},
- "B1·학교·공부":{goal:"과제 기한을 확인하고 도움 요청하기",turns:[
+ "B1·학교·공부":{goal:"에세이의 어려움을 말하고 마감일 확인하기",turns:[
   ["How's your essay coming along?","에세이는 잘 진행되고 있나요?","I'm having trouble getting started.","시작하는 데 어려움을 겪고 있어요."],
   ["What part are you finding difficult?","어느 부분이 어려운가요?","I'm not sure how to narrow down my topic.","주제 범위를 어떻게 좁혀야 할지 모르겠어요."],
   ["Let's go over your ideas after class.","수업 후에 아이디어를 함께 살펴봅시다.","Thank you. Could you also remind me when it's due?","고맙습니다. 마감일도 다시 알려 주시겠어요?"]]},
@@ -164,13 +164,13 @@ Object.assign(CONVERSATIONS, {
  "B1·쇼핑":{goal:"옷을 교환할 수 있는지 알아보기",turns:[
   ["Hi. How can I help you today?","안녕하세요. 오늘 어떻게 도와드릴까요?","I'd like to exchange this shirt for a different size.","이 셔츠를 다른 사이즈로 교환하고 싶어요."],
   ["Of course. Do you have the receipt?","물론이죠. 영수증이 있으신가요?","Yes, I have it right here.","네, 여기 있어요."],
-  ["I'm sorry, that size is sold out. Would a refund be okay?","죄송하지만 그 사이즈가 품절이에요. 환불해 드려도 괜찮을까요?","No worries. A refund works for me.","괜찮아요. 환불해 주세요."]]},
+  ["I'm sorry, that size is sold out. Would a refund be okay?","죄송하지만 그 사이즈가 품절이에요. 환불해 드려도 괜찮을까요?","No worries. A refund works for me.","괜찮아요. 환불도 괜찮아요."]]},
  "B1·전화·약속":{goal:"전화로 약속을 변경하기",turns:[
   ["Hello, this is the front desk. How can I help?","안녕하세요, 안내 데스크입니다. 어떻게 도와드릴까요?","I'd like to change my appointment.","예약을 변경하고 싶어요."],
   ["Certainly. What day is it currently scheduled for?","네. 현재 언제로 예약되어 있나요?","It's scheduled for Tuesday afternoon.","화요일 오후로 예약되어 있어요."],
   ["We have an opening on Thursday morning. Would that work?","목요일 오전에 빈 시간이 있어요. 괜찮으세요?","Yes, Thursday morning works for me.","네, 목요일 오전 괜찮아요."]]},
  "B1·병원·약국":{goal:"진료에서 증상과 시작 시점 설명하기",turns:[
-  ["What brings you in today?","오늘 어떤 증상으로 오셨나요?","I've had a sore throat and a cough.","목이 아프고 기침이 났어요."],
+  ["What brings you in today?","오늘 어떤 증상으로 오셨나요?","I've had a sore throat and a cough.","목이 아프고 기침이 나요."],
   ["When did your symptoms start?","증상이 언제 시작됐나요?","They started two days ago.","이틀 전에 시작됐어요."],
   ["Have you noticed a fever?","열이 난 적이 있나요?","I haven't checked my temperature yet.","아직 체온을 재 보지 않았어요."]]},
 });
@@ -187,7 +187,7 @@ Object.assign(CONVERSATIONS, {
   ["Did the explanation make sense?","설명을 이해하셨나요?","I followed most of it, but I'm unclear on the last step.","대부분 이해했지만 마지막 단계가 불분명해요."],
   ["Which part of the last step would you like to go over?","마지막 단계의 어느 부분을 다시 살펴보고 싶나요?","Could you walk me through how you reached the answer?","답에 어떻게 도달했는지 차근차근 설명해 주시겠어요?"],
   ["Of course. Let's start with the information we were given.","물론이죠. 주어진 정보부터 시작해 봅시다.","Thanks. That would help me see where I got stuck.","고맙습니다. 제가 어디서 막혔는지 알 수 있겠어요."]]},
- "B2·집·생활":{goal:"집 수리 범위와 방문 시간을 확인하기",turns:[
+ "B2·집·생활":{goal:"싱크대 누수 위치를 알리고 수리 방문 시간을 조율하기",turns:[
   ["I heard there's a leak in the kitchen. Is that right?","부엌에 물이 샌다고 들었는데 맞나요?","Yes. It seems to be coming from under the sink.","네. 싱크대 아래에서 새는 것 같아요."],
   ["We can send someone tomorrow. Will you be home?","내일 사람을 보낼 수 있어요. 집에 계실 건가요?","I'll be home after two. Could they come then?","두 시 이후에 집에 있어요. 그때 오실 수 있나요?"],
   ["I'll ask them to call before they arrive.","도착 전에 전화하도록 하겠습니다.","I'd appreciate that. Thank you.","그러면 좋겠어요. 감사합니다."]]},

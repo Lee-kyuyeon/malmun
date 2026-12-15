@@ -14,20 +14,27 @@ function markSceneSeen(episode, index){
   save();
   return true;
 }
-/* Share of the last 30 first encounters understood without help. */
+/* Share of the last 30 first-attempt quiz answers correct without help. */
 function earRate(){ const r = (S.ear && S.ear.firstListens) || []; return r.length ? Math.round(r.reduce((a,b)=>a+b,0) / r.length * 100) : null; }
-/* open: the first one, anything at or below my level, and the one after each finished episode */
-const epUnlocked = i => i === 0 || LEVELS.indexOf(EPISODES[i].lvl) <= LEVELS.indexOf(myLevel()) || !!(S.ear && S.ear.eps && S.ear.eps[EPISODES[i-1].id]);
+/* Past quiz results and the new unified episode completions are separate.
+   Either kind of completion can unlock the next episode without rewriting
+   the historical listening results. */
+function episodeParticipated(id){
+  const r=S.unifiedEpisodeProgress && S.unifiedEpisodeProgress[id];
+  return !!(r && Number.isFinite(r.plays) && r.plays>0);
+}
+function episodeFinished(id){return !!(S.ear && S.ear.eps && S.ear.eps[id]) || episodeParticipated(id);}
+const epUnlocked = i => i === 0 || LEVELS.indexOf(EPISODES[i].lvl) <= LEVELS.indexOf(myLevel()) || episodeFinished(EPISODES[i].id) || episodeFinished(EPISODES[i-1].id);
 
 /* the 연습 tab: listening (해외살이) and speaking (AI role-play) side by side; the tab reopens the one used last */
 function practiceSwitch(cur){
   const go = mode => { if (mode === cur) return; S.practiceMode = mode; save(); sfx("tap"); location.hash = mode === "talk" ? "#talk" : "#abroad"; };
   return h("div",{class:"seg2 practice-seg",role:"group","aria-label":"연습 고르기"},
-    h("button",{type:"button","aria-pressed":String(cur==="listen"),"data-mode":"listen",onclick:()=>go("listen")}, "듣기 · 해외살이"),
-    h("button",{type:"button","aria-pressed":String(cur==="talk"),"data-mode":"talk",onclick:()=>go("talk")}, "말하기 · AI 상황극"));
+    h("button",{type:"button","aria-pressed":String(cur==="listen"),"data-mode":"listen",onclick:()=>go("listen")}, "장면 학습"),
+    h("button",{type:"button","aria-pressed":String(cur==="talk"),"data-mode":"talk",onclick:()=>go("talk")}, "AI 대화 · 선택"));
 }
 function viewPractice(app){
-  const talkMode = S.practiceMode === "talk";
+  const talkMode = typeof startUnifiedEpisode !== "function" && S.practiceMode === "talk";
   history.replaceState(null, "", talkMode ? "#talk" : "#abroad");
   (talkMode ? viewTalk : viewAbroad)(app);
 }
@@ -35,37 +42,43 @@ function viewAbroad(app){
   abroad = null; S.practiceMode = "listen";
   app.append(practiceSwitch("listen"));
   const ear = S.ear || {}, rate = earRate();
-  const recommended = EPISODES.map((e,i)=>({e,i})).filter(({e,i})=>epUnlocked(i) && LEVELS.indexOf(e.lvl)<=LEVELS.indexOf(myLevel()) && !(ear.eps||{})[e.id]).sort((a,b)=>LEVELS.indexOf(b.e.lvl)-LEVELS.indexOf(a.e.lvl))[0];
+  const unified = typeof startUnifiedEpisode === "function";
+  const recommended = EPISODES.map((e,i)=>({e,i})).filter(({e,i})=>epUnlocked(i) && LEVELS.indexOf(e.lvl)<=LEVELS.indexOf(myLevel()) && !(unified ? episodeParticipated(e.id) : episodeFinished(e.id))).sort((a,b)=>LEVELS.indexOf(b.e.lvl)-LEVELS.indexOf(a.e.lvl))[0];
   /* a travel diary, not a syllabus: a boarding pass on top, then the days of the stay as stops on a route */
-  const done = EPISODES.filter(e => !e.id.startsWith("beginner-") && e.id !== "advanced-c1" && S.ear && S.ear.eps && S.ear.eps[e.id]).length;
+  const done = EPISODES.filter(e => !e.id.startsWith("beginner-") && e.id !== "advanced-c1" && (unified ? episodeParticipated(e.id) : episodeFinished(e.id))).length;
   app.append(h("p",{class:"eyebrow trip-eyebrow"},"귀 트이기 · 앵두와 해외살이"));
-  app.append(h("p",{class:"practice-purpose"}, "상황 속 대화를 듣고 알맞게 답하며, 실제로 들리는 영어를 이해하는 연습이에요."));
-  if (recommended) app.append(h("button",{class:"cta alt",type:"button",onclick:()=>startEpisode(recommended.e)},h("div",{},h("small",{},`${myLevel()} 기준 추천 · ${recommended.e.lvl}`),h("b",{},recommended.e.t),h("span",{},recommended.e.d)),h("span",{class:"arrow","aria-hidden":"true"},"→")));
+  app.append(h("p",{class:"practice-purpose"}, "상황 속 대화를 듣고, 내 말로 답하며 필요한 표현을 익혀요."));
+  if (recommended) app.append(h("button",{class:"cta alt",type:"button",onclick:()=>startEpisode(recommended.e)},h("div",{},h("small",{},`${myLevel()} 기준 추천 · ${recommended.e.lvl}`),h("b",{},recommended.e.t),h("span",{},recommended.e.d),unified && ear.eps && ear.eps[recommended.e.id] ? h("span",{},"이전에는 듣기 문제로 만난 장면이에요. 이번엔 듣고 직접 답해요.") : ""),h("span",{class:"arrow","aria-hidden":"true"},"→")));
   app.append(h("section",{class:"pass","aria-label":`서울에서 시애틀, 체류 ${done+1}일째`},
     h("div",{class:"pass-main"},
       h("div",{class:"pass-row"}, h("div",{}, h("b",{},"ICN"), h("span",{},"서울")), h("div",{class:"pass-plane","aria-hidden":"true"},"✈"), h("div",{}, h("b",{},"SEA"), h("span",{},"시애틀"))),
       h("div",{class:"pass-meta"}, h("span",{}, h("small",{},"승객"), "나 + 앵두"), h("span",{}, h("small",{},"체류"), `${done+1}일째`), h("span",{}, h("small",{},"좌석"), "귀 트이기"))),
-    h("div",{class:"pass-stub"}, h("div",{class:"stamp-ring"+(rate==null?" empty":"")}, h("b",{}, rate==null ? "–" : rate+"%"), h("span",{},"처음 듣기")))));
-  app.append(h("p",{class:"muted trip-lead"}, rate==null ? "막 도착했어요. 자막 없이 먼저 듣고, 들은 대로 움직여 보세요. 못 알아들으면 이야기 속에서 일이 꼬여요."
-    : `처음 들은 최근 ${Math.min(30,(ear.firstListens||[]).length)}장면 중 ${rate}%를 도움 없이 두 번 안에 알아들었어요.`));
+    h("div",{class:"pass-stub"}, h("div",{class:"stamp-ring"+(rate==null?" empty":"")}, h("b",{}, rate==null ? "–" : rate+"%"), h("span",{},"이전 듣기 문제")))));
+  app.append(h("p",{class:"muted trip-lead"}, rate==null ? "상대의 말을 듣고 답해 보세요. 어려우면 언제든 도움을 볼 수 있어요."
+    : `이전에 처음 푼 듣기 문제 ${Math.min(30,(ear.firstListens||[]).length)}개 중 도움 없이 두 번 안에 맞힌 비율이에요. 영어 실력 판정은 아니에요.`));
   const route_ = h("ol",{class:"route"});
   EPISODES.forEach((e, i) => {
-    const rec = (S.ear && S.ear.eps && S.ear.eps[e.id]) || null, open = epUnlocked(i);
-    const state = rec ? "done" : open ? "open" : "fog";
+    const rec = (S.ear && S.ear.eps && S.ear.eps[e.id]) || null, completed=episodeParticipated(e.id), open = epUnlocked(i);
+    const state = (unified ? completed : rec || completed) ? "done" : open ? "open" : "fog";
     route_.append(h("li",{class:"stop "+state},
       h("span",{class:"pin","aria-hidden":"true"}, EP_ICON[e.id] || "📍"),
-      h("button",{class:"postcard",type:"button","data-ep":e.id,disabled:!open,"aria-label":`${e.id.startsWith("beginner-") || e.id === "advanced-c1" ? e.lvl+" 짧은 듣기" : "Day "+(i+1)} ${e.t}${rec ? `, ${rec.best}/${e.scenes.length} 장면 귀로 해결` : open ? "" : ", 아직 못 가 본 곳"}`,
+      h("button",{class:"postcard",type:"button","data-ep":e.id,disabled:!open,"aria-label":`${e.id.startsWith("beginner-") || e.id === "advanced-c1" ? e.lvl+" 장면 학습" : "Day "+(i+1)} ${e.t}${completed ? ", 장면 학습 완료" : ""}${rec ? `, 이전 듣기 문제 ${rec.best}/${e.scenes.length}` : ""}${!completed && rec && unified ? ", 새 장면 학습 전" : !open ? ", 아직 못 가 본 곳" : ""}`,
         onclick:()=>{ sfx("tap"); startEpisode(e); }},
         h("span",{class:"day"}, e.id.startsWith("beginner-") || e.id === "advanced-c1" ? `${e.lvl} · 짧은 듣기` : `DAY ${i+1} · ${e.lvl}`),
         h("b",{class:"pc-t"}, e.t),
         h("span",{class:"pc-d"}, open ? e.d : "앞 이야기를 들으면 갈 수 있어요"),
-        rec ? h("span",{class:"pc-stamp"}, `귀로 해결 ${rec.best}/${e.scenes.length}`) : open ? h("span",{class:"pc-go"}, "들으러 가기 →") : "")));
+        completed ? h("span",{class:"pc-stamp"}, "장면 학습 완료 · 다시 보기") : "",
+        rec ? h("span",{class:"pc-stamp"}, `이전 듣기 문제 ${rec.best}/${e.scenes.length}${unified && !completed ? " · 새 장면 학습 전" : ""}`) : "",
+        !completed && !rec && open ? h("span",{class:"pc-go"}, "장면 시작하기 →") : "")));
   });
   app.append(route_);
-  app.append(h("p",{class:"note"}, h("span",{class:"chip"}, hasClips() ? "원어민 음성 녹음 · 기기 음성 아님" : "기기 음성")));
+  app.append(h("p",{class:"note"}, h("span",{class:"chip"}, hasClips() ? "미리 생성한 합성 음성 · 일부 문장은 기기 음성" : "기기 음성")));
 }
 
-function startEpisode(e, quick=false){ abroad = {e, i:0, res:[], quick}; renderScene(); }
+function startEpisode(e, quick=false){
+  if(typeof startUnifiedEpisode === "function") return startUnifiedEpisode(e, quick);
+  abroad = {e, i:0, res:[], quick}; renderScene();
+}
 function renderScene(){
   const app = $("#app"); app.replaceChildren(); setFocusMode(true); hush();
   const a = abroad, e = a.e; if (a.i >= e.scenes.length) return renderEpisodeEnd();
@@ -133,7 +146,7 @@ function solved(box, sc, st, m){
   }
   setMood(m, "happy"); sfx(clean ? "ding" : "tap"); haptic(15);
   $("#app").querySelectorAll(".actionbar").forEach(x=>x.remove());
-  const inner = h("div",{class:"in"}, h("div",{class:"head"}, mascot(44, "happy"), h("span",{}, clean ? "도움 없이 알아들었어!" : !st.heard ? "장면 해결 · 듣기 점수 미반영" : st.help >= 3 ? "자막 보고 해결! 다음엔 귀로만 해 보자" : st.tries === 0 && st.help === 0 ? "여러 번 듣고 해결! 다음엔 두 번 안에 잡아 보자" : "해결! 조금만 더 들으면 귀로만 될 거야")));
+  const inner = h("div",{class:"in"}, h("div",{class:"head"}, mascot(44, "happy"), h("span",{}, clean ? "도움 없이 듣기 문제를 풀었어요." : !st.heard ? "장면 완료 · 음성 재생 기록 없음" : st.help >= 3 ? "자막을 보며 문제를 풀었어요." : st.tries === 0 && st.help === 0 ? "다시 듣고 문제를 풀었어요." : "문제를 풀고 장면을 확인했어요.")));
   inner.append(h("div",{class:"subs"}, ...sc.lines.map(l=>h("div",{class:"sub-line"}, h("p",{class:"prompt-en"}, h("b",{class:"spk-name"}, e.cast[l.who].name+" "), tapText(l.en, {en:l.en, ko:l.ko})), h("p",{class:"ctx"}, l.ko)))));
   inner.append(h("div",{class:"row"}, ...sc.lines.map((l,k)=>speakBtn(l.en, sc.lines.length > 1 ? `${k+1}번 다시 듣기` : "다시 듣기"))));
   if (sc.tip) inner.append(h("div",{class:"ctx tip"}, "귀 팁 · "+sc.tip));
@@ -152,9 +165,9 @@ function renderEpisodeEnd(){
   const m = mascot(110, clean >= total - 1 ? "happy" : "idle");
   const idx = EPISODES.indexOf(e), nextEp = e.id.startsWith("beginner-") ? null : EPISODES[idx+1]?.id.startsWith("beginner-") ? null : EPISODES[idx+1];
   app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"}, e.id.startsWith("beginner-") || e.id === "advanced-c1" ? `${e.lvl} 듣기 · ${e.t}` : `${idx+1}화 · ${e.t}`),
-    h("h1",{class:"title"}, clean === total ? "전부 귀로 알아들었어!" : `${total}장면 중 ${clean}장면을 자막 없이!`),
-    h("p",{class:"muted"}, `+${xp} XP${earRate() == null ? "" : " · 처음 듣기 " + earRate() + "%"}`),
-    h("p",{class:"ctx"}, clean === total ? "이번 장면의 핵심을 도움 없이 알아들었어요." : "같은 에피소드를 다시 들으며 필요한 부분에 도움을 사용해 보세요.")));
+    h("h1",{class:"title"}, clean === total ? "듣기 문제를 모두 풀었어요" : `${total}개 중 ${clean}개를 도움 없이 풀었어요`),
+    h("p",{class:"muted"}, `+${xp} XP${earRate() == null ? "" : " · 이전 듣기 문제 " + earRate() + "%"}`),
+    h("p",{class:"ctx"}, "문제 풀이 기록이며 듣기 능력 판정은 아니에요. 필요한 부분은 다시 듣거나 도움을 사용할 수 있어요.")));
   const recap = h("section",{class:"card-s",style:"display:block"}, h("h2",{class:"sec-h"},"오늘 들은 말"), h("p",{class:"tapnote"},"모르는 단어를 눌러 단어장에 담아요"));
   e.scenes.forEach(sc => sc.lines.forEach(l => recap.append(h("div",{class:"sub-line"}, h("div",{class:"row",style:"justify-content:space-between;flex-wrap:nowrap"}, h("p",{class:"prompt-en",style:"margin:0"}, tapText(l.en, {en:l.en, ko:l.ko})), speakBtn(l.en, "듣기")), h("p",{class:"ctx"}, l.ko)))));
   app.append(recap);

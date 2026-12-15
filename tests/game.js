@@ -156,8 +156,18 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     ok('welcome_back', lab === '다시 왔구나!', lab);
     await p.screenshot({ path: out + '/g-welcome.png' });
     await p.click('.sheet button.primary'); await p.waitForTimeout(500);
-    const steps = await p.evaluate(() => session && session.steps.map(s=>s.type));
-    ok('welcome_session_keeps_integrated_stages', steps && steps.length===3 && steps.every(x=>x==='conversation'), steps);
+    const check = await p.evaluate(() => {
+      if (!session || !session.unit) return null;
+      const unit=session.unit.id, lesson=conversationFor(unit);
+      if (!lesson || !Array.isArray(lesson.turns)) return null;
+      const expected=lesson.turns.map((_,turn)=>({type:'conversation',id:unit,turn}));
+      const link=UNIFIED_UNIT_PRELUDES[unit], source=link && unifiedEpisodeLesson(link[0]);
+      if(source && source.episode.lvl===session.unit.lvl && source.episode.scenes[link[1]])
+        expected.unshift({type:'conversation',id:'abroad:'+link[0],episodeId:link[0],turn:link[1]});
+      return {actual:session.steps,expected,unitPrelude:session.unitPrelude,hasPrelude:!!(expected[0] && expected[0].episodeId)};
+    });
+    ok('welcome_session_keeps_integrated_stages', !!check &&
+      JSON.stringify(check.actual)===JSON.stringify(check.expected) && check.unitPrelude===check.hasPrelude, check);
     await ctx.close(); }
 
   // 7) due reviews are visible in the home plan

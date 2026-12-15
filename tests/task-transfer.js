@@ -1,0 +1,90 @@
+/* Cross-context retrieval suggestions are curated, opt-in and not proficiency scores. */
+const {chromium,devices}=require('playwright');
+const path=require('path');
+const assert=require('assert');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  const context=await browser.newContext({...devices['Pixel 7'],viewport:{width:320,height:700}});
+  await context.addInitScript(()=>localStorage.setItem('malmun.v1',JSON.stringify({v:6,onboarded:true,level:'A1',conversationReviews:[{text:'legacy',unit:'old',due:1}]})));
+  const page=await context.newPage(), errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const input=process.argv[2], target=/^https?:\/\//.test(input)?input:'file://'+input;
+  await page.goto(target);
+  if(!await page.evaluate(()=>typeof taskTransferCandidates==='function'))await page.addScriptTag({path:path.join(path.dirname(input),'js/task-transfer.js')});
+  const result=await page.evaluate(()=>{
+   const n=1700000000000,day=24*60*60*1000,legacy=[{text:'legacy',unit:'old',due:1}];
+   const all=TASK_TRANSFER_EXPRESSIONS.map(e=>({id:e.id,lvl:e.lvl,en:e.en,ko:e.ko,usage:e.usage,units:e.units,cues:e.cues,valid:e.units.every(u=>taskTransferUnitEligible(e,u)),examples:e.units.map(u=>conversationFor(u).turns.find(t=>taskTransferTextMatches(t[2],e.en))?.[2])}));
+   const seed=[{id:'unknown',sourceUnit:'A1·쇼핑',due:2,stage:0}];
+   const first=taskTransferSchedule(seed,'a1-nice-to-meet-you','A1·스몰토크',n);
+   const duplicate=taskTransferSchedule(first.records,'a1-nice-to-meet-you','A1·스몰토크',n+10);
+   const unavailable=taskTransferSchedule(first.records,'a1-nice-to-meet-you','A1·쇼핑',n);
+   const due=first.records[1].due;
+   const tooEarly=taskTransferCandidates(first.records,'A1·직장·면접',due-1).length;
+   const source=taskTransferCandidates(first.records,'A1·스몰토크',due).length;
+   const wrongLevel=taskTransferCandidates(first.records,'A2·직장·면접',due).length;
+   const eligible=taskTransferCandidates(first.records,'A1·직장·면접',due);
+   const corrupt=taskTransferCandidates([{id:'a1-nice-to-meet-you',sourceUnit:'A2·스몰토크',due:1,stage:0}, {id:'a1-nice-to-meet-you',sourceUnit:'A1·스몰토크',due:NaN,stage:0}], 'A1·직장·면접',n).length;
+   const units=[{id:'A1·스몰토크',lvl:'A1'},{id:'A1·직장·면접',lvl:'A1'},{id:'A2·직장·면접',lvl:'A2'}];
+   const next=taskTransferNextCandidate(first.records,units,'A1','A1·스몰토크',due);
+   const excluded=taskTransferNextCandidate(first.records,units,'A1','A1·직장·면접',due);
+   const recentlyOffered=first.records.map((x,i)=>i===1?{...x,lastOffered:due}:x);
+   const delayed=taskTransferNextCandidate(recentlyOffered,units,'A1','A1·스몰토크',due+1);
+   const review=taskTransferResolve(first.records,1,'show',due,{typed:true,helpUsed:true});
+   const again=taskTransferResolve(review.records,1,'show',review.records[1].due,{typed:false,helpUsed:false});
+   const later=taskTransferResolve(again.records,1,'later',again.records[1].due);
+   return {all,seed,first,duplicate,unavailable,tooEarly,source,wrongLevel,eligible,corrupt,next,excluded,delayed,review,again,later,legacy,day};
+  });
+  assert.equal(result.all.length,8);
+  assert(result.all.every(e=>e.valid && e.ko && e.usage && e.units.length>=2 && new Set(e.units).size===e.units.length && e.units.every(u=>u.startsWith(e.lvl+'·') && e.cues[u]) && e.examples.every(Boolean)),'every approved lesson must contain the expression and a specific task cue');
+  assert.equal(result.seed.length,1,'scheduling must not mutate input');
+  assert.equal(result.first.ok,true);assert.equal(result.first.records[1].due,1700000000000+result.day);
+  assert.equal(result.duplicate.reason,'exists');assert.equal(result.unavailable.reason,'unavailable');
+  assert.equal(result.tooEarly,0);assert.equal(result.source,0);assert.equal(result.wrongLevel,0);assert.equal(result.corrupt,0);
+  assert.equal(result.eligible.length,1);assert.equal(result.next.unit.id,'A1·직장·면접');assert.equal(result.excluded,null);assert.equal(result.delayed,null);
+  assert.equal(result.review.records[1].due,result.first.records[1].due+3*result.day);assert.deepStrictEqual(result.review.records[1].lastReview,{at:result.first.records[1].due,shown:true,typed:true,helpUsed:true});
+  assert.equal(result.again.records[1].due,result.review.records[1].due+7*result.day);assert.equal(result.later.records[1].due,result.again.records[1].due+result.day);
+  assert.deepStrictEqual(result.first.records[0],result.seed[0],'unknown records must be preserved');
+  assert((await page.evaluate(()=>taskTransferSaveButtons('B1·여행',["I'd like to check in. I have a reservation."]).innerText)).includes("I'd like to… (표현 틀)"),'the incomplete frame must be labeled before it is saved');
+
+  await page.evaluate(()=>{
+   S.taskTransferReviews=[];
+   setFocusMode(true);
+   const container=document.createElement('div');container.id='transfer-test';document.querySelector('#app').replaceChildren(container);
+   container.append(taskTransferSaveButtons('A1·스몰토크',["I'm Mina. Nice to meet you."]));
+  });
+  const section=page.locator('#transfer-test');
+  await section.getByRole('button',{name:/다시 만나기 · Nice to meet you/}).click();
+  await page.waitForFunction(()=>Array.isArray(S.taskTransferReviews) && S.taskTransferReviews.length===1);
+  await page.evaluate(()=>{S.taskTransferReviews[0].due=Date.now()-1;const panel=taskTransferReviewPrompt('A1·직장·면접');document.querySelector('#transfer-test').replaceChildren(panel);});
+  const panel=section.locator('.task-transfer-review');await panel.locator('summary').click();
+  assert((await panel.innerText()).includes('팀에 온 것을 환영하는 새 동료에게 반갑다고 답해 보세요.'));
+  assert(!(await panel.innerText()).includes('뜻 · 만나서 반가워요'),'the meaning hint must remain optional');
+  assert(!(await panel.innerText()).includes('Nice to meet you'),'the English expression must be hidden until requested');
+  const userInput='This is a private practice response';
+  await panel.getByRole('textbox',{name:'지난 표현 떠올리기'}).fill(userInput);
+  await panel.getByRole('button',{name:'언제 쓰는지 보기'}).click();
+  assert((await panel.innerText()).includes('뜻 · 만나서 반가워요'));
+  await panel.getByRole('button',{name:'표현 확인하기'}).click();
+  assert((await panel.innerText()).includes('Nice to meet you'));
+  assert((await panel.innerText()).includes('Thank you. Nice to meet you.'),'show a complete example from this specific lesson');
+  assert((await panel.innerText()).includes('자동으로 정답이나 숙달을 판정하지 않아요'));
+  const state=await page.evaluate(()=>({records:S.taskTransferReviews,old:S.conversationReviews,raw:JSON.stringify(S),answer:document.querySelector('.task-transfer-review textarea').value}));
+  assert.equal(state.answer,'');assert(!state.raw.includes(userInput),'typed response must not be saved');
+  assert.deepStrictEqual(state.old,[{text:'legacy',unit:'old',due:1}]);
+  assert.equal(state.records[0].lastReview.shown,true);assert.equal(state.records[0].lastReview.typed,true);assert.equal(state.records[0].lastReview.helpUsed,true);
+  await page.evaluate(()=>{
+   const saved=taskTransferSchedule([], 'b1-id-like-to','B1·여행',Date.now()-2*TASK_TRANSFER_DAY);
+   S.taskTransferReviews=saved.records;
+   document.querySelector('#transfer-test').replaceChildren(taskTransferReviewPrompt('B1·쇼핑'));
+  });
+  await panel.locator('summary').click();
+  assert((await panel.innerText()).includes('셔츠를 다른 크기로 교환하고 싶다고 말해 보세요.'));
+  assert(!(await panel.innerText()).includes("I'd like to exchange"),'the example must not be exposed before checking');
+  await panel.getByRole('button',{name:'표현 확인하기'}).click();
+  assert((await panel.innerText()).includes('표현의 틀 · 뒤에 내용을 이어 말해요'));
+  assert((await panel.innerText()).includes("I'd like to exchange this shirt for a different size."),'complete example should match the target situation');
+  assert.equal(await page.evaluate(()=>S.taskTransferReviews[0].lastReview.helpUsed),false,'checking without asking for the optional meaning hint must remain distinguishable');
+  assert.deepStrictEqual(errors,[]);
+  await context.close();console.log('cross-context retrieval selection, privacy and scheduling: PASS');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,7 +1,5 @@
-/* 재잘 · free pronunciation check: record yourself, stop automatically when you finish (energy-based voice activity
-   detection on the phone), compare with the native recording, and score accuracy · completeness · fluency word by word.
-   Words come from the browser's speech recognition when it can run alongside the recording; rhythm and pauses come
-   from the audio itself, so fluency works even without recognition.
+/* 재잘 · 발음 연습: 원문을 듣고 녹음한 다음 자신의 발화와 인식된 문장을 확인한다.
+   음성인식의 결과와 말하기 속도는 발음의 정확도나 의사소통 능력 점수로 환산하지 않는다.
    Classic script: shares globals with the other js/ files, loaded in order by index.html; call functions from later files only inside functions, never at load time. */
 "use strict";
 const PRON = { FRAME_MS: 30, SILENCE_END_MS: 1200, MAX_MS: 12000, MIN_SPEECH_MS: 250 };
@@ -21,42 +19,32 @@ function vadSegments(frames, frameMs = PRON.FRAME_MS){
   if (start >= 0) segs.push([start, frames.length - quiet]);
   return {segments: segs.map(([a,b]) => ({start:a*frameMs, end:b*frameMs})).filter(s => s.end - s.start >= 60), floor, thr};
 }
-/* fluency: speaking time against the native clip, and pauses longer than 400 ms in the middle of the sentence */
-function fluencyScore(segments, nativeMs){
-  if (!segments.length) return {score:0, speechMs:0, pauses:0};
-  const speechMs = segments[segments.length-1].end - segments[0].start;
-  let pauses = 0; for (let i = 1; i < segments.length; i++) if (segments[i].start - segments[i-1].end >= 400) pauses++;
-  const pace = nativeMs ? Math.min(1, (nativeMs * 1.25) / Math.max(speechMs, 1)) : 1;
-  return {score: Math.max(0, Math.min(1, pace - pauses * .12)), speechMs, pauses};
-}
-/* words: each target word is matched to what was recognised (order kept); a near miss (one letter off) counts half */
-function wordScores(target, heard){
-  const T = toks(target), H = toks(heard||""); const r = lcs(H, T);
-  return T.map((w, j) => { if (r.keepB.has(j)) return {w, s:1};
-    const near = H.some(x => x.length > 2 && oneEdit(x, w)); return {w, s: near ? .5 : 0}; });
-}
-function pronScore(target, heard, segments, nativeMs, hasRecognition){
-  const flu = fluencyScore(segments, nativeMs);
-  if (!hasRecognition) return {words:null, accuracy:null, completeness:null, fluency:flu.score, total:Math.round(flu.score*100), flu};
-  const ws = wordScores(target, heard);
-  const completeness = ws.filter(x => x.s > 0).length / Math.max(1, ws.length);
-  const accuracy = ws.reduce((a,x) => a + x.s, 0) / Math.max(1, ws.length);
-  return {words:ws, accuracy, completeness, fluency:flu.score, total:Math.round((.45*accuracy + .3*completeness + .25*flu.score) * 100), flu};
-}
-
 /* ---------- recording ---------- */
 /* resolves with {blob, frames, heard, recognized} when the learner stops talking (or taps stop) */
 async function recordSpeech(onLevel, stopSignal){
   const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true}});
-  const ac = new (window.AudioContext || window.webkitAudioContext)(); const src = ac.createMediaStreamSource(stream);
-  const an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an); const buf = new Float32Array(an.fftSize);
-  const mime = ["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
-  const rec = new MediaRecorder(stream, mime ? {mimeType:mime} : undefined); const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  let ac, src, an, rec;
+  const chunks = [];
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)(); src = ac.createMediaStreamSource(stream);
+    an = ac.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const mime = ["audio/webm;codecs=opus","audio/mp4","audio/webm"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    rec = new MediaRecorder(stream, mime ? {mimeType:mime} : undefined);
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  } catch(e) {
+    stream.getTracks().forEach(t => t.stop());
+    if (ac) ac.close().catch(()=>{});
+    throw e;
+  }
+  const buf = new Float32Array(an.fftSize);
   let heard = "", recognized = false, sr = null;
   if (caps.dict && SR) { try { sr = new SR(); sr.lang = "en-US"; sr.interimResults = false; sr.continuous = true; sr.maxAlternatives = 1;
     sr.onresult = e => { let t = ""; for (let i = 0; i < e.results.length; i++) if (e.results[i].isFinal) t += e.results[i][0].transcript + " "; heard = t.trim(); recognized = true; };
     sr.onerror = () => {}; sr.start(); } catch(e) { sr = null; } }
-  rec.start(100);
+  try { rec.start(100); } catch(e) {
+    try { sr && sr.stop(); } catch(_) {}
+    stream.getTracks().forEach(t => t.stop()); ac.close().catch(()=>{}); throw e;
+  }
   const frames = []; const t0 = performance.now(); let spoke = false, quietMs = 0;
   return new Promise(resolve => {
     const tick = setInterval(() => {
@@ -72,54 +60,58 @@ async function recordSpeech(onLevel, stopSignal){
       rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); ac.close().catch(()=>{});
         /* recognition results arrive a moment after the audio ends */
         setTimeout(() => { try { sr && sr.stop(); } catch(e) {} setTimeout(() => resolve({blob: new Blob(chunks, {type: rec.mimeType || "audio/webm"}), frames, heard, recognized}), 500); }, 200); };
-      try { rec.stop(); } catch(e) { resolve({blob:null, frames, heard, recognized}); } };
+      try { rec.stop(); } catch(e) {
+        try { sr && sr.stop(); } catch(_) {}
+        stream.getTracks().forEach(t => t.stop()); ac.close().catch(()=>{});
+        resolve({blob:null, frames, heard, recognized});
+      } };
   });
 }
-/* the native clip's length and loudness envelope, for the pace comparison and the rhythm picture */
-async function nativeEnvelope(text){
-  const src = typeof clipFor === "function" && player && location.protocol !== "file:" ? clipFor(text) : null; if (!src) return null;
-  try { const res = await fetch(src); const ab = await res.arrayBuffer(); const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100);
-    const audio = await ac.decodeAudioData(ab); const ch = audio.getChannelData(0), step = Math.round(audio.sampleRate * PRON.FRAME_MS / 1000), frames = [];
-    for (let i = 0; i < ch.length; i += step) { let s = 0; const n = Math.min(step, ch.length - i); for (let k = 0; k < n; k++) s += ch[i+k]*ch[i+k]; frames.push(Math.sqrt(s / n)); }
-    const v = vadSegments(frames); const segs = v.segments;
-    return {frames, ms: segs.length ? segs[segs.length-1].end - segs[0].start : audio.duration * 1000};
-  } catch(e) { return null; }
-}
-function envelopeEl(frames, cls){
-  const mx = Math.max(...frames, .0001), n = Math.min(60, frames.length), step = frames.length / n;
-  return h("div",{class:"env " + cls,"aria-hidden":"true"}, ...[...Array(n)].map((_, i) => h("i",{style:`height:${Math.max(4, frames[Math.floor(i*step)] / mx * 100)}%`})));
-}
-
 /* ---------- the sheet ---------- */
 function openPronounce(en, ko){
   if (!canRecord()) { toast("이 브라우저에서는 녹음을 쓸 수 없어요."); return; }
-  openSheet("발음 연습", async inner => {
-    const nat = nativeEnvelope(en);
-    const kpis = h("div",{class:"kpis pa-kpis"}); const words = h("p",{class:"pa-words prompt-en"}, en); const envs = h("div",{class:"pa-envs"}); const note = h("p",{class:"ctx"});
+  openSheet("발음 연습", inner => {
+    const words = h("p",{class:"pa-words prompt-en"}, en);
+    const note = h("p",{class:"ctx",role:"status"},"문장을 듣고 내 목소리를 녹음해 다시 들어요. 발음의 정확도나 능력을 평가하지 않아요.");
+    const recognized = h("textarea",{rows:"2","aria-label":"인식된 문장 확인 및 수정",style:"width:100%;font-size:16px"});
+    const recognition = h("div",{class:"card-s",hidden:true}, h("b",{},"인식된 문장 · 직접 확인"),
+      h("p",{class:"ctx"},"음성 인식은 잘못 받아쓸 수 있어요. 말한 내용과 다르면 직접 고쳐 보세요."), recognized);
     const level = h("div",{class:"pa-level","aria-hidden":"true"}, h("i",{}));
-    const mine = h("button",{class:"speak",type:"button",disabled:true,html:ICON.spk+"<span>나의 발음</span>"});
+    const mine = h("button",{class:"speak",type:"button",disabled:true,html:ICON.spk+"<span>내 녹음 듣기</span>"});
     const go = h("button",{class:"primary pa-go",type:"button","data-act":"pa-record"}, "말하기");
-    inner.append(words, ko ? h("p",{class:"ctx"}, ko) : "", h("div",{class:"row"}, speakBtn(en,"원어민 발음"), mine), level, go, kpis, envs, note);
-    let url = null, signal = null;
-    mine.onclick = () => { if (!url) return; const a = new Audio(url); a.play().catch(()=>{}); };
+    inner.append(words, ko ? h("p",{class:"ctx"}, ko) : "", h("div",{class:"row"}, speakBtn(en,"문장 듣기"), mine), level, go,
+      h("p",{class:"ctx"},"음성 인식은 브라우저의 서비스를 사용하며 제공자에 따라 외부에서 처리될 수 있어요. 녹음과 인식 문장은 이 화면에만 머물러요."), recognition, note);
+    let url = null, signal = null, playback = null;
+    const stopPlayback = () => {
+      if (!playback) return;
+      const previous = playback; playback = null;
+      previous.pause(); previous.removeAttribute('src');
+    };
+    const onClose = () => {
+      if (inner.isConnected) return;
+      if (signal) signal.stop = true;
+      stopPlayback();
+      if (url) URL.revokeObjectURL(url);
+      url = null; document.removeEventListener("sheetclosed", onClose);
+    };
+    document.addEventListener("sheetclosed", onClose);
+    mine.onclick = () => { if (!url) return; stopPlayback(); const a = playback = new Audio(url); a.play().catch(()=>{ if (playback === a && inner.isConnected) note.textContent = "녹음을 재생하지 못했어요. 다시 녹음해 볼 수 있어요."; }); };
     go.onclick = async () => {
       if (signal) { signal.stop = true; return; }
-      hush(); signal = {stop:false}; go.textContent = "말하기 완료"; go.classList.add("live"); note.textContent = "듣고 있어요… 다 말하면 잠시 멈추면 돼요.";
+      stopPlayback(); hush(); signal = {stop:false}; go.textContent = "말하기 완료"; go.classList.add("live"); note.textContent = "듣고 있어요… 다 말하면 잠시 멈추면 돼요.";
       let r; try { r = await recordSpeech(v => { level.firstChild.style.width = Math.min(100, v * 600) + "%"; }, signal); }
-      catch(e) { signal = null; go.textContent = "말하기"; go.classList.remove("live"); note.textContent = "마이크를 쓸 수 없어요. 설정에서 마이크 권한을 허용해 주세요."; return; }
+      catch(e) { signal = null; if (!inner.isConnected) return; go.textContent = "다시 말하기"; go.classList.remove("live"); note.textContent = "녹음하지 못했어요. 마이크 권한과 브라우저의 녹음 지원 여부를 확인하고 다시 시도해 주세요."; return; }
+      if (!inner.isConnected) return;
       signal = null; go.textContent = "다시 말하기"; go.classList.remove("live"); level.firstChild.style.width = "0";
       if (url) URL.revokeObjectURL(url); url = r.blob && r.blob.size ? URL.createObjectURL(r.blob) : null; mine.disabled = !url;
-      const n = await nat, segs = vadSegments(r.frames).segments;
-      if (!segs.length) { note.textContent = "소리가 거의 안 들렸어요. 마이크에 조금 더 가까이 말해 볼래요?"; return; }
-      const res = pronScore(en, r.heard, segs, n && n.ms, r.recognized);
-      const pct = x => x == null ? "–" : Math.round(x*100) + "";
-      kpis.replaceChildren(...[["총점", res.total], ["정확도", pct(res.accuracy)], ["완성도", pct(res.completeness)], ["유창함", pct(res.fluency)]].map(([l, v]) => h("div",{class:"kpi"}, h("b",{}, String(v)), h("span",{}, l))));
-      if (res.words) { words.replaceChildren(...res.words.flatMap((x, i) => [i ? " " : "", h("button",{class:"pa-w " + (x.s >= 1 ? "ok" : x.s > 0 ? "near" : "miss"),type:"button",onclick:()=>say(x.w, .9)}, x.w)])); }
-      envs.replaceChildren(h("small",{class:"ctx"},"리듬 비교 (위: 원어민, 아래: 나)"), n ? envelopeEl(n.frames, "nat") : "", envelopeEl(r.frames, "me"));
-      note.textContent = (res.words ? (res.completeness < 1 ? `빨간 단어가 잘 안 들렸어요. 눌러서 들어 보고 다시 해 봐요. ` : "모든 단어가 들렸어요! ") : "이 기기에서는 단어 인식이 안 돼서 리듬과 속도만 봤어요. ")
-        + (res.flu.pauses ? `중간에 ${res.flu.pauses}번 끊겼어요. 덩어리로 이어 말해 봐요.` : n && res.flu.speechMs > n.ms * 1.4 ? "원어민보다 꽤 느려요. 한 번 더 듣고 리듬을 따라 해 봐요." : "끊김 없이 자연스러웠어요.");
-      sfx(res.total >= 80 ? "combo" : "ding"); track("shadow");
-      S.pron = [{t:Date.now(), en, total:res.total}, ...(S.pron||[])].slice(0, 30); save();
+      recognized.value = r.recognized && typeof r.heard === "string" ? r.heard.trim() : "";
+      recognition.hidden = !recognized.value;
+      const hasSound = vadSegments(r.frames || []).segments.length > 0;
+      if (!url) note.textContent = "녹음을 저장하지 못했어요. 마이크 권한을 확인하고 다시 말해 주세요.";
+      else if (!hasSound) note.textContent = "소리가 작게 녹음됐을 수 있어요. 내 녹음을 듣고 필요하면 다시 말해 주세요.";
+      else if (!recognized.value) note.textContent = "인식된 문장이 없어요. 내 녹음을 듣거나 다시 말해 주세요. 인식 실패는 발음 평가가 아니에요.";
+      else note.textContent = "내 녹음과 인식된 문장을 확인해요. 인식 결과는 발음 평가가 아니에요.";
+      if (url && hasSound) { sfx("ding"); track("shadow"); save(); }
     };
   });
 }
