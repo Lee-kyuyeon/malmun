@@ -125,11 +125,11 @@ const BADGES = [
   {id:"wm50", t:"단어 장인", d:"단어 50개 외우기", p:()=>[Object.keys(S.words||{}).filter(w=>mastery("w:"+w)>=3).length,50], r:40},
   {id:"talk5", t:"상황극 배우", d:"상황극 미션 모두 달성 5번", p:()=>[S.fullTalks||0,5], r:30},
   {id:"fix10", t:"다시 표현하기", d:"AI 제안과 비슷하게 다시 표현하기 10번 · 정확도 판정 아님", p:()=>[S.selfRepairs||0,10], r:25},
-  {id:"gA1", t:"A1 졸업", d:"A1 단원 모두 완료", p:()=>[gradDone("A1")?1:0,1], r:30},
-  {id:"gA2", t:"A2 졸업", d:"A2 단원 모두 완료", p:()=>[gradDone("A2")?1:0,1], r:40},
-  {id:"gB1", t:"B1 졸업", d:"B1 단원 모두 완료", p:()=>[gradDone("B1")?1:0,1], r:50},
-  {id:"gB2", t:"B2 졸업", d:"B2 단원 모두 완료", p:()=>[gradDone("B2")?1:0,1], r:80},
-  {id:"gC1", t:"C1 졸업", d:"C1 단원 모두 완료", p:()=>[gradDone("C1")?1:0,1], r:100},
+  {id:"gA1", t:"A1 학습 이수", d:"A1 단원 모두 완료", p:()=>[gradDone("A1")?1:0,1], r:30},
+  {id:"gA2", t:"A2 학습 이수", d:"A2 단원 모두 완료", p:()=>[gradDone("A2")?1:0,1], r:40},
+  {id:"gB1", t:"B1 학습 이수", d:"B1 단원 모두 완료", p:()=>[gradDone("B1")?1:0,1], r:50},
+  {id:"gB2", t:"B2 학습 이수", d:"B2 단원 모두 완료", p:()=>[gradDone("B2")?1:0,1], r:80},
+  {id:"gC1", t:"C1 학습 이수", d:"C1 단원 모두 완료", p:()=>[gradDone("C1")?1:0,1], r:100},
   {id:"early", t:"일찍 일어난 새", d:"오전 7시 전에 공부하기", p:()=>[S.earlyBird?1:0,1], r:10},
   {id:"owl", t:"올빼미", d:"밤 11시 이후에 공부하기", p:()=>[S.nightOwl?1:0,1], r:10},
   {id:"ear10", t:"귀가 트였다", d:"해외살이 장면 10개를 자막 없이 알아듣기", p:()=>[(S.ear&&S.ear.clean)||0,10], r:20},
@@ -177,7 +177,7 @@ function openShop(){
       Object.keys(SLOT_KO).forEach(slot => {
         const grid = h("div",{class:"shop"});
         ACC.filter(a=>a.slot===slot).forEach(a => { const own = S.owned.includes(a.id) || (a.badge && accUnlocked(a)), worn = S.outfit[slot] === a.id, open = accUnlocked(a);
-          const label = worn ? "착용 중" : own ? "갖고 있음" : !open ? (a.badge==="s100" ? "100일 연속 배지" : "레벨 졸업 배지") : a.price;
+          const label = worn ? "착용 중" : own ? "갖고 있음" : !open ? (a.badge==="s100" ? "100일 연속 배지" : "수준 학습 이수 배지") : a.price;
           grid.append(h("button",{class:"press"+(worn?" worn":"")+(!open?" lock":""),type:"button","aria-pressed":String(preview[slot]===a.id),"data-acc":a.id,onclick:()=>{ sfx("tap"); preview = {...preview, [slot]: preview[slot]===a.id ? null : a.id}; draw(); }},
             mascot(64, "idle", {[slot]:a.id}), h("b",{}, a.t), h("span",{class:"pr"+(typeof label === "number" ? "" : " txt"),html: typeof label === "number" ? CHERRY+" "+label : ""}, typeof label === "number" ? "" : label))); });
         inner.append(h("h3",{class:"sec-h"}, SLOT_KO[slot]), grid);
@@ -207,7 +207,7 @@ function openShop(){
       bo.disabled = (S.cherries||0) < BOOST_PRICE;
       bo.onclick = () => { if (!spend("2배 XP", BOOST_PRICE)) return; S.boostUntil = Math.max(Date.now(), S.boostUntil||0) + BOOST_MIN*60000; save(); sfx("combo"); toast("15분 동안 XP 두 배! 함께 학습해요"); draw(); };
       inner.append(h("h3",{class:"sec-h"},"아이템"), fz, bo);
-      if ((S.ledger||[]).length) inner.append(h("h3",{class:"sec-h"},"최근 체리 기록"), h("div",{class:"ledger"}, ...S.ledger.slice(0,6).map(x=>h("div",{}, h("span",{}, x.r), h("span",{class:x.n>0?"plus":"minus"}, (x.n>0?"+":"")+x.n)))));
+      if ((S.ledger||[]).length) inner.append(h("h3",{class:"sec-h"},"최근 체리 기록"), h("div",{class:"ledger"}, ...S.ledger.slice(0,6).map(x=>h("div",{}, h("span",{}, typeof x.r === "string" ? x.r.replace(/^([ABC][12]) 레벨 졸업$/, "$1 수준 학습 이수") : x.r), h("span",{class:x.n>0?"plus":"minus"}, (x.n>0?"+":"")+x.n)))));
     };
     draw();
   });

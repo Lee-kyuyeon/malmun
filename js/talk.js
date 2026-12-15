@@ -207,7 +207,7 @@ function startTalk(sc, opening){
   const finishBtn = h("button",{class:"ghost",type:"button",onclick:()=>endTalk()},"대화 마치고 피드백 받기");
   const mic = micFor(ta);
   const again = h("button",{class:"ghost sm",type:"button"},"다시 말하기"); again.hidden = true;
-  again.onclick = () => { if (caps.dict && !rec && talk && talk.active && !talk.busy) mic.recordAgain(); };
+  again.onclick = () => { if (caps.dict && !ta.disabled && talk && talk.active && !talk.busy) mic.recordAgain(); };
   ta._onSpoken = () => { again.hidden = !caps.dict; };
   const hf = h("input",{type:"checkbox",class:"switch",id:"hf-toggle",role:"switch"}); hf.checked = !!S.settings.handsfree;
   hf.onchange = () => { S.settings.handsfree = hf.checked; save(); sfx("tap"); toast(hf.checked ? "AI가 말을 마치면 바로 들을게요" : "핸즈프리를 껐어요"); };

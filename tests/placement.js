@@ -1,4 +1,5 @@
 const { chromium, devices } = require('playwright');
+const assert = require('assert');
 (async () => {
   const file = 'file://' + process.argv[2], out = process.argv[3];
   const b = await chromium.launch(); const errs = [];
@@ -54,6 +55,44 @@ const { chromium, devices } = require('playwright');
     await ctx.close();
     return {tabs, result, after, sessionLevels, me, sci, overflow};
   }
+  const check = await b.newPage();
+  await check.addInitScript(() => localStorage.setItem('malmun.v1', JSON.stringify({v:6,onboarded:true,level:'A2'})));
+  await check.goto(file);
+  const recommendations = await check.evaluate(() => ({
+    single: placementLevel(4,[{lvl:'C1',type:'listen',ok:true}],null,'A2'),
+    unrecognised: placementLevel(4,[{lvl:'C1',type:'listen',ok:null},{lvl:'C1',type:'recall',ok:true},{lvl:'C1',type:'recall',ok:true}],null,'A2'),
+    enough: placementLevel(4,[{lvl:'B1',type:'listen',ok:true},{lvl:'B1',type:'listen',ok:true},{lvl:'C1',type:'listen',ok:true}],null,'A2'),
+    noVoiceInfluence: placementLevel(1,[{lvl:'A2',type:'listen',ok:true},{lvl:'A2',type:'listen',ok:true}], 'strong','A2')
+  }));
+  assert.deepStrictEqual(recommendations,{single:'A2',unrecognised:'A2',enough:'B1',noVoiceInfluence:'A2'},'a single item, open response or speech rate must not determine level');
+  await check.close();
+  // When every listening attempt fails, neither a guess nor a skip is evidence
+  // about the learner. Open answers also must not become false proficiency scores.
+  const unavailable = await b.newContext({...devices['Pixel 7']});
+  await unavailable.addInitScript(()=>{if(!localStorage.getItem('malmun.v1'))localStorage.setItem('malmun.v1',JSON.stringify({v:6,onboarded:true,level:'A2'}));});
+  const noAudio=await unavailable.newPage();
+  await noAudio.goto(file);
+  await noAudio.evaluate(()=>{say=async()=>false;location.hash='#placement';});
+  await noAudio.getByRole('button',{name:/익숙한 상황에서 짧게 대화하기/}).click();
+  for(let i=0;i<10;i++){
+    const task=await noAudio.locator('#app .task').elementHandle();
+    const opts=noAudio.locator('.opt[data-id]');
+    if(await opts.count()){
+      await noAudio.getByRole('status').filter({hasText:'재생하지 못했어요'}).waitFor();
+      if(i===0)await noAudio.getByRole('button',{name:'잘 모르겠어'}).click();
+      else await opts.first().click();
+    } else {
+      await noAudio.locator('#answer').fill('An equally natural response');
+      await noAudio.getByRole('button',{name:'확인',exact:true}).click();
+    }
+    await noAudio.waitForFunction(el=>!el.isConnected,task);
+  }
+  if(await noAudio.locator('#intro').count())await noAudio.getByRole('button',{name:'건너뛰기',exact:true}).click();
+  assert((await noAudio.locator('.celebrate').innerText()).includes('A2'),'unavailable audio preserves the learner-selected starting point');
+  await noAudio.getByRole('button',{name:/이 레벨로 코스 시작/}).click();
+  const unavailableResult=await noAudio.evaluate(()=>({level:S.level,listen:S.placement.listen,speak:S.placement.speak,cards:Object.keys(S.cards).length}));
+  assert.deepStrictEqual(unavailableResult,{level:'A2',listen:null,speak:null,cards:0},'unheard and open answers do not become proficiency scores or scheduled mastery');
+  await unavailable.close();
   const right = await run('right'), wrong = await run('wrong');
   console.log(JSON.stringify({errs, right, wrong}, null, 1));
   await b.close();

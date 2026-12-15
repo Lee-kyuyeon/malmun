@@ -1,6 +1,6 @@
 /* 재잘 · placement, course, me, deck, science. Classic script: shares globals with the other js/ files, loaded in order by index.html; call functions from later files only inside functions, never at load time. */
 "use strict";
-/* ---------- PLACEMENT: self-assessment (DIALANG-style) → 10 adaptive items (CAT-style staircase) → 30s speaking sample (CAF) ---------- */
+/* ---------- PLACEMENT: optional self-assessment and provisional listening-based starting point ---------- */
 const PLACE_ITEMS = 10;
 /* placement core, kept pure so it can be tested with simulated learners (tests/curriculum.js) */
 function placementPool(L, used){
@@ -17,19 +17,18 @@ function placementPick(theta, used){
 }
 /* the first item moves a whole level so strong learners reach their level within 10 items, then the steps shrink */
 function placementUpdate(theta, i, ok){ const step = i === 0 ? 1 : i < 4 ? .5 : .25; return Math.max(0, Math.min(LEVELS.length-1, theta + (ok ? step : -step))); }
-/* the level is the highest one answered at least 60% right (rounding the staircase estimate placed learners a level too high
-   in simulation); a strong or weak 30-second speaking sample can move it by one level when the item answers allow it */
-function placementLevel(theta, results, speak){
-  const acc = L => { const r = (results||[]).filter(x=>x.lvl===L); return r.length ? r.filter(x=>x.ok).length / r.length : null; };
-  let best = 0; LEVELS.forEach((L,i) => { const a = acc(L); if (a !== null && a >= .6) best = Math.max(best, i); });
-  if (!results || !results.length) best = Math.max(0, Math.min(LEVELS.length-1, Math.floor(theta)));
-  if (speak === "strong" && best < LEVELS.length-1 && (acc(LEVELS[best+1]) ?? 0) >= .5) best++;
-  if (speak === "weak" && best > 0 && (acc(LEVELS[best]) ?? 1) < .8) best--;
-  return LEVELS[best];
+/* Two listening items at a level are a minimum for this tentative suggestion;
+   typed/recognised open answers and speaking rate are not proficiency evidence. */
+function placementLevel(theta, results, speak, selfLevel){
+  const evidence=(results||[]).filter(x=>x && (x.type==='listen' || x.type==null) && typeof x.ok==='boolean');
+  let best=-1;
+  LEVELS.forEach((L,i)=>{const rows=evidence.filter(x=>x.lvl===L);if(rows.length>=2 && rows.filter(x=>x.ok).length/rows.length>=.6)best=i;});
+  if(best>=0)return LEVELS[best];
+  return LEVELS.includes(selfLevel)?selfLevel:LEVELS[Math.max(0,Math.min(LEVELS.length-1,Math.floor(Number.isFinite(theta)?theta:0)))];
 }
 function viewPlacement(app){
   setFocusMode(true);
-  const P = {theta:0, i:0, used:new Set(), results:[], wpm:null, words:0, stage:"self"};
+  const P = {theta:0, selfLevel:null, i:0, used:new Set(), results:[], wpm:null, words:0, stage:"self"};
   const total = 1 + PLACE_ITEMS + (caps.dict ? 1 : 0);
   const leave = () => {
     if (LEVELS.includes(S.level)) { location.hash = "#home"; return; }
@@ -46,35 +45,41 @@ function viewPlacement(app){
     asker(box, "영어로 어느 정도 말할 수 있어?");
     box.append(h("p",{class:"ctx"},"가장 가까운 걸 골라 줘. 그다음 짧은 문제로 확인할게."));
     const pick = h("div",{class:"pick"});
-    LEVELS.forEach((L,i) => pick.append(h("button",{class:"press",type:"button",onclick:()=>{ P.theta = i; sfx("tap"); item(); }}, h("span",{}, h("b",{}, LEVEL_CAN[L])), h("small",{}, L))));
-    pick.append(h("button",{class:"press",type:"button",onclick:()=>{ P.theta = 0; sfx("tap"); item(); }}, h("span",{}, h("b",{},"잘 모르겠어")), h("small",{},"쉬운 것부터")));
+    LEVELS.forEach((L,i) => pick.append(h("button",{class:"press",type:"button",onclick:()=>{ P.theta = i; P.selfLevel=L; sfx("tap"); item(); }}, h("span",{}, h("b",{}, LEVEL_CAN[L])), h("small",{}, L))));
+    pick.append(h("button",{class:"press",type:"button",onclick:()=>{ P.theta = 0; P.selfLevel='A1'; sfx("tap"); item(); }}, h("span",{}, h("b",{},"잘 모르겠어")), h("small",{},"쉬운 것부터")));
     box.append(pick);
   }
   const pickCard = () => placementPick(P.theta, P.used);
   function answer(card, type, ok){
-    P.results.push({id:card.id, lvl:card.lvl, type, ok});
-    P.theta = placementUpdate(P.theta, P.i, ok);
-    sfx(ok ? "ding" : "tap"); P.i++;
+    P.results.push({id:card.id, lvl:card.lvl, type, ok:typeof ok==='boolean'?ok:null});
+    if(type==='listen' && typeof ok==='boolean')P.theta = placementUpdate(P.theta, P.i, ok);
+    sfx(ok===true ? "ding" : "tap"); P.i++;
     setTimeout(()=>{ if (location.hash === "#placement") item(); }, 380);
   }
   function item(){
     if (P.i >= PLACE_ITEMS) return caps.dict ? speak() : result();
     const card = pickCard(); if (!card) return result(); P.used.add(card.id);
-    const box = clear(1 + P.i); const type = P.i % 2 === 0 ? "listen" : "recall";
-    const dunno = h("button",{class:"ghost",type:"button"},"잘 모르겠어"); dunno.onclick = () => { dunno.disabled = true; answer(card, type, false); };
+    const box = clear(1 + P.i); const type = P.i % 2 === 0 ? "listen" : "recall"; let heard=false;
+    const dunno = h("button",{class:"ghost",type:"button"},"잘 모르겠어"); dunno.onclick = () => { dunno.disabled = true; answer(card, type, type==='listen' && heard ? false : null); };
     if (type === "listen") {
       const m = asker(box, "들리는 말, 무슨 뜻일까?");
-      const play = h("button",{class:"speak jumbo",type:"button","aria-pressed":"false","aria-label":"다시 듣기",html:ICON.spk+"<span>다시 듣기</span>"}); play.onclick = () => say(card.en, 1, play, m);
-      box.append(h("div",{class:"row",style:"justify-content:center"}, play));
+      const playStatus=h("p",{class:"ctx",role:"status"},"소리를 듣고 뜻을 골라요.");
+      const play = h("button",{class:"speak jumbo",type:"button","aria-pressed":"false","aria-label":"다시 듣기",html:ICON.spk+"<span>다시 듣기</span>"}); play.onclick = async () => {
+        let played=false;try { played=!!(await say(card.en, 1, play, m)); } catch (_) {}
+        if(!box.isConnected)return;heard=played || heard;
+        playStatus.textContent=heard?"소리를 듣고 뜻을 골라요.":"소리를 재생하지 못했어요. 다시 듣거나 건너뛰어도 수준 판단에 반영하지 않아요.";
+      };
+      box.append(h("div",{class:"row",style:"justify-content:center"}, play),playStatus);
       const others = shuffle(DECK.filter(c=>c.id!==card.id && c.lvl===card.lvl)).slice(0,3);
       const wrap = h("div",{class:"opts"});
-      shuffle([card, ...others]).forEach(o => wrap.append(h("button",{class:"opt","data-id":o.id,onclick:(e)=>{ wrap.querySelectorAll("button").forEach(b=>b.disabled=true); e.currentTarget.style.borderColor="var(--sky)"; answer(card, type, o.id===card.id); }}, o.ko)));
+      shuffle([card, ...others]).forEach(o => wrap.append(h("button",{class:"opt","data-id":o.id,onclick:(e)=>{ wrap.querySelectorAll("button").forEach(b=>b.disabled=true); e.currentTarget.style.borderColor="var(--sky)"; answer(card, type, heard ? o.id===card.id : null); }}, o.ko)));
       box.append(wrap, h("div",{class:"row"}, dunno));
       setTimeout(()=>{ if (document.contains(play)) play.click(); }, 300);
     } else {
       asker(box, "영어로 말해 볼래?");
+      box.append(h("p",{class:"ctx"},"자유롭게 떠올려 보세요. 인식 오류와 다양한 답을 고려해 이 답은 수준 추천에 반영하지 않아요."));
       box.append(h("p",{class:"prompt-ko"}, card.ko), h("div",{class:"row"}, dunno));
-      answerBox(box, caps.dict ? "또는 여기에 입력" : "영어로 입력하세요", ans => answer(card, type, grade(ans, card).score >= 0.8));
+      answerBox(box, caps.dict ? "또는 여기에 입력" : "영어로 입력하세요", () => answer(card, type, null));
     }
   }
   function speak(){
@@ -90,23 +95,25 @@ function viewPlacement(app){
     done.onclick = async () => { await stopDict();
       const words = toks(ta.value).length, ms = Number(ta.dataset.speechMs||0);
       P.words = words; P.wpm = ta.dataset.voiceEdited!=="1" && ms >= 3000 && words ? Math.round(words/(ms/60000)) : null;
-      /* fluency nudges the estimate a quarter step: long, fluent answers up; very short ones down */
+      /* Speaking rate is shown only as an optional reference, never used to suggest a level. */
       P.speak = null;
       result(); };
     actionBar(done, skip);
   }
   function result(){
     setFocusMode(false); app.replaceChildren(); stopDict();
-    const rec = placementLevel(P.theta, P.results, P.speak);
-    const acc = t => { const r = P.results.filter(x=>x.type===t); return r.length ? r.filter(x=>x.ok).length/r.length : 0; };
-    const listen = acc("listen"), spk = acc("recall");
+    const rec = placementLevel(P.theta, P.results, P.speak, P.selfLevel);
+    const listening = P.results.filter(x=>x.type==='listen' && typeof x.ok==='boolean');
+    const listen = listening.length ? listening.filter(x=>x.ok).length/listening.length : null;
+    const recallCount=P.results.filter(x=>x.type==='recall').length;
     let chosen = rec;
     const m = mascot(110,"happy"); speaker = m; confetti(); sfx("fanfare");
-    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"실력 진단 결과"), h("h1",{class:"title"}, "추천 시작 레벨"), h("span",{class:"lvl-badge",style:"font-size:28px"}, `${rec} ${LEVEL_KO[rec]}`), h("p",{class:"muted"}, "이 레벨의 목표: "+LEVEL_CAN[rec]+". 시작점으로 추천해요. 아래에서 바꿀 수 있어요.")));
+    app.append(h("section",{class:"celebrate"}, m, h("p",{class:"eyebrow"},"시작 수준 살펴보기"), h("h1",{class:"title"}, "추천 시작 레벨"), h("span",{class:"lvl-badge",style:"font-size:28px"}, `${rec} ${LEVEL_KO[rec]}`), h("p",{class:"muted"}, "이 수준의 목표: "+LEVEL_CAN[rec]+". 잠정적인 시작점이며 공인된 말하기 능력 판정은 아니에요. 아래에서 직접 바꿀 수 있어요.")));
     const hb = (lab, pct, val) => h("div",{class:"hbar"}, h("span",{}, lab), h("span",{class:"t"}, h("i",{style:`width:${Math.round(pct*100)}%`})), h("span",{class:"v"}, val));
-    app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"영역별 결과"), hb("듣기", listen, Math.round(listen*100)+"%"), hb("표현 문제", spk, Math.round(spk*100)+"%"),
+    app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"참여한 문제"), listen===null ? h("p",{class:"ctx"},"재생을 확인한 듣기 문제가 없어 듣기 결과를 판단하지 않았어요.") : hb("듣기", listen, Math.round(listen*100)+"%"),
+      h("p",{class:"ctx"},`표현을 떠올린 문항 · ${recallCount}회 · 답변의 정확성은 판단하지 않았어요.`),
       h("p",{class:"ctx"}, P.wpm ? `말하기 속도 참고 · 약 ${P.wpm} WPM` : "말하기 속도 참고 · 기록 없음"),
-      h("p",{class:"ctx"}, "듣기·표현 문제의 정답률과 인식 시간을 이용한 속도 추정치예요. 속도는 유창성 점수가 아니며 음성과 입력을 함께 사용한 답변은 제외해요.")));
+      h("p",{class:"ctx"}, "듣기 문항은 소리 재생을 확인한 경우만 포함해요. 말하기 속도는 유창성 점수가 아니며 수준 추천에 반영하지 않아요.")));
     const seg = h("div",{class:"seg",role:"group","aria-label":"시작 레벨 고르기"});
     const preview = h("div",{style:"display:flex;flex-direction:column;gap:8px"});
     const draw = () => {
@@ -117,11 +124,9 @@ function viewPlacement(app){
     draw();
     app.append(h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"내 코스 미리보기"), h("p",{class:"ctx"},"너무 쉽거나 어려우면 시작 레벨을 바꿔도 돼."), seg, preview));
     const go = h("button",{class:"cta",onclick:()=>{
-      S.level = chosen; S.placement = {date:dayKey(), theta:+P.theta.toFixed(2), level:rec, listen:+listen.toFixed(2), speak:+spk.toFixed(2), wpm:P.wpm};
-      /* chunks already answered correctly skip "new" and go straight to spaced review */
-      P.results.filter(r=>r.ok && !S.cards[r.id]).forEach(r=>schedule(r.id, 3));
+      S.level = chosen; S.placement = {date:dayKey(), theta:+P.theta.toFixed(2), level:rec, listen:listen===null?null:+listen.toFixed(2), speak:null, wpm:P.wpm};
       save(); sfx("tap"); location.hash = "#course"; }},
-      h("div",{}, h("b",{},"이 레벨로 코스 시작"), h("span",{},"진단에서 맞힌 표현은 복습으로 넘겨 둘게")), h("span",{class:"arrow","aria-hidden":"true"},"→"));
+      h("div",{}, h("b",{},"이 레벨로 코스 시작"), h("span",{},"선택한 수준은 나중에 바꿀 수 있어요")), h("span",{class:"arrow","aria-hidden":"true"},"→"));
     app.append(go);
   }
   self();
@@ -134,14 +139,14 @@ function viewExplore(app){
     h("p",{class:"muted"},"원하는 단원이나 학습 자료를 찾아보세요."));
   const links = [
     ["course","단원과 목표","수준과 목표를 보고 통합 학습을 시작해요", "#course"],
-    ["listen","해외살이 이야기","기존 에피소드를 다시 살펴봐요", "#abroad"],
+    ["listen","해외살이 이야기","대화를 듣고 말하며 표현을 익혀요", "#abroad"],
     ["talk","AI 대화 · 선택","AI를 준비해 선택한 주제로 더 대화해요", "#talk"],
     ["words","저장한 단어와 시험 목표","단어와 학습 목표를 관리해요", "#deck"]
   ];
   const resources=h("ul",{class:"explore-resources","aria-label":"학습 자료"});
   links.forEach(([id,title,description,url]) => resources.append(h("li",{},h("a",{class:"explore-resource",href:url,"data-explore":id,onclick:()=>{ if (id==="words") deckMode="words"; }},
     h("span",{}, h("b",{},title), h("small",{class:"ctx"},description)), h("span",{class:"resource-arrow","aria-hidden":"true"},"→")))));
-  app.append(resources, h("a",{class:"ghost explore-start",href:"#learn","data-explore":"integrated"},"대화 시작하기"));
+  app.append(resources, h("a",{class:"ghost explore-start",href:"#learn","data-explore":"integrated"},"장면 학습 시작하기"));
 }
 function viewCourse(app){
   const page = h("div",{class:"section-page section-course"}); app.append(page); app = page;
@@ -193,7 +198,8 @@ function viewMe(app){
   if (P) {
     const bar = (lab, pct, val) => h("div",{class:"hbar"}, h("span",{}, lab), h("span",{class:"t"}, h("i",{style:`width:${Math.round(Math.max(0,Math.min(1,pct))*100)}%`})), h("span",{class:"v"}, val));
     diag.append(h("p",{class:"ctx"}, `${P.date} 진단 · 추천 ${P.level} · 선택 ${myLevel()}`),
-      bar("듣기", P.listen, Math.round(P.listen*100)+"%"), bar("표현 문제", P.speak, Math.round(P.speak*100)+"%"),
+      Number.isFinite(P.listen) ? bar("듣기", P.listen, Math.round(P.listen*100)+"%") : h("p",{class:"ctx"},"듣기 결과 · 기록 없음"),
+      Number.isFinite(P.speak) ? bar("이전 표현 문제", P.speak, Math.round(P.speak*100)+"%") : h("p",{class:"ctx"},"표현 답변은 수준을 판정하지 않았어요."),
       h("p",{class:"ctx"}, P.wpm ? `말하기 속도 참고 · 약 ${P.wpm} WPM · 유창성 점수 아님` : "말하기 속도 참고 · 기록 없음"));
   } else diag.append(h("p",{class:"muted"},"아직 진단 전이에요. 3~4분이면 내 레벨과 맞춤 코스가 나와요."));
   diag.append(h("button",{class:"primary",onclick:()=>{ location.hash="#placement"; }}, P ? "다시 진단하기" : "진단 시작"));
@@ -223,7 +229,7 @@ function viewMe(app){
   const errs = Object.entries(S.errors||{}).sort((a,b)=>b[1]-a[1]);
   if (errs.length) historyGroup.append(h("p",{class:"note"}, "AI가 제안한 유형 · 오류 판정 아님", ...errs.slice(0,4).map(([k,v])=>h("span",{class:"chip warn"}, (ERR_KO[k]||"기타")+" "+v))));
   { const chip = (ok, on, off) => h("span",{class:"chip"+(ok?" ok":"")}, ok?on:off);
-    deviceGroup.append(h("p",{class:"note","data-note":"device"}, chip(!!caps.dict,"말하기 입력 켜짐","타이핑 입력"), chip(canSpeak(), hasClips() ? "원어민 녹음 음성" : "기기 음성","음성 없음"), chip(!!llm.engine, "AI 모델 준비됨", "AI 모델 미준비"), chip(store.ok,"이 기기에 저장","저장 안 됨 (사생활 보호 모드)"))); }
+    deviceGroup.append(h("p",{class:"note","data-note":"device"}, chip(!!caps.dict,"말하기 입력 켜짐","타이핑 입력"), chip(canSpeak(), hasClips() ? "미리 생성한 합성 음성" : "기기 음성","음성 없음"), chip(!!llm.engine, "AI 모델 준비됨", "AI 모델 미준비"), chip(store.ok,"이 기기에 저장","저장 안 됨 (사생활 보호 모드)"))); }
   deviceGroup.append(h("div",{class:"menu"},
     !isStandalone() ? h("button",{type:"button","data-open":"install",onclick:installApp}, h("span",{}, "홈 화면에 추가", h("small",{},"앱처럼 열고 오프라인에서도 연습")), h("span",{"aria-hidden":"true"},"→")) : "",
     h("button",{type:"button",onclick:()=>{ location.hash="#science"; }}, h("span",{}, "학습 설계와 연구 근거", h("small",{},"참고 연구와 재잘 효과의 검증 한계")), h("span",{"aria-hidden":"true"},"→"))));
@@ -264,7 +270,7 @@ function viewDeck(app){
 function viewWords(app){
   const mine = Object.keys(S.words||{});
   app.append(h("h2",{class:"title"}, wordScope==="mine" ? "내 단어장" : "자주 쓰는 단어"),
-    h("p",{class:"lead muted"}, wordScope==="mine" ? "말하다 막힌 단어가 여기 모여요. 자주 쓰는 단어는 자동으로, 드문 단어는 골라서 담아요." : "표현에 나오는 단어 전체예요. 자주 쓰는 순서로 보여 줘요."));
+    h("p",{class:"lead muted"}, wordScope==="mine" ? "대화에서 담은 단어와 표현을 살펴보고 다시 연습해요." : "표현에 나오는 단어 전체예요. 자주 쓰는 순서로 보여 줘요."));
   const fl = h("div",{class:"filters",role:"group","aria-label":"단어 범위"},
     h("button",{"aria-pressed":String(wordScope==="mine"),onclick:()=>{ wordScope="mine"; route(); }}, `내 단어장 ${mine.length}`),
     h("button",{"aria-pressed":String(wordScope==="all"),onclick:()=>{ wordScope="all"; route(); }}, `전체 단어 ${Object.keys(WORDS).length}`));
@@ -278,10 +284,12 @@ function viewWords(app){
       h("div",{class:"stagebars"}, ...vp.bands.map(b => h("div",{class:"hbar"}, h("span",{style:"font-size:12px"}, `${b.from}~${b.to}`), h("span",{class:"t"}, h("i",{style:`width:${b.met/b.total*100}%`})), h("span",{class:"v"}, `${b.met}`)))),
       h("button",{class:"primary","data-open":"wordcourse",onclick:()=>{ sfx("tap"); wordOnlyNext = true; location.hash = "#learn"; }}, "오늘의 단어 학습"))); }
   if (wordScope === "mine" && mine.length) { const now = Date.now();
-    const dueN = mine.filter(w => S.cards["w:"+w] && S.cards["w:"+w].due <= now).length, newN = Math.min(mine.filter(w=>!S.cards["w:"+w]).length, wordNewLeft());
+    const dueN = mine.filter(w => wordEntry(w) && S.cards["w:"+w] && S.cards["w:"+w].due <= now).length, newN = Math.min(mine.filter(w=>wordEntry(w) && !S.cards["w:"+w]).length, wordNewLeft());
     app.append(h("button",{class:"cta","data-open":"wordonly",onclick:()=>{ sfx("tap"); wordOnlyNext = true; location.hash = "#learn"; }}, h("div",{}, h("b",{},"단어만 복습하기"), h("span",{}, `복습 ${dueN}개 · 새 단어 ${newN}개 (하루 ${wordsPerDay()}개까지)`)), h("span",{class:"arrow","aria-hidden":"true"},"→")));
-    app.append(h("p",{class:"ctx"},"단어는 만나기 → 뜻 알아보기 → 문장 속 빈칸 → 한→영 떠올리기 → 다른 문장 빈칸 → 내 문장 만들기 순서로 올라가요. 틀리면 한 칸 내려가요.")); }
-  const list = (wordScope==="mine" ? mine.map(wordEntry).filter(Boolean) : Object.values(WORDS)).sort((a,b)=>a.band-b.band || a.w.localeCompare(b.w));
+    app.append(h("p",{class:"ctx"},"단어는 뜻을 확인한 뒤 문장 속 빈칸과 떠올리기를 연습해요. 여러 단어 표현과 축약형은 현재 뜻 확인으로 복습해요.")); }
+  // Saved words without a dictionary meaning remain visible, but are not
+  // scheduled as learnable cards until a meaning is supplied.
+  const list = (wordScope==="mine" ? mine.map(w=>wordEntry(w)||{w,ko:"뜻을 직접 적어 주세요",pos:"",band:3,pendingMeaning:true}) : Object.values(WORDS)).sort((a,b)=>a.band-b.band || a.w.localeCompare(b.w));
   if (!list.length) { const m = mascot(90); app.append(h("section",{class:"celebrate"}, m, h("p",{class:"muted"},"아직 비어 있어요. 학습하면서 단어를 담으면 여기서 다시 볼 수 있어요."))); return; }
   /* the full dictionary has ~2,900 words: render in pages so the tab stays fast on phones */
   const box = h("div",{class:"cards"}); const PAGE = 150; let shown = 0;
@@ -289,9 +297,9 @@ function viewWords(app){
   const renderMore = () => { list.slice(shown, shown + PAGE).forEach(row); shown += PAGE; more.hidden = shown >= list.length; more.textContent = `더 보기 (${Math.max(0, list.length - shown)}개 남음)`; };
   const row = e => { const m = mastery("w:"+e.w);
     box.append(h("button",{class:"card deck-card",onclick:()=>openWord(e.w),"aria-label":e.w+" 단어 카드"},
-      h("div",{class:"en"}, e.w, " ", e.ipa ? h("span",{class:"ipa",style:"font-size:13px;font-weight:400"}, e.ipa+" ") : "", h("span",{class:"chip band"+e.band,style:"font-weight:400"}, BAND_KO[e.band].split(" · ")[0]), (e.parts&&e.parts.length) ? h("span",{class:"chip",style:"font-weight:400;margin-left:4px"},"해부") : ""),
-      h("div",{class:"ko"}, e.pos+" · "+e.ko),
-      hasWord(e.w) ? h("div",{class:"m"}, h("div",{class:"meter"}, ...[1,2,3,4,5].map(k=>h("i",{class:k<=wordStage(e.w)?"on":""}))), h("span",{}, STAGE_KO[wordStage(e.w)]))
+      h("div",{class:"en"}, e.w, " ", e.ipa ? h("span",{class:"ipa",style:"font-size:13px;font-weight:400"}, e.ipa+" ") : "", h("span",{class:"chip band"+e.band,style:"font-weight:400"}, e.pendingMeaning?"뜻 미정":e.manual?"직접 기록":e.contextual?"문맥 표현":BAND_KO[e.band].split(" · ")[0]), (e.parts&&e.parts.length) ? h("span",{class:"chip",style:"font-weight:400;margin-left:4px"},"해부") : ""),
+      h("div",{class:"ko"}, e.pos ? e.pos+" · "+e.ko : e.ko),
+      e.pendingMeaning ? h("div",{class:"m"},"뜻을 적으면 복습할 수 있어요.") : hasWord(e.w) ? h("div",{class:"m"}, h("div",{class:"meter"}, ...[1,2,3,4,5].map(k=>h("i",{class:k<=wordStage(e.w)?"on":""}))), h("span",{}, STAGE_KO[wordStage(e.w)]))
         : h("div",{class:"m"}, h("div",{class:"meter"}, ...[0,1,2,3,4].map(k=>h("i",{class:k<=m-1||(k===0&&m>0)?"on":""}))), h("span",{}, MASTERY_LABEL[m])))); };
   more.onclick = renderMore; renderMore();
   app.append(box, more);

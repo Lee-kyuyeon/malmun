@@ -44,15 +44,21 @@ const assert=require('assert');
   assert(values.existingNewAward.daily.done.includes('conversation'));assert.equal(values.existingNewAward.cherries,10);assert.equal(values.existingNewAward.ledger.length,1);
   assert.equal(count(values.preexistingCount),2);assert.equal(values.afterOne.cherries,15);
   assert.deepStrictEqual(ids(values.newDay),['session','produce','conversation']);assert.equal(count(values.newDay),0);assert.equal(values.newDay.cherries,10);
-  await page.evaluate(()=>{S=hydrate({v:6,onboarded:true,level:'B1',cards:{}});session=buildConversationSession();rememberSession(0);renderStep();});
-  for(let i=0;i<3;i++){
+  const flow=await page.evaluate(()=>{S=hydrate({v:6,onboarded:true,level:'B1',cards:{}});S.focusUnit='B1·카페·식당';session=buildConversationSession();rememberSession(0);renderStep();return session.steps.map(s=>({id:s.id,turn:s.turn,episodeId:s.episodeId||null}));});
+  assert.equal(flow.length,4,'the linked scene precedes the three original unit turns');
+  assert.equal(flow[0].episodeId,'cafe');
+  assert.deepStrictEqual(flow.slice(1).map(s=>s.turn),[0,1,2]);
+  for(let i=0;i<flow.length;i++){
     await page.locator('textarea[aria-label="직접 답하기"]').fill('That sounds good.');
     await page.getByRole('button',{name:'답 확인하기'}).click();
-    if(await page.getByRole('button',{name:'갈 수 있어요'}).count())await page.getByRole('button',{name:'갈 수 있어요'}).click();
-    await page.getByRole('button',{name:i===2?'대화 마치기':'다음 대화'}).click();
+    if(await page.getByRole('button',{name:'다른 답으로 계속'}).count())await page.getByRole('button',{name:'다른 답으로 계속'}).click();
+    await page.getByRole('button',{name:i===flow.length-1?'대화 마치기':'다음 대화'}).click();
+    const progress=await page.evaluate(()=>({count:S.daily.counts.conversation_turn,awards:S.ledger.filter(x=>x.r.startsWith('미션: 대화에서 직접 답하기')).length}));
+    assert.equal(progress.count,i+1,'each episode or unit response counts once');
+    assert.equal(progress.awards,i>=2?1:0,'the three-response mission awards only once, even when a prelude adds another turn');
   }
   const actual=await page.evaluate(()=>({daily:S.daily,awards:S.ledger.filter(x=>x.r.startsWith('미션: 대화에서 직접 답하기'))}));
-  assert.equal(actual.daily.counts.conversation_turn,3,'the actual conversation flow must count each completed turn');
+  assert.equal(actual.daily.counts.conversation_turn,4,'the actual conversation flow must count the prelude and each completed unit turn');
   assert(actual.daily.done.includes('conversation'));assert.equal(actual.awards.length,1,'one completed conversation grants the mission reward exactly once');
   assert.deepStrictEqual(errors,[]);console.log('conversation missions migration PASS');
  }finally{await browser.close();}

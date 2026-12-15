@@ -32,17 +32,27 @@ function unlockClips(){ if (clipsUnlocked || !player || !player.paused) return; 
   try { player.src = SILENT; const p = player.play(); if (p) p.then(()=>{ if (player.src === SILENT) player.pause(); }).catch(()=>{}); } catch(e) {} }
 addEventListener("pointerdown", unlockClips, {capture:true}); addEventListener("keydown", unlockClips, {capture:true});
 function playClip(src, rate, onStart){ return new Promise(res => {
-  let done = false; let timer; const end = ok => { if (done) return; done = true; clearTimeout(timer); if (stopCur === stop) stopCur = null; player.onended = player.onerror = player.onplaying = null; res(ok); };
+  let done = false; let timer; const end = ok => { if (done) return; done = true; clearTimeout(timer); if (stopCur === stop) stopCur = null; player.onended = player.onerror = player.onplaying = player.onloadedmetadata = player.ondurationchange = null; res(ok); };
   const stop = () => { try { player.pause(); } catch(e) {} end(null); };
+  // A fixed wall-clock limit cuts off long clips when playback is slowed.
+  // Wait generously for metadata, then use the actual duration and speed.
+  const arm = () => { clearTimeout(timer); const duration=player.duration, speed=Number.isFinite(rate) && rate>0 ? rate : 1;
+    const limit=Number.isFinite(duration) && duration>0 ? Math.max(30000,duration*1000/speed+15000) : 60000;
+    timer=setTimeout(()=>{try{player.pause();}catch(e){} end(false);},limit); };
   if (stopCur) stopCur(); stopCur = stop;
   try { player.src = src; player.defaultPlaybackRate = player.playbackRate = rate; if ("preservesPitch" in player) player.preservesPitch = true;
-    player.onplaying = onStart; player.onended = () => end(true); player.onerror = () => end(false);
-    const p = player.play(); if (p) p.catch(() => end(false)); timer = setTimeout(() => { player.pause(); end(false); }, 20000);
+    player.onloadedmetadata = player.ondurationchange = arm; player.onplaying = () => { arm(); if(onStart)onStart(); }; player.onended = () => end(true); player.onerror = () => end(false);
+    arm(); const p = player.play(); if (p) p.catch(() => end(false));
   } catch(e) { end(false); } }); }
 function hush(){ if (stopCur) stopCur(); try { speechSynthesis.cancel(); } catch(e) {} }
 function speakTTS(text, rate, onStart, m){ return new Promise(res => { if (!("speechSynthesis" in window)) return res(false);
-  const timer = setTimeout(() => done(false), 12000);
-  function done(ok){ clearTimeout(timer); res(ok); }
+  // Device speech fallback may read an entire scene slowly. Estimate a safe
+  // timeout from text length and speed; cancel explicitly on timeout or hush.
+  const words=String(text||"").trim().split(/\s+/).filter(Boolean).length, speed=Number.isFinite(rate) && rate>0 ? rate : 1;
+  let finished=false; const timer=setTimeout(()=>{try{speechSynthesis.cancel();}catch(e){} done(false);},Math.max(30000,15000+words*1000/speed));
+  function done(ok){ if(finished)return; finished=true; clearTimeout(timer); if(stopCur===stop)stopCur=null; res(ok); }
+  function stop(){ try{speechSynthesis.cancel();}catch(e){} done(null); }
+  if(stopCur)stopCur();stopCur=stop;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang="en-US"; if (enVoice) u.voice=enVoice; u.rate = rate;
     u.onstart = onStart; u.onboundary = () => { if (m) { m.classList.add("open"); setTimeout(()=>m.classList.remove("open"), 90); } };
     u.onend = () => done(true); u.onerror = () => done(false); speechSynthesis.speak(u);
@@ -81,12 +91,28 @@ function refreshMics(){ document.querySelectorAll(".mic").forEach(m=>m.hidden=!c
 function micFor(field, opts={}){
   const b = h("button",{class:"mic",type:"button","aria-label":"말해서 입력",html:ICON.mic});
   b.hidden = !caps.dict;
+  // A pending recognition result must never overwrite a learner's edits.
+  // Recognition's own synthetic input event is ignored; other programmatic
+  // input is ignored only if it did not change the field (e.g. a redraw).
+  field.addEventListener("input", e => {
+    const s = dictSession;
+    if (!s || s.field !== field || s.emittingResult || (!e.isTrusted && field.value === s.lastEmittedValue)) return;
+    if (field.dataset.voiceInput === "1") field.dataset.voiceEdited = "1";
+    killDict();
+    if (s.hasResult && field.value.trim() && typeof field._onSpoken === "function") field._onSpoken();
+    toast("직접 입력해 음성 입력을 멈췄어요. 다시 말할 수도 있어요.");
+  });
   const listen = (replace = false) => {
     if (dictSession || rec) { stopDict(); return; }
-    if (replace) { delete field.dataset.voiceEdited; delete field.dataset.voiceInput; delete field.dataset.speechMs; }
-    else if(field.value.trim() && field.dataset.voiceInput!=="1")field.dataset.voiceEdited="1";
+    if(replace){
+      // Re-record means start with an empty answer immediately, even when
+      // recognition later fails. Notify the surrounding form before starting.
+      field.value=""; delete field.dataset.voiceInput; delete field.dataset.voiceEdited; delete field.dataset.speechMs;
+      field.dispatchEvent(new Event("input",{bubbles:true}));
+    }
+    if(!replace && field.value.trim() && field.dataset.voiceInput!=="1")field.dataset.voiceEdited="1";
     hush();
-    const s = {field, button:b, stopping:false, base:replace ? "" : field.value.trim(), hasResult:false, speaking:false, first:0, last:0, restarts:0, watchdog:null, silence:null, restart:null};
+    const s = {field, button:b, stopping:false, base:replace ? "" : field.value.trim(), replacePending:replace, hasResult:false, speaking:false, first:0, last:0, restarts:0, watchdog:null, silence:null, restart:null, lastEmittedValue:field.value, emittingResult:false};
     dictSession = s;
     const finish = () => {
       if (dictSession !== s) return;
@@ -101,12 +127,22 @@ function micFor(field, opts={}){
       clearTimeout(s.silence);
       if (!opts.continuous && s.hasResult) s.silence = setTimeout(()=>{ if (dictSession === s) stopDict(); }, 2600);
     };
+    const armWatchdog = () => {
+      clearTimeout(s.watchdog);
+      s.watchdog=setTimeout(()=>{
+        if(dictSession!==s)return;
+        if(s.hasResult){toast("음성 인식이 응답하지 않아 여기까지 입력했어요. 다시 말하거나 직접 고칠 수 있어요.");stopDict();return;}
+        killDict(); micStalls++; if(micStalls>=2){caps.dict=false;refreshMics();toast("이 기기에서는 음성 인식이 응답하지 않아 타이핑으로 진행해요.");}
+        else toast("음성 인식이 응답하지 않아요. 한 번 더 눌러 보거나 입력해 주세요.");
+        if(typeof field._onStall==="function")field._onStall(micStalls);
+      },8000);
+    };
     const start = () => {
       if (dictSession !== s || s.stopping || !document.contains(field)) { finish(); return; }
       let r; try { r = new SR(); } catch(e) { finish(); toast("음성 인식을 시작하지 못했어요. 다시 시도하거나 입력해 주세요."); return; }
       rec = r; r.lang = "en-US"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
       let error = false;
-      r.onspeechstart = () => { if (dictSession === s) { s.speaking = true; clearTimeout(s.silence); } };
+      r.onspeechstart = () => { if (dictSession === s) { s.speaking = true; clearTimeout(s.silence); armWatchdog(); } };
       r.onspeechend = () => { if (dictSession === s) { s.speaking = false; scheduleSilence(); } };
       r.onresult = e => {
         if (dictSession !== s || rec !== r) return;
@@ -114,9 +150,11 @@ function micFor(field, opts={}){
         for (let i=0;i<e.results.length;i++){ const x=e.results[i], text=String(x[0].transcript||"").trim(); if (text) pieces.push(text); if (!x.isFinal) interim = true; }
         const recognized = pieces.join(" ");
         if (!recognized) return;
+        if(s.replacePending){delete field.dataset.voiceEdited;delete field.dataset.voiceInput;delete field.dataset.speechMs;s.replacePending=false;}
         if (!s.first) s.first = now; s.last = now; s.hasResult = true; micStalls = 0;
-        clearTimeout(s.watchdog); field.value = [s.base, recognized].filter(Boolean).join(" "); field.dataset.voiceInput = "1";
-        field.placeholder = "듣고 있어요…"; field.dispatchEvent(new Event("input"));
+        clearTimeout(s.watchdog); if(interim || s.speaking)armWatchdog(); field.value = [s.base, recognized].filter(Boolean).join(" "); field.dataset.voiceInput = "1";
+        field.placeholder = "듣고 있어요…"; s.lastEmittedValue=field.value; s.emittingResult=true;
+        try { field.dispatchEvent(new Event("input")); } finally { s.emittingResult=false; }
         if (interim || s.speaking) clearTimeout(s.silence); else scheduleSilence();
       };
       r.onerror = e => {
@@ -137,14 +175,11 @@ function micFor(field, opts={}){
       try { r.start(); b.classList.add("live"); b.setAttribute("aria-label","말하기 마치기"); field.placeholder = "듣고 있어요…"; }
       catch(e) { finish(); toast("음성 인식을 시작하지 못했어요. 다시 시도하거나 입력해 주세요."); }
     };
-    s.watchdog = setTimeout(() => { if (dictSession !== s || s.hasResult) return; killDict();
-      micStalls++; if (micStalls >= 2) { caps.dict = false; refreshMics(); toast("이 기기에서는 음성 인식이 응답하지 않아 타이핑으로 진행해요."); }
-      else toast("음성 인식이 응답하지 않아요. 한 번 더 눌러 보거나 입력해 주세요.");
-      if (typeof field._onStall === "function") field._onStall(micStalls); }, 8000);
+    armWatchdog();
     start();
   };
   b.onclick = () => listen();
-  b.recordAgain = () => listen(true);
+  b.recordAgain = () => { if(dictSession || rec)killDict(); listen(true); };
   return b;
 }
 async function stopDict(){

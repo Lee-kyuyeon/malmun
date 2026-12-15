@@ -33,7 +33,9 @@ const assert=require('assert');
  await p.waitForTimeout(400);await p.locator('textarea[aria-label="직접 답하기"]').fill('That works.');
  await p.getByRole('button',{name:'답 확인하기'}).click();await p.getByRole('button',{name:'AI와 한마디 더'}).click();
  await p.locator('textarea[aria-label="AI 후속 질문에 답하기"]').fill('Maybe tomorrow.');await p.getByRole('button',{name:'추가 답변 확인'}).click();
- await p.getByRole('button',{name:'다음 대화'}).click();
+ // This deliberately shortened test session has one turn, so finishing it
+ // uses the completion label rather than claiming another turn follows.
+ await p.getByRole('button',{name:'대화 마치기'}).click();
  assert.deepStrictEqual(await p.evaluate(()=>S.integratedHistory[0].speak.map(x=>x.mode)),['text','text']);
  assert.equal(await p.evaluate(()=>JSON.stringify(S.integratedHistory[0]).includes('Maybe tomorrow')),false);
  await p.evaluate(()=>{S.focusUnit='B1·스몰토크';session=buildConversationSession();renderStep();});
