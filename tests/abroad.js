@@ -51,7 +51,11 @@ async function scene(p, i, { wrong = false, help = 0 } = {}) {
     const ctas = await p.$$eval('.cta', c => c.map(x => x.innerText.split(String.fromCharCode(10))[0]));
     ok('home_unified_learning', (await p.locator('.daily-plan .cta').innerText()).includes('듣고 답하며 필요한 표현을 익혀요'), ctas);
     await p.click('nav.tabs a[data-tab="explore"]');
-    ok('single_curriculum_navigation', await p.locator('[data-explore="course"]').count() === 1 && await p.locator('[data-explore="listen"]').count() === 0);
+    // The navigation click updates the hash; rendering happens in the later
+    // hashchange event. count() is immediate and must not race that event.
+    await p.waitForSelector('[data-explore="course"]', { state: 'visible' });
+    const resources = { course: await p.locator('[data-explore="course"]').count(), listen: await p.locator('[data-explore="listen"]').count() };
+    ok('single_curriculum_navigation', resources.course === 1 && resources.listen === 0, resources);
     await p.click('[data-explore="course"]'); await p.waitForTimeout(400);
     ok('practice_tab_opens_curriculum', await p.evaluate(() => location.hash === '#course' && document.querySelector('nav.tabs a[data-tab="explore"]').getAttribute('aria-current') === 'page'));
     await p.evaluate(() => { location.hash = '#me'; }); await p.waitForTimeout(500);

@@ -119,6 +119,10 @@ const assert=require('assert');
   assert.equal(await p.evaluate(()=>JSON.stringify(S.unifiedEpisodeProgress)),before.episodeHistory,'legacy episode participation stays unchanged');
   await p.evaluate(()=>{flushCelebration=()=>{};say=async()=>false;});
   await p.locator('.home-lesson-card .cta').click();await p.waitForURL(/#learn$/);
+  // A hash update is synchronous, but its hashchange handler restores the
+  // session and renders the next step asynchronously. Wait for both rather
+  // than treating a changed URL as proof that resume has completed.
+  await p.waitForFunction(()=>session?.unit?.id==='B1·카페·식당' && session.i===1 && !!document.querySelector('.conversation-task textarea[aria-label="직접 답하기"]'));
   assert.equal(await p.evaluate(()=>session.i),1,'home resumes the exact next story step');
   for(let i=1;i<before.count;i++){
     await p.getByRole('textbox',{name:'직접 답하기'}).fill('Yes, please.');
