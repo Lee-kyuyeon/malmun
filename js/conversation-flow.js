@@ -16,12 +16,17 @@ function conversationReviewCandidate(curriculum){
 function conversationNextUnit(curriculum){
   const units=curriculum.units.filter(u=>u.lvl===myLevel() && conversationFor(u.id));
   if (!units.length) return null;
+  const remaining=typeof getUnifiedUnitProgress==='function' ? units.filter(u=>!getUnifiedUnitProgress(u.id).completed) : units;
+  const available=remaining.length ? remaining : units;
   const last=S.rotation && S.rotation[myLevel()];
-  const transfer=taskTransferNextCandidate(S.taskTransferReviews,units,myLevel(),last,Date.now());
+  const transfer=taskTransferNextCandidate(S.taskTransferReviews,available,myLevel(),last,Date.now());
   if(transfer) return transfer.unit;
   const candidate=conversationReviewCandidate(curriculum);
-  if(candidate) return candidate.unit;
-  return units[(units.findIndex(u=>u.id===last)+1)%units.length];
+  if(candidate && available.some(u=>u.id===candidate.unit.id)) return candidate.unit;
+  // Preserve the original ordering even when the last unit has just completed.
+  const index=units.findIndex(u=>u.id===last);
+  for(let n=1;n<=units.length;n++){const unit=units[(index+n)%units.length];if(available.some(u=>u.id===unit.id))return unit;}
+  return available[0];
 }
 /* Manually reviewed links only: same level and a related real-life purpose.
    These are an additional scene, not proof that an episode was completed. */
@@ -39,12 +44,13 @@ function buildConversationSession(){
   if(!unit) return buildIntegratedSession();
   S.focusUnit=null;
   const lesson=conversationFor(unit.id);
-  const steps=lesson.turns.map((_,turn)=>({type:'conversation',id:unit.id,turn}));
-  const link=UNIFIED_UNIT_PRELUDES[unit.id], source=link && unifiedEpisodeLesson(link[0]);
-  if(source && source.episode.lvl===unit.lvl && source.episode.scenes[link[1]])steps.unshift({type:'conversation',id:'abroad:'+link[0],episodeId:link[0],turn:link[1]});
-  return {steps,i:0,combo:0,xp:0,right:0,total:0,misses:{},retried:new Set(),started:Date.now(),done:false,unitPrelude:!!(source && steps[0].episodeId),
+  const plan=typeof unifiedCurriculumPlan==='function' && unifiedCurriculumPlan(unit.id);
+  // All entry points use the same unit plan. Its story scenes and the unit's
+  // existing conversation are a single resumable session.
+  const steps=plan && Array.isArray(plan.steps) ? plan.steps.map(step=>({...step})) : lesson.turns.map((_,turn)=>({type:'conversation',id:unit.id,turn}));
+  return {steps,i:0,combo:0,xp:0,right:0,total:0,misses:{},retried:new Set(),started:Date.now(),done:false,unitPrelude:!!steps[0]?.episodeId,storyUnit:!!plan,
     rotationUnit:chosen?null:unit.id,unit:{id:unit.id,complete:unit.complete,lvl:unit.lvl},story:true,storyViewed:false,
-    integrated:{unit:unit.id,goal:lesson.goal,listen:[],words:[],speak:[]}};
+    integrated:{unit:unit.id,goal:plan?.storyGoal || lesson.goal,listen:[],words:[],speak:[]}};
 }
 /* Episodes and unit lessons share the same response renderer. Existing episode
    audio and ids stay intact; the additional reply is authored per scene. */
@@ -64,23 +70,18 @@ const UNIFIED_UNIT_AUDIO={
   'A1·스몰토크':{1:['beginner-a1',2]}
 };
 function unifiedUnitAudio(step){
-  const link=UNIFIED_UNIT_AUDIO[step.id] && UNIFIED_UNIT_AUDIO[step.id][step.turn];
+  const link=step.sourceEpisode && Number.isInteger(step.sourceScene) ? [step.sourceEpisode,step.sourceScene] : UNIFIED_UNIT_AUDIO[step.id] && UNIFIED_UNIT_AUDIO[step.id][step.turn];
   const episode=link && typeof EPISODES!=='undefined' && EPISODES.find(e=>e.id===link[0]);
   return episode && episode.scenes[link[1]] || null;
 }
 function startUnifiedEpisode(episode,quick=false){
-  const lesson=episode && unifiedEpisodeLesson(episode.id);
-  if(!lesson){toast('이 장면은 지금 준비할 수 없어요.');return;}
-  const levelUnit=quick && episode.id==='cafe' && myLevel()!=='B1' ? `${myLevel()}·카페·식당` : null;
+  const levelUnit=quick && episode?.id==='cafe' ? `${myLevel()}·카페·식당` : null;
+  const unitId=(levelUnit && conversationFor(levelUnit) && levelUnit) || (episode && typeof unifiedUnitForEpisode==='function' && unifiedUnitForEpisode(episode.id,0));
+  if(!unitId || !conversationFor(unitId)){toast('이 장면에 연결된 단원을 찾지 못했어요.');return;}
   const begin=()=>{
-    if(levelUnit && conversationFor(levelUnit)){
-      S.focusUnit=levelUnit;session=buildConversationSession();session.steps=session.steps.slice(0,1);session.unifiedQuick=true;session.resumable=true;
-    }else{
-      const count=quick?1:episode.scenes.length;
-      session={steps:Array.from({length:count},(_,turn)=>({type:'conversation',id:'abroad:'+episode.id,episodeId:episode.id,turn})),i:0,combo:0,xp:0,right:0,total:0,misses:{},retried:new Set(),started:Date.now(),done:false,
-        unit:{id:'abroad:'+episode.id,complete:false,lvl:episode.lvl},story:true,storyViewed:false,unifiedEpisode:episode.id,unifiedQuick:!!quick,resumable:true,
-        integrated:{unit:'abroad:'+episode.id,goal:episode.t,listen:[],words:[],speak:[]}};
-    }
+    // Old episode URLs and the course both enter the same unit and checkpoint.
+    S.focusUnit=unitId;session=buildConversationSession();session.resumable=true;
+    if(quick){session.steps=session.steps.slice(0,1);session.unifiedQuick=true;}
     S.focusUnit=null;history.replaceState(null,'','#learn');rememberSession(0);renderStep();
   };
   if(S.pendingSession){
@@ -117,13 +118,16 @@ function taskConversation(box,step){
   const en=inputLines.map(l=>l.en).join(' '),ko=inputLines.map(l=>l.ko).join(' ');
   const reply=scene && (replacement ? replacement.reply : episodeLesson.replies[step.turn]);
   const hasExpression=!!(lesson.expression && (answer.toLowerCase().includes(lesson.expression.text.toLowerCase()) || en.toLowerCase().includes(lesson.expression.text.toLowerCase())));
+  const taskInfo=typeof taskFrameworkFor==='function' ? taskFrameworkFor(step.id) : null;
+  const unitStoryContext=step.unitStory && !episodeLesson && step.turn===0 ? ((taskInfo && taskInfo.context) || lesson.goal) : null;
   box.append(h('div',{class:'step-purpose'},h('span',{},reply?reply.goal:lesson.goal),h('b',{},`대화 ${session.i+1}/${session.steps.length}`),h('small',{},'상대의 말을 듣고 나답게 답해요.')));
   if(scene){
-    box.append(h('p',{class:'ctx'},`${session.unitPrelude?'해외살이의 관련 장면을 먼저 들어요 · ':session.i?'이어서 준비된 이야기예요. 다음 상황은 이렇게 가정해요 · ':''}${scene.place} · ${scene.ctx}`));
+    box.append(h('p',{class:'ctx'},`${step.unitStory ? (session.i?'이어서 준비된 이야기예요 · ':'해외살이 이야기 · ') : session.unitPrelude?'해외살이의 관련 장면을 먼저 들어요 · ':session.i?'이어서 준비된 이야기예요. 다음 상황은 이렇게 가정해요 · ':''}${scene.place} · ${scene.ctx}`));
     if(typeof IMMERSIVE_UNIT_INTROS!=='undefined' && IMMERSIVE_UNIT_INTROS.some(e=>e.id===step.episodeId))box.append(h('p',{class:'ctx'},'새로 준비한 장면은 기기 음성으로 들을 수 있어요.'));
   }
   else if(session.unitPrelude && step.turn===0)box.append(h('p',{class:'ctx'},'이제 같은 주제의 다른 대화로 이어져요. 앞선 답을 자동으로 해석하지 않아요.'));
   else if(linkedScene)box.append(h('p',{class:'ctx'},'해외살이의 같은 상황을 듣고 이어서 답해요.'));
+  if(unitStoryContext)box.append(h('p',{class:'ctx'},`이번 대화 · ${unitStoryContext}`));
   if(step.turn===0 && !episodeLesson){
     const transfer=taskTransferReviewPrompt(step.id), review=correctionReviewPrompt(session.unit);
     // Returning to the conversation only closes the optional review; it must
@@ -277,9 +281,13 @@ function taskConversation(box,step){
         conversationTranscript.set(session,[...(conversationTranscript.get(session)||[]),{question:en,answer:response}]);
         if(lesson.expression && (heard||shown) && en.toLowerCase().includes(lesson.expression.text.toLowerCase()))session.storyViewed=true;
         const listening={turn:step.turn,heard,shown,hinted,correct:false};if(partialHeard)listening.partialHeard=true;if(summaryHeard)listening.summaryHeard=true;if(sceneChoice!==null)listening.sceneChoice=sceneChoice;session.integrated.listen.push(listening);
-        const spoken={turn:step.turn,mode:inputMode(ta)};if(tilesUsed)spoken.tilesUsed=true;session.integrated.speak.push(spoken);if(followupMode)session.integrated.speak.push({turn:'ai',mode:followupMode});
+        const spoken={turn:step.turn,mode:inputMode(ta)};if(session.storyUnit)spoken.stepIndex=session.i;if(tilesUsed)spoken.tilesUsed=true;session.integrated.speak.push(spoken);if(followupMode)session.integrated.speak.push({turn:'ai',mode:followupMode});
+        if(session.storyUnit && !session.unifiedQuick && typeof recordUnifiedStoryTurn==='function')recordUnifiedStoryTurn(session,step,{heard,mode:spoken.mode,sourceVariant:replacement ? episodeChoice : 'original'});
         if(heard)track('listen');if(episodeLesson)track('abroad_scene');track('produce');track('conversation_turn');session.xp+=addXP(4);
-        if(step.turn===lesson.turns.length-1 && !episodeLesson && !session.unifiedQuick){S.scenePractice=S.scenePractice||{};S.scenePractice[step.id]={at:Date.now(),modes:session.integrated.speak.map(x=>x.mode==='voice'?'음성 입력':x.mode==='voice-edited'?'음성·입력 함께 사용':x.mode==='tiles'?'조각으로 문장 구성':'직접 입력')};
+        if(step.turn===lesson.turns.length-1 && !episodeLesson && !session.unifiedQuick){
+          // Keep the historic ledger unchanged for new unified lessons. The
+          // unified progress store is the source of truth for those sessions.
+          if(!session.storyUnit){S.scenePractice=S.scenePractice||{};S.scenePractice[step.id]={at:Date.now(),modes:session.integrated.speak.map(x=>x.mode==='voice'?'음성 입력':x.mode==='voice-edited'?'음성·입력 함께 사용':x.mode==='tiles'?'조각으로 문장 구성':'직접 입력')};}
           if(lesson.expression){const list=Array.isArray(S.conversationReviews)?S.conversationReviews.filter(x=>x && typeof x.text==='string'):[];const previous=list.find(x=>x.text===lesson.expression.text && x.unit!==step.id && x.due<=Date.now());
             if(session.storyViewed)S.conversationReviews=[{text:lesson.expression.text,unit:step.id,due:Date.now()+DAY},...list.filter(x=>x.text!==lesson.expression.text)].slice(0,30);
             else if(previous)previous.due=Date.now()+DAY;}}
@@ -290,7 +298,7 @@ function taskConversation(box,step){
       addChoice('__other','다른 답으로 계속');
       review.append(h('p',{class:'ctx'},lesson.branchOptional?'원하면 이어질 대화의 방향을 골라요. 선택하지 않거나 다른 답을 고르면 답변을 해석하지 않은 기본 대본으로 이어져요.':'어떤 뜻으로 답했나요? 다른 답을 고르면 답변을 해석하지 않은 기본 대본으로 이어져요.'),choices);}
     let episodeChoices=null;
-    if(episodeBranches && step.turn===0 && !session.unitPrelude && !session.unifiedQuick && session.steps.some(s=>s.episodeId===step.episodeId && s.turn>0)){
+    if(episodeBranches && step.turn===0 && !session.unifiedQuick && session.steps.some(s=>s.episodeId===step.episodeId && s.turn>0)){
       const choices=h('div',{class:'row episode-branch-choices',role:'group','aria-label':'이어서 볼 주문 상황'});episodeChoices=choices;
       const selected=session.immersiveEpisodeChoices?.[step.episodeId] || 'original';
       episodeBranches.choices.forEach(option=>choices.append(h('button',{class:'ghost sm',type:'button','aria-pressed':String(selected===option.id),onclick:e=>{
@@ -310,8 +318,7 @@ function taskConversation(box,step){
     if(episodeChoices)requestAnimationFrame(()=>{if(episodeChoices.isConnected&&!review.hidden)episodeChoices.scrollIntoView({block:'end',behavior:'auto'});});
   };
   const compose=h('div',{class:'conversation-compose'},h('div',{class:'answer'},mic,ta,again),send);
-  const taskInfo=taskFrameworkFor(step.id);
-  const sceneContext=taskInfo && step.turn===0 ? h('details',{class:'task-context'},h('summary',{},'장면을 더 알아보기 · 선택'),h('p',{class:'ctx'},taskInfo.context),h('p',{class:'ctx'},'장면 설명은 도움으로 기록하며 답의 정확도를 판정하지 않아요.')) : null;
+  const sceneContext=taskInfo && step.turn===0 && !unitStoryContext ? h('details',{class:'task-context'},h('summary',{},'장면을 더 알아보기 · 선택'),h('p',{class:'ctx'},taskInfo.context),h('p',{class:'ctx'},'장면 설명은 도움으로 기록하며 답의 정확도를 판정하지 않아요.')) : null;
   if(sceneContext)sceneContext.addEventListener('toggle',()=>{if(sceneContext.open)hinted=true;});
   const help=h('details',{class:'conversation-help'},h('summary',{},'도움 받기 · 선택'),
     sceneContext,sceneCheck,listeningParts,h('div',{class:'row conversation-support'},slow,reveal,translate,showHint),tileHelp,hint);

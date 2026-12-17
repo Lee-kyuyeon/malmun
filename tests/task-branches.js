@@ -45,27 +45,25 @@ const path = require('path');
       assert.equal(await page.evaluate(() => session.storyIntent || ''),fallback ? '__other' : '');
     }
 
-    // A manually linked overseas scene is a real first step, not the first
-    // turn of the unit. Complete it through the UI before testing branching.
+    // Linked overseas scenes precede the original unit. Complete every one
+    // through the UI before checking the unit's own branches.
     async function finishPrelude(unitId) {
-      const current=await page.evaluate(()=>session.steps[session.i]);
-      if(!current.episodeId) {
-        assert.equal(current.id,unitId);
-        assert.equal(current.turn,0);
-        return;
+      while (await page.evaluate(unit => session.steps[session.i].id!==unit,unitId)) {
+        const current=await page.evaluate(()=>session.steps[session.i]);
+        assert(current.episodeId,'the preceding scene must have a source episode');
+        const prelude=await page.evaluate(({episodeId,turn})=>{
+          const lesson=unifiedEpisodeLesson(episodeId);
+          return lesson && lesson.turns[turn] && lesson.turns[turn][2];
+        },current);
+        assert(prelude,'the linked scene must contain a curated learner response');
+        await page.locator('textarea[aria-label="직접 답하기"]').fill(prelude);
+        await page.getByRole('button',{name:'답 확인하기'}).click();
+        await page.getByRole('button',{name:'다음 대화'}).click();
+        assert.equal(await page.evaluate(()=>session.storyIntent || ''),'','a preceding scene must not choose a unit branch');
       }
-      const prelude=await page.evaluate(({episodeId,turn})=>{
-        const lesson=unifiedEpisodeLesson(episodeId);
-        return lesson && lesson.turns[turn] && lesson.turns[turn][2];
-      },current);
-      assert(prelude,'the linked scene must contain a curated learner response');
-      await page.locator('textarea[aria-label="직접 답하기"]').fill(prelude);
-      await page.getByRole('button',{name:'답 확인하기'}).click();
-      await page.getByRole('button',{name:'다음 대화'}).click();
       const next=await page.evaluate(()=>session.steps[session.i]);
       assert.equal(next.id,unitId,'the linked scene must lead to the original unit');
       assert.equal(next.turn,0,'all original unit turns must remain available');
-      assert.equal(await page.evaluate(()=>session.storyIntent || ''),'','a prelude must not choose a unit branch');
     }
 
     // A variant is chosen explicitly; unchosen paths remain the original script.

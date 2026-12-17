@@ -39,6 +39,13 @@ function viewPractice(app){
   (talkMode ? viewTalk : viewAbroad)(app);
 }
 function viewAbroad(app){
+  // Old bookmarks still resolve, but the unit course is the single entry to
+  // the integrated story curriculum. The legacy renderer remains available
+  // when the new curriculum is absent (for older/offline installations).
+  if(typeof unifiedCurriculumPlan === "function"){
+    history.replaceState(null,"","#course");
+    return viewCourse(app);
+  }
   abroad = null; S.practiceMode = "listen";
   app.append(practiceSwitch("listen"));
   const ear = S.ear || {}, rate = earRate();

@@ -136,47 +136,55 @@ function viewPlacement(app){
 function viewExplore(app){
   const page = h("div",{class:"section-page section-explore"}); app.append(page); app = page;
   app.append(h("h1",{class:"title"},"학습 둘러보기"),
-    h("p",{class:"muted"},"원하는 단원이나 학습 자료를 찾아보세요."));
+    h("p",{class:"muted"},"이야기 속 대화를 듣고, 직접 답하며 표현을 익혀요."));
   const links = [
-    ["course","단원과 목표","수준과 목표를 보고 통합 학습을 시작해요", "#course"],
-    ["listen","해외살이 이야기","대화를 듣고 말하며 표현을 익혀요", "#abroad"],
+    ["course","이야기 단원","상황을 듣고 답하며 단원을 이어가요", "#course"],
     ["talk","AI 대화 · 선택","AI를 준비해 선택한 주제로 더 대화해요", "#talk"],
     ["words","저장한 단어와 시험 목표","단어와 학습 목표를 관리해요", "#deck"]
   ];
   const resources=h("ul",{class:"explore-resources","aria-label":"학습 자료"});
   links.forEach(([id,title,description,url]) => resources.append(h("li",{},h("a",{class:"explore-resource",href:url,"data-explore":id,onclick:()=>{ if (id==="words") deckMode="words"; }},
     h("span",{}, h("b",{},title), h("small",{class:"ctx"},description)), h("span",{class:"resource-arrow","aria-hidden":"true"},"→")))));
-  app.append(resources, h("a",{class:"ghost explore-start",href:"#learn","data-explore":"integrated"},"장면 학습 시작하기"));
+  app.append(resources, h("a",{class:"ghost explore-start",href:"#learn","data-explore":"integrated"},"추천 단원 시작하기"));
 }
 function viewCourse(app){
   const page = h("div",{class:"section-page section-course"}); app.append(page); app = page;
   const curriculum = buildCurriculum(), {units} = curriculum, recommended = conversationNextUnit(curriculum) || nextRotationUnit(curriculum);
-  const head = h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"내 코스"), h("h1",{class:"title"},"연습할 단원 살펴보기")), h("span",{class:"lvl-badge"}, myLevel()));
+  const head = h("div",{class:"top"}, h("div",{}, h("p",{class:"eyebrow"},"내 코스"), h("h1",{class:"title"},"이야기 단원")), h("span",{class:"lvl-badge"}, myLevel()));
   app.append(head);
   app.append(h("p",{class:"muted"}, S.placement ? `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 아래 단원도 언제든 복습할 수 있어요.` : `선택한 ${myLevel()} ${LEVEL_KO[myLevel()]}부터 시작해요. 실력 진단으로 시작 수준을 추천받을 수도 있어요.`),
     h("div",{class:"row"}, h("button",{class:"ghost",type:"button",onclick:()=>{ location.hash="#placement"; }}, S.placement ? "실력 다시 진단" : "실력 진단하기")));
-  { const cu = recommended, ready = speakReady(cu);
-    app.append(h("button",{class:"cta alt","data-open":"speak",type:"button",onclick:()=>{ speakUnitNext = cu.id; location.hash = "#speak"; }},
-      h("div",{}, h("b",{},"30초 말하기"), h("span",{}, ready ? `${cu.lvl} · ${cu.tag} 주제로 길게 답해 보기` : "이 단원의 대화를 먼저 마치면 열려요")), h("span",{class:"arrow","aria-hidden":"true"},"→"))); }
+  const cu = recommended, ready = speakReady(cu);
+  const extraSpeak = h("button",{class:"cta alt","data-open":"speak",type:"button",onclick:()=>{ speakUnitNext = cu.id; location.hash = "#speak"; }},
+    h("div",{}, h("b",{},"30초 말하기 · 선택"), h("span",{}, ready ? `${cu.lvl} · ${cu.tag} 주제로 길게 답해 보기` : "이 단원의 대화를 먼저 마치면 열려요")), h("span",{class:"arrow","aria-hidden":"true"},"→"));
+  const progressFor=u=>typeof getUnifiedUnitProgress==='function' ? getUnifiedUnitProgress(u.id) : {completed:false,completedSteps:0,totalSteps:0,legacyPracticed:!!u.completedTask,legacyCompleted:!!u.complete};
   LEVELS.forEach(L => {
     const us = units.filter(u=>u.lvl===L); if (!us.length) return;
-    /* a level with nothing left to do (all skipped or finished) folds away so the current unit is near the top */
-    const settled = us.every(u => u.status === "skipped" || u.status === "done") && !us.some(u=>u.id===recommended.id && u.cards.some(id=>!S.cards[id]));
-    const head = h("div",{class:"lvl-h"}, h("b",{}, `${L} ${LEVEL_KO[L]}`), h("span",{}, settled ? `${us.filter(u=>u.status==="done").length ? "완료·" : ""}건너뜀 ${us.length}단원 · 눌러서 펼치기` : LEVEL_CAN[L]));
+    /* Old card and episode records remain historical evidence and are not
+       silently converted to completion of the new story journey. */
+    const complete = us.every(u=>progressFor(u).completed);
+    const skipped = us.every(u=>u.status==='skipped') && !us.some(u=>u.id===recommended.id);
+    const settled = complete || skipped;
+    const head = h("div",{class:"lvl-h"}, h("b",{}, `${L} ${LEVEL_KO[L]}`), h("span",{}, settled ? `${complete?"이야기 학습 마침":"선택한 수준보다 앞선 단원"} · 눌러서 펼치기` : LEVEL_CAN[L]));
     const sec = settled ? h("details",{class:"lvl-sec folded"}, h("summary",{}, head)) : h("section",{class:"lvl-sec"}, head);
     us.forEach((u,i) => {
-      const label = u.id===recommended.id ? (u.complete ? "완료 · 남은 표현 추천" : "다음 추천") : {done:"완료", now:"진행 중", skipped:"건너뜀", open:"진행 중", next:"예정"}[u.status];
-      const task=conversationFor(u.id) || sceneForUnit(u.id), taskLabel = conversationFor(u.id) ? (u.completedTask ? "대화 연습함" : "이어지는 대화") : "기존 표현 연습";
-      const btn = h("button",{class:"pu press "+u.status,type:"button","aria-label":`${u.lvl} ${u.tag} 단원, ${(task||{}).goal || unitPurpose(u.tag)}, ${label}, ${taskLabel}, 복습 기록 ${u.done}/${u.total}`,onclick:()=>{ const go=()=>{ S.focusUnit = u.id; save(); sfx("tap"); location.hash="#learn"; };
+      const progress=progressFor(u), count=progress.totalSteps>0 ? `장면 참여 ${progress.completedSteps}/${progress.totalSteps}` : '시작 전';
+      const label=progress.completed ? '이야기 학습 마침' : progress.completedSteps>0 ? '진행 중' : u.id===recommended.id ? '다음 추천' : '시작 전';
+      const prior=progress.legacyPracticed || progress.legacyCompleted || u.done>0 ? '이전 학습 기록 있음' : '';
+      const state=progress.completed?'done':u.id===recommended.id?'now':progress.completedSteps>0?'open':'next';
+      const task=conversationFor(u.id) || sceneForUnit(u.id), story=typeof unifiedCurriculumPlan==='function' ? unifiedCurriculumPlan(u.id) : null;
+      const purpose=(story||{}).storyGoal || (task||{}).goal || unitPurpose(u.tag);
+      const btn = h("button",{class:"pu press "+state,type:"button","aria-label":`${u.lvl} ${u.tag} 단원, ${purpose}, ${label}, ${count}${prior?', '+prior:''}`,onclick:()=>{ const go=()=>{ S.focusUnit = u.id; save(); sfx("tap"); location.hash="#learn"; };
         if (conversationFor(u.id)) { go(); return; }
         const unseen=u.cards.some(id=>!S.cards[id]), left=NEW_PER_DAY-(S.newDay===dayKey()?S.newCount:0);
         if (!unseen || left<=0) { openSheet("이번 단원 학습",inner=>inner.append(h("p",{class:"ctx"},!unseen ? "이 단원의 새 표현을 모두 만났어요. 복습과 상황 연습을 진행해요." : "오늘 새 표현 분량을 채웠어요. 이번에는 복습을 진행해요."),h("button",{class:"primary",type:"button",onclick:()=>{closeSheet();go();}},"계속하기"),h("button",{class:"ghost",type:"button",onclick:closeSheet},"다른 단원 보기"))); return; } go(); }},
-        h("span",{class:"st"}, u.status==="now" ? mascot(36) : u.status==="done" ? "✓" : String(i+1)),
-        h("span",{style:"min-width:0"}, h("div",{class:"tg"}, u.tag), h("div",{class:"unit-purpose"},(task||{}).goal || unitPurpose(u.tag)), h("div",{class:"sb"}, `${label} · 복습 기록 ${u.done}/${u.total}`+(u.hasTask ? " · "+taskLabel : " · 기존 표현 과정")), h("div",{class:"bar"}, h("i",{style:`width:${Math.round(u.done/u.total*100)}%`}))),
+        h("span",{class:"st"}, state==="now" ? mascot(36) : state==="done" ? "✓" : String(i+1)),
+        h("span",{style:"min-width:0"}, h("div",{class:"tg"}, u.tag), h("div",{class:"unit-purpose"},purpose), h("div",{class:"sb"}, `${label} · ${count}`+(prior ? ` · ${prior}` : "")), h("div",{class:"bar"}, h("i",{style:`width:${progress.totalSteps ? Math.round(progress.completedSteps/progress.totalSteps*100) : 0}%`}))),
         h("span",{class:"mono muted","aria-hidden":"true"},"→"));
       sec.append(btn);
     });
     app.append(sec);
+    if(L===myLevel())app.append(extraSpeak);
   });
   setTimeout(() => { const now = app.querySelector(".pu.now"); if (now && now.getBoundingClientRect().top > innerHeight * .6) now.scrollIntoView({block:"center", behavior: reduced() ? "auto" : "smooth"}); }, 60);
 }
@@ -192,6 +200,10 @@ function viewMe(app){
   const historyGroup=group("학습 기록", "대화와 학습에 참여한 기록을 살펴봐요.");
   const rewardGroup=group("앵두와 보상", "앵두 꾸미기, 배지와 체리를 확인해요.");
   const deviceGroup=group("기기 상태와 안내", "음성·AI 준비 상태와 앱 안내를 확인해요.");
+  const previousEarCount=Number(S.ear && S.ear.clean);
+  if(Number.isFinite(previousEarCount) && previousEarCount>0)historyGroup.append(h("section",{class:"card-s",id:"legacy-ear-history"},
+    h("h2",{class:"sec-h"},"이전 듣기 퀴즈 기록"), h("p",{class:"ctx"},`${Math.floor(previousEarCount)}/10 · 이전 방식의 기록`),
+    h("p",{class:"ctx"},"새 이야기 학습 참여와 별도로 보관한 기록이에요.")));
   levelGroup.append(gradeCard());
   const P = S.placement;
   const diag = h("section",{class:"card-s"}, h("h2",{class:"sec-h"},"실력 진단"));
@@ -207,9 +219,10 @@ function viewMe(app){
   /* 앵두 꾸미기, badges, streak calendar */
   const dress = h("button",{class:"cta alt",type:"button","data-open":"shop",onclick:openShop}, h("div",{style:"display:flex;align-items:center;gap:12px"}, mascot(56,"happy"), h("div",{}, h("b",{},"앵두 꾸미기"), h("span",{html:`${CHERRY} 체리 ${S.cherries||0}개 · 옷 ${S.owned.length}/${ACC.filter(a=>!a.badge).length} · 보호권 ${S.freezes||0}개`}))), h("span",{class:"arrow","aria-hidden":"true"},"→"));
   rewardGroup.append(dress);
-  const nb = Object.keys(S.badges||{}).length;
-  rewardGroup.append(h("section",{class:"card-s",id:"badges"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"배지"), h("span",{class:"chip"}, `${nb}/${BADGES.length}`)), badgeGrid(6),
-    h("button",{class:"ghost",type:"button","data-open":"badges",onclick:()=>openSheet(`배지 ${nb}/${BADGES.length}`, inner=>inner.append(badgeGrid()))}, "배지 모두 보기")));
+  const visibleBadgeList=typeof visibleBadges==='function'?visibleBadges():BADGES;
+  const nb=visibleBadgeList.filter(b=>S.badges && S.badges[b.id]).length;
+  rewardGroup.append(h("section",{class:"card-s",id:"badges"}, h("div",{class:"row",style:"justify-content:space-between"}, h("h2",{class:"sec-h"},"배지"), h("span",{class:"chip"}, `${nb}/${visibleBadgeList.length}`)), badgeGrid(6),
+    h("button",{class:"ghost",type:"button","data-open":"badges",onclick:()=>openSheet(`배지 ${nb}/${visibleBadgeList.length}`, inner=>inner.append(badgeGrid()))}, "배지 모두 보기")));
   rewardGroup.addEventListener("toggle",()=>{if(rewardGroup.open){S.badgesSeen=Object.keys(S.badges||{});save();updateTabBadges();}});
   historyGroup.append(h("section",{class:"card-s",id:"calendar"}, h("h2",{class:"sec-h"},"연속 기록 달력"), calendarEl(), h("button",{class:"ghost",type:"button","data-act":"share-card",onclick:shareCard},"기록 카드 공유")));
   const known = Object.keys(S.cards).filter(id=>!id.startsWith("w:") && mastery(id)>=3).length;

@@ -8,7 +8,7 @@ const assert=require('assert');
    await page.addInitScript(()=>localStorage.setItem('malmun.v1',JSON.stringify({v:6,onboarded:true,level:'A1'})));
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('file://'+process.argv[2]);
-   await page.evaluate(()=>{history.replaceState(null,'','#learn');S.badges.first=dayKey();S.pending=[];S.focusUnit='A1·카페·식당';session=buildConversationSession();session.i=session.steps.length;renderRecap();});
+   await page.evaluate(()=>{history.replaceState(null,'','#learn');S.badges.first=dayKey();S.pending=[];S.focusUnit='A1·카페·식당';session=buildConversationSession();for(session.i=0;session.i<session.steps.length;session.i++)recordUnifiedStoryTurn(session,session.steps[session.i],{mode:'text'});renderRecap();});
    const chest=page.locator('.chest.ready');assert(await chest.isVisible());
    const before=await page.evaluate(()=>({cherries:S.cherries,sessions:S.sessions}));
    await chest.click();await page.locator('.sheet').waitFor();

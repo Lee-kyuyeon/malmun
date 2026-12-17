@@ -45,9 +45,9 @@ const assert=require('assert');
   assert.equal(count(values.preexistingCount),2);assert.equal(values.afterOne.cherries,15);
   assert.deepStrictEqual(ids(values.newDay),['session','produce','conversation']);assert.equal(count(values.newDay),0);assert.equal(values.newDay.cherries,10);
   const flow=await page.evaluate(()=>{S=hydrate({v:6,onboarded:true,level:'B1',cards:{}});S.focusUnit='B1·카페·식당';session=buildConversationSession();rememberSession(0);renderStep();return session.steps.map(s=>({id:s.id,turn:s.turn,episodeId:s.episodeId||null}));});
-  assert.equal(flow.length,4,'the linked scene precedes the three original unit turns');
-  assert.equal(flow[0].episodeId,'cafe');
-  assert.deepStrictEqual(flow.slice(1).map(s=>s.turn),[0,1,2]);
+  assert.equal(flow.length,7,'all four cafe scenes precede the three original unit turns');
+  assert.deepStrictEqual(flow.slice(0,4).map(s=>s.episodeId),['cafe','cafe','cafe','cafe']);
+  assert.deepStrictEqual(flow.slice(4).map(s=>s.turn),[0,1,2]);
   for(let i=0;i<flow.length;i++){
     await page.locator('textarea[aria-label="직접 답하기"]').fill('That sounds good.');
     await page.getByRole('button',{name:'답 확인하기'}).click();
@@ -58,7 +58,7 @@ const assert=require('assert');
     assert.equal(progress.awards,i>=2?1:0,'the three-response mission awards only once, even when a prelude adds another turn');
   }
   const actual=await page.evaluate(()=>({daily:S.daily,awards:S.ledger.filter(x=>x.r.startsWith('미션: 대화에서 직접 답하기'))}));
-  assert.equal(actual.daily.counts.conversation_turn,4,'the actual conversation flow must count the prelude and each completed unit turn');
+  assert.equal(actual.daily.counts.conversation_turn,flow.length,'the actual conversation flow counts every story and unit response');
   assert(actual.daily.done.includes('conversation'));assert.equal(actual.awards.length,1,'one completed conversation grants the mission reward exactly once');
   assert.deepStrictEqual(errors,[]);console.log('conversation missions migration PASS');
  }finally{await browser.close();}

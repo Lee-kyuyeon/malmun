@@ -48,7 +48,7 @@ function completedConversationTurns(day){
   return (Array.isArray(S.integratedHistory) ? S.integratedHistory : []).reduce((n,entry)=>{
     if (!entry || !Number.isFinite(entry.t) || dayKey(new Date(entry.t)) !== day || !Array.isArray(entry.speak)) return n;
     const key=entry.t+"|"+String(entry.unit||""); if(seen.has(key)) return n; seen.add(key);
-    return n + new Set(entry.speak.filter(turn=>turn && Number.isInteger(turn.turn) && turn.turn>=0 && ["voice","voice-edited","text"].includes(turn.mode)).map(turn=>turn.turn)).size;
+    return n + new Set(entry.speak.filter(turn=>turn && Number.isInteger(turn.turn) && turn.turn>=0 && ["voice","voice-edited","text","tiles"].includes(turn.mode)).map(turn=>Number.isInteger(turn.stepIndex) && turn.stepIndex>=0 ? `step:${turn.stepIndex}` : `turn:${turn.turn}`)).size;
   },0);
 }
 function missionRewardToday(day, prefix){
@@ -132,14 +132,20 @@ const BADGES = [
   {id:"gC1", t:"C1 학습 이수", d:"C1 단원 모두 완료", p:()=>[gradDone("C1")?1:0,1], r:100},
   {id:"early", t:"일찍 일어난 새", d:"오전 7시 전에 공부하기", p:()=>[S.earlyBird?1:0,1], r:10},
   {id:"owl", t:"올빼미", d:"밤 11시 이후에 공부하기", p:()=>[S.nightOwl?1:0,1], r:10},
-  {id:"ear10", t:"귀가 트였다", d:"해외살이 장면 10개를 자막 없이 알아듣기", p:()=>[(S.ear&&S.ear.clean)||0,10], r:20},
+  {id:"ear10", t:"귀가 트였다", d:"이전 해외살이 듣기 문제에서 도움 없이 장면 10개 확인하기", p:()=>[(S.ear&&S.ear.clean)||0,10], r:20, legacyListening:true},
   {id:"summit", t:"여행 완주", d:"앵두의 여행 한 시즌 끝까지 가기", p:()=>[((S.climb&&S.climb.hall)||[]).length,1], r:30},
   {id:"perfect", t:"문제 모두 맞히기", d:"한 세션에서 3문제 이상 모두 맞히기 · 말하기 실력 판정 아님", p:()=>[S.perfectSessions||0,1], r:15}
 ];
+/* The old listening quiz is no longer a new goal. Previously awarded badges
+   remain visible and their original record and reward are left untouched. */
+function visibleBadges(){
+  const unified=typeof unifiedCurriculumPlan === "function";
+  return BADGES.filter(b=>!unified || !b.legacyListening || !!(S.badges && S.badges[b.id]));
+}
 let badgeBusy = false;
 function checkBadges(){
   if (badgeBusy) return []; badgeBusy = true; const got = [];
-  try { curricCache = BADGES.some(b => b.id[0]==="g" && !S.badges[b.id]) ? buildCurriculum() : null; BADGES.forEach(b => { if (S.badges[b.id]) return; const [cur, need] = b.p(); if (cur >= need) { S.badges[b.id] = dayKey(); got.push(b); earn("배지: "+b.t, b.r);
+  try { curricCache = BADGES.some(b => b.id[0]==="g" && !S.badges[b.id]) ? buildCurriculum() : null; visibleBadges().forEach(b => { if (S.badges[b.id]) return; const [cur, need] = b.p(); if (cur >= need) { S.badges[b.id] = dayKey(); got.push(b); earn("배지: "+b.t, b.r);
     S.pending = [...(S.pending||[]), {kind:"badge", id:b.id}]; if (session && !session.done) session.badges = [...(session.badges||[]), b.id]; } }); }
   finally { badgeBusy = false; curricCache = null; }
   if (got.length) save(); return got;
@@ -264,7 +270,8 @@ function badgeGrid(limit){
   const g = h("div",{class:"badges"});
   /* earned first, then the closest ones: a short list keeps the next goal in view */
   const ratio = b => { if (S.badges[b.id]) return 2; const [c, n] = b.p(); return Math.min(1, c/n); };
-  const list = limit ? [...BADGES].sort((a,b)=>ratio(b)-ratio(a)).slice(0, limit) : BADGES;
+  const available=visibleBadges();
+  const list = limit ? [...available].sort((a,b)=>ratio(b)-ratio(a)).slice(0, limit) : available;
   list.forEach(b => { const got = !!S.badges[b.id]; const [cur, need] = b.p();
     g.append(h("button",{class:"badge",type:"button","data-badge":b.id,"aria-label":`${b.t} ${got?"획득":"잠김"}`,onclick:()=>openSheet(b.t, inner=>inner.append(h("section",{class:"celebrate"}, h("span",{class:"badge-ic big"+(got?" on":""),html:BADGE_SVG}), h("p",{}, b.d), h("p",{class:"ctx"}, got ? `${S.badges[b.id]} 획득 · 체리 +${b.r}` : `지금 ${Math.min(cur,need)}/${need} · 얻으면 체리 +${b.r}`))))},
       h("span",{class:"badge-ic"+(got?" on":""),html:BADGE_SVG}), h("b",{}, b.t), got ? h("span",{class:"bs"},"획득!") : h("span",{class:"bp"}, h("i",{style:`width:${Math.min(1,cur/need)*100}%`})))); });
