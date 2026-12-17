@@ -209,9 +209,12 @@ function buildCurriculum(){
     const scen = scenFor(t, L);
     const done = cards.filter(id=>mastery(id)>=2).length;
     const id=L+"·"+t, expressionComplete=done/cards.length >= .8;
-    const hasTask=!!sceneForUnit(id), completedTask=!!(S.scenePractice && S.scenePractice[id]);
+    const hasTask=!!sceneForUnit(id), oldCompletedTask=!!(S.scenePractice && S.scenePractice[id]);
+    const storyProgress=typeof getUnifiedUnitProgress==='function' ? getUnifiedUnitProgress(id) : null;
+    const completedTask=oldCompletedTask || !!storyProgress?.completed;
     const legacy=!!(S.legacyCompletedUnits && S.legacyCompletedUnits[id]);
-    units.push({id, lvl:L, tag:t, cards, scen, done, total:cards.length, expressionComplete, hasTask, completedTask, legacy, complete:legacy || (expressionComplete && (!hasTask || completedTask))}); }));
+    units.push({id, lvl:L, tag:t, cards, scen, done, total:cards.length, expressionComplete, hasTask, completedTask, legacy,
+      complete:legacy || (expressionComplete && (!hasTask || oldCompletedTask)) || !!storyProgress?.completed}); }));
   const startIdx = Math.max(0, units.findIndex(u=>u.lvl===myLevel()));
   let cur = units.findIndex((u,i)=>i>=startIdx && !u.complete); if (cur < 0) cur = units.length-1;
   units.forEach((u,i)=>{ u.status = u.complete ? "done" : i===cur ? "now" : i<startIdx ? "skipped" : i<cur ? "open" : "next"; });

@@ -6,7 +6,7 @@ const SPEAK_MIN_LEARNED = 6;
 
 function unitById(id){ return buildCurriculum().units.find(u => u.id === id) || null; }
 function learnedIn(unit){ return unit ? unit.cards.filter(id => S.cards[id] && S.cards[id].reps > 0) : []; }
-function speakReady(unit){ unit=unit || currentUnit(); return !!(unit && S.scenePractice && S.scenePractice[unit.id]) || learnedIn(unit).length >= SPEAK_MIN_LEARNED; }
+function speakReady(unit){ unit=unit || currentUnit(); return !!(unit && ((typeof getUnifiedUnitProgress === "function" && getUnifiedUnitProgress(unit.id).completed) || (S.scenePractice && S.scenePractice[unit.id]))) || learnedIn(unit).length >= SPEAK_MIN_LEARNED; }
 /* the question asked least recently for this unit's situation and level */
 function promptFor(unit){
   const list = PROMPTS.filter(p => p.tag === unit.tag && p.lvl === unit.lvl);

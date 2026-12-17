@@ -1,0 +1,40 @@
+const {chromium,devices}=require('playwright');
+const assert=require('assert');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:320,height:700}});
+  await context.addInitScript(()=>localStorage.setItem('malmun.v1',JSON.stringify({v:6,onboarded:true,level:'A1'})));
+  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const input=process.argv[2];await page.goto((/^https?:\/\//.test(input)?input:'file://'+input)+'#explore');
+  await page.getByRole('heading',{name:'학습 둘러보기'}).waitFor();
+  assert.equal(await page.locator('[data-explore="listen"]').count(),0,'there is no separate episode entry in the main learning navigation');
+  assert.equal(await page.locator('[data-explore="course"]').count(),1,'there is one course entry');
+  assert.equal(await page.locator('[data-explore="talk"]').count(),1,'optional AI practice is still reachable');
+  assert.equal(await page.locator('[data-explore="words"]').count(),1,'saved words are still reachable');
+  assert.equal(await page.locator('[data-explore="integrated"]').count(),1,'recommended unit can be started directly');
+  await page.locator('[data-explore="course"]').click();
+  await page.getByRole('heading',{name:'이야기 단원'}).waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'the course is usable at narrow widths');
+  await page.evaluate(()=>{S.scenePractice={'A1·카페·식당':{at:1,modes:['text']}};const app=document.querySelector('#app');app.replaceChildren();viewCourse(app);});
+  const legacy=page.getByRole('button',{name:/A1 카페·식당 단원/});
+  assert((await legacy.innerText()).includes('이전 학습 기록 있음'),'old practice remains visible as history');
+  assert(!(await legacy.innerText()).includes('이야기 학습 마침'),'old practice must not silently complete the new story journey');
+  const unit=page.locator('.section-course .pu').first();assert(await unit.count());
+  await unit.click();await page.waitForFunction(()=>session && session.steps?.length>0 && !!document.querySelector('.conversation-task'));
+  assert.equal(await page.evaluate(()=>session.steps[session.i].type),'conversation','unit begins in the shared conversation flow');
+  await page.evaluate(()=>{say=async()=>true;});
+  await page.getByRole('textbox',{name:'직접 답하기'}).fill('A coffee, please.');
+  await page.getByRole('button',{name:'내 답 확인하기'}).click();
+  const other=page.getByRole('button',{name:'다른 답으로 계속'});if(await other.count())await other.click();
+  await page.getByRole('button',{name:'다음 대화'}).click();
+  assert.equal(await page.evaluate(()=>getUnifiedUnitProgress(session.unit.id).completedSteps),1,'one completed scene contributes to the unit progress');
+  await page.getByRole('button',{name:'그만하기'}).click();await page.locator('nav a[data-tab="explore"]').click();await page.locator('[data-explore="course"]').click();
+  assert((await page.getByRole('button',{name:/A1 카페·식당 단원/}).innerText()).includes('장면 참여 1/'),'the same progress is visible on the unit list');
+  await page.evaluate(()=>{S.ear={clean:4,scenes:7,eps:{},firstListens:[]};location.hash='#me';});
+  await page.getByRole('heading',{name:'나',exact:true}).waitFor();await page.getByText('학습 기록',{exact:true}).click();
+  assert((await page.locator('#legacy-ear-history').innerText()).includes('4/10 · 이전 방식의 기록'),'historical listening-quiz progress remains visible as history');
+  assert.equal(await page.evaluate(()=>getUnifiedUnitProgress('A1·카페·식당').completedSteps),1,'old listening scores do not change the new journey progress');
+  assert.deepStrictEqual(errors,[]);await context.close();console.log('unified learning navigation PASS');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

@@ -15,17 +15,18 @@ const base = process.argv[2];
     assert.equal(await page.evaluate(() => S.level), 'A1');
     assert((await page.locator('.daily-plan').innerText()).includes('상대의 말을 듣고 내 이야기를 나눠요'));
     assert((await page.locator('.learning-focus').innerText()).includes('이번 주제'));
-    assert((await page.locator('.learning-focus').innerText()).includes('다른 대화에서 다시'));
+    assert((await page.locator('.daily-plan .cta').innerText()).includes('듣고 답하며 필요한 표현을 익혀요'));
     assert.deepStrictEqual(await page.locator('nav.tabs a').allTextContents(), ['홈','학습 둘러보기','표현함','나']);
     await page.setViewportSize({width:320, height:700});
     await page.locator('nav a[data-tab="explore"]').focus();
     await page.keyboard.press('Enter');
     await page.locator('[data-explore="integrated"]').waitFor();
     assert(await page.getByRole('heading',{name:'학습 둘러보기'}).isVisible());
-    assert.equal(await page.locator('[data-explore]').count(),5, 'all four resources and the secondary start remain available');
+    assert.equal(await page.locator('[data-explore]').count(),4, 'one course and the optional resources remain available');
+    assert.equal(await page.locator('[data-explore="listen"]').count(),0, 'there is no competing listening course');
     assert.equal(await page.locator('[data-explore]').last().getAttribute('data-explore'),'integrated', 'the main learning start follows the resource list');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'explore fits a narrow screen');
-    for (const [selector, hash] of [['course','#course'],['listen','#abroad'],['talk','#talk']]) {
+    for (const [selector, hash] of [['course','#course'],['talk','#talk']]) {
       await page.locator(`[data-explore="${selector}"]`).click();
       await page.waitForFunction(expected => location.hash === expected, hash);
       assert.equal(await page.locator('nav a[data-tab="explore"]').getAttribute('aria-current'), 'page');
@@ -36,11 +37,8 @@ const base = process.argv[2];
     await page.waitForFunction(()=>location.hash==='#deck');
     assert.equal(await page.getByRole('button',{name:'단어',exact:true}).getAttribute('aria-pressed'),'true');
     await page.evaluate(() => { location.hash = '#practice'; });
-    await page.waitForFunction(() => location.hash === '#abroad');
-    assert.equal(await page.locator('.practice-seg [data-mode="listen"]').getAttribute('aria-pressed'),'true','the unified practice entry opens scene learning');
-    await page.locator('.practice-seg [data-mode="talk"]').click();
-    await page.waitForFunction(() => location.hash === '#talk');
-    assert.equal(await page.locator('nav a[data-tab="explore"]').getAttribute('aria-current'), 'page');
+    await page.waitForFunction(() => location.hash === '#course');
+    assert.equal(await page.locator('nav a[data-tab="explore"]').getAttribute('aria-current'), 'page', 'old practice entry redirects to the shared course');
     await page.locator('nav a[data-tab="home"]').click();
     await page.evaluate(() => { const d = ensureDaily(); d.done.push('session'); save(); route(); });
     assert((await page.locator('.daily-plan').innerText()).includes('이번 학습을 마쳤어요'));
@@ -59,9 +57,8 @@ const base = process.argv[2];
     assert.deepStrictEqual(sizes, [2, 4], 'shorter daily goals reduce session size');
     await page.locator('.daily-plan .cta').click();
     await page.waitForFunction(() => session && session.steps.length > 0);
-    assert((await page.locator('.step-purpose').innerText()).includes('대화 1/3'));
-    assert((await page.locator('.step-purpose').innerText()).includes(await page.evaluate(() => session.integrated.goal)));
-    assert.equal(await page.evaluate(() => session.steps.filter(step=>step.type === 'conversation').length), 3);
+    assert((await page.locator('.step-purpose').innerText()).includes('대화 1/'));
+    assert.equal(await page.evaluate(() => session.steps.length), await page.evaluate(() => unifiedCurriculumPlan(session.unit.id).steps.length), 'home opens the full unit story');
 
     const start = await page.evaluate(() => ({ step:session.steps[0].id, count:session.steps.length }));
     if(await page.locator('#conversation-transcript').isHidden()){await page.getByText('도움 받기 · 선택').click();await page.getByRole('button',{name:'영어 보기'}).click();}

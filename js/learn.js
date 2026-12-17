@@ -976,7 +976,10 @@ function viewHome(app){
   const pendingWord = pending && (pending.wordOnly || (pendingStep && typeof pendingStep.type === "string" && pendingStep.type.startsWith("word")));
   const focusTitle = pending ? (pending.integrated ? pending.integrated.goal : pendingWord ? "단어 학습 이어하기" : pendingCard ? `${pendingCard.tag || "내 표현"} · 이어서 연습` : "이어서 학습하기") : `이번 주제 · ${unit.tag}`;
   const homeLesson = conversationFor(unit.id) || sceneForUnit(unit.id);
-  const preludeLink=!pending && UNIFIED_UNIT_PRELUDES[unit.id],preludeLesson=preludeLink && unifiedEpisodeLesson(preludeLink[0]);
+  const storyPlan=!pending && typeof unifiedCurriculumPlan==="function" ? unifiedCurriculumPlan(unit.id) : null;
+  const firstStory=storyPlan && storyPlan.steps.find(step=>step.episodeId);
+  const storyLesson=firstStory && unifiedEpisodeLesson(firstStory.episodeId);
+  const storyProgress=typeof getUnifiedUnitProgress==="function" ? getUnifiedUnitProgress(unit.id) : null;
   const homeGroup = nextExpressionGroup(unit);
   const maxCards = goal() <= 10 ? 2 : goal() <= 30 ? 4 : 10;
   const sessionDue = Math.min(due, 8, maxCards);
@@ -984,7 +987,7 @@ function viewHome(app){
   const oldScene = sceneForUnit(unit.id);
   const candidateIds = oldScene && !unit.completedTask ? oldScene.cards : homeGroup ? homeGroup.cards : unit.cards;
   const sessionNew = Math.min(4,newBudget,candidateIds.filter(id=>!S.cards[id]).length);
-  const focusDescription = pending ? "중단한 학습을 이어서 진행해요." : homeLesson ? homeLesson.goal : sessionNew && homeGroup ? homeGroup.goal : "익힌 표현을 다시 떠올리고 연습해요.";
+  const focusDescription = pending ? "중단한 학습을 이어서 진행해요." : storyPlan?.storyGoal || (homeLesson ? homeLesson.goal : sessionNew && homeGroup ? homeGroup.goal : "익힌 표현을 다시 떠올리고 연습해요.");
   const conversationPreview = !pending && conversationFor(unit.id);
   const flowIcons = [ICON.spk,
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
@@ -996,14 +999,15 @@ function viewHome(app){
       h("p",{class:"ctx"}, pending ? (sessionDone ? "오늘 기본 학습은 마쳤어요. 시작한 학습을 이어가요." : "중단한 학습을 이어가요.") : sessionDone ? "이번 학습을 마쳤어요. 아래 XP 목표는 별도예요." : "상대의 말을 듣고 내 이야기를 나눠요.")),
       h("span",{class:"chip"+(sessionDone ? " ok" : "")}, pending ? (sessionDone ? "기본 학습 완료 · 이어하기" : "이어하기") : sessionDone ? "기본 학습 완료" : "기본 학습 1회")),
     h("div",{class:"learning-focus"}, h("b",{}, focusTitle), h("p",{}, focusDescription),
-      !pending ? h("small",{}, preludeLesson && preludeLesson.episode.lvl===unit.lvl ? `먼저 해외살이 '${preludeLesson.episode.t}'의 관련 장면을 들어요.` : "일부 표현은 다른 대화에서 다시 만날 수 있어요.") : ""),
+      !pending ? h("small",{}, storyLesson ? `먼저 '${storyLesson.episode.t}'의 생활 장면을 듣고 답해요.` : "생활 속 대화를 듣고 내 말로 답해요.") : "",
+      !pending && storyProgress && storyProgress.totalSteps ? h("small",{}, `이야기 진행 ${storyProgress.completedSteps}/${storyProgress.totalSteps}장면${storyProgress.completed ? " · 학습 완료" : ""}`) : ""),
     conversationPreview || (pending && pending.story) ? h("div",{class:"home-learning-flow","aria-label":"학습 흐름"},
-      flowStep(0,"대화 듣기","상대의 말"), h("span",{class:"home-flow-arrow","aria-hidden":"true"},"›"),
-      flowStep(1,"표현 확인 · 선택","필요할 때"), h("span",{class:"home-flow-arrow","aria-hidden":"true"},"›"),
-      flowStep(2,"내 말로 답하기","내 방식대로")) : "",
+      flowStep(0,"대화 듣기","이야기 속에서"), h("span",{class:"home-flow-arrow","aria-hidden":"true"},"›"),
+      flowStep(2,"내 말로 답하기","힌트는 필요할 때"), h("span",{class:"home-flow-arrow","aria-hidden":"true"},"›"),
+      flowStep(1,"표현 익히기","모르는 단어와 표현")) : "",
     h("button",{class:"cta",type:"button",onclick:()=>{ sfx("tap"); resumeSessionNext = !!pending; location.hash="#learn"; }},
       h("div",{}, h("b",{}, pending ? (pending.i >= pending.steps.length ? "학습 결과 보기" : `${pending.i+1}/${pending.steps.length}부터 이어하기`) : sessionDone ? "한 번 더 연습하기" : S.sessions ? "오늘 학습 시작하기" : "첫 학습 시작하기"),
-        h("span",{}, pending ? "중단한 학습을 이어가요" : "듣고, 필요한 표현을 확인하고, 답해요")),
+        h("span",{}, pending ? "중단한 학습을 이어가요" : "듣고 답하며 필요한 표현을 익혀요")),
       h("span",{class:"arrow","aria-hidden":"true"},"→")),
     due ? h("p",{class:"ctx"},`표현함에서 다시 볼 표현 ${due}개가 있어요.`) : "",
     offeredReview ? h("div",{class:"review-offer"},h("p",{},"지난 대화의 표현을 이번 장면에서 다시 만날 수 있어요."),h("button",{class:"ghost sm",type:"button",onclick:()=>{
@@ -1669,14 +1673,15 @@ function taskWordMake(box, card, step){
 }
 function renderRecap(){
   const s = session; if (s.resumable !== false && !s.speakOnly) S.pendingSession = null; S.sessions++;
+  const storyComplete=!s.storyUnit || !!s.storyCompletionRecorded || (!s.done && typeof completeUnifiedStorySession === "function" && completeUnifiedStorySession(s));
   if (!s.done && s.unifiedEpisode && !s.unifiedQuick) {
     S.unifiedEpisodeProgress=S.unifiedEpisodeProgress||{};
     const previous=S.unifiedEpisodeProgress[s.unifiedEpisode]||{};
     S.unifiedEpisodeProgress[s.unifiedEpisode]={plays:(Number(previous.plays)||0)+1,t:Date.now()};
   }
-  if (!s.done && s.rotationUnit && s.unit) { S.rotation = S.rotation || {}; S.rotation[s.unit.lvl] = s.rotationUnit; }
+  if (!s.done && storyComplete && s.rotationUnit && s.unit) { S.rotation = S.rotation || {}; S.rotation[s.unit.lvl] = s.rotationUnit; }
   // A deliberately shortened one-scene practice is not the daily full session.
-  if (!s.wordOnly && !s.speakOnly && !s.unifiedQuick) track("session_done");
+  if (!s.wordOnly && !s.speakOnly && !s.unifiedQuick && storyComplete) track("session_done");
   if (s.total && s.right/s.total >= .9) track("acc90");
   if (s.total >= 3 && s.right === s.total) S.perfectSessions = (S.perfectSessions||0) + 1;
   if (!s.done && s.integrated) { S.integratedHistory=[{t:Date.now(),unit:s.integrated.unit,listen:s.integrated.listen,words:s.integrated.words,speak:s.integrated.speak},...(S.integratedHistory||[])].slice(0,30); }
@@ -1688,7 +1693,7 @@ function renderRecap(){
   const m = mascot(130,"happy"); speaker = m;
   const xp = h("h1",{class:"big"}, "+0 XP"); const n = h("span",{}, "0");
   xp.replaceChildren("+", n, " XP");
-  const recapTitle=h("h1",{class:"title recap-title",tabindex:"-1"}, s.integrated ? "이번 학습을 마쳤어요" : s.wordOnly ? "단어 복습 완료!" : s.speakOnly ? "30초 말하기 완료!" : "학습 완료!");
+  const recapTitle=h("h1",{class:"title recap-title",tabindex:"-1"}, s.integrated ? (storyComplete ? "이번 학습을 마쳤어요" : "이번 연습을 마쳤어요") : s.wordOnly ? "단어 복습 완료!" : s.speakOnly ? "30초 말하기 완료!" : "학습 완료!");
   app.append(h("section",{class:"celebrate"}, m, recapTitle));
   recapTitle.focus({preventScroll:true});
   if (s.integrated && s.story) { const a=s.integrated, turns=a.speak.filter(x=>Number.isInteger(x.turn)), voices=turns.filter(x=>x.mode==="voice").length, edited=turns.filter(x=>x.mode==="voice-edited").length, typed=turns.filter(x=>x.mode==="text").length, tiles=turns.filter(x=>x.mode==="tiles").length, extra=a.speak.filter(x=>x.turn==="ai").length;

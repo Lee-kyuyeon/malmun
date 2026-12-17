@@ -99,7 +99,9 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     ok('celebration_sheet', !!(await p.$('.sheet')), await p.evaluate(() => document.querySelector('.sheet')?.getAttribute('aria-label')));
     await closeSheets(p);
     await p.locator('.profile-group').filter({has:p.locator('#badges')}).locator('summary').click();
-    ok('me_badges_grid', (await p.$$('#badges .badge')).length === 6); await p.click('[data-open="badges"]'); await p.waitForTimeout(300); ok('all_badges_sheet', (await p.$$('.sheet .badge')).length === await p.evaluate(() => BADGES.length)); await closeSheets(p);
+    ok('me_badges_grid', (await p.$$('#badges .badge')).length === 6); await p.click('[data-open="badges"]'); await p.waitForTimeout(300); ok('all_badges_sheet', (await p.$$('.sheet .badge')).length === await p.evaluate(() => visibleBadges().length)); await closeSheets(p);
+    const legacyBadge = await p.evaluate(() => { const id='ear10', before=S.badges[id], hidden=!visibleBadges().some(b=>b.id===id); S.badges[id]='2026-01-01'; const retained=visibleBadges().some(b=>b.id===id); if(before===undefined)delete S.badges[id];else S.badges[id]=before; return {hidden,retained}; });
+    ok('earned_legacy_badge_retained', legacyBadge.hidden && legacyBadge.retained, legacyBadge);
     ok('me_calendar', !!(await p.$('#calendar .cal .d.today')));
     await p.screenshot({ path: out + '/g-me.png', fullPage: true });
     await ctx.close(); }
@@ -158,16 +160,13 @@ const closeSheets = async p => { while (await p.$('.sheet')) { await p.evaluate(
     await p.click('.sheet button.primary'); await p.waitForTimeout(500);
     const check = await p.evaluate(() => {
       if (!session || !session.unit) return null;
-      const unit=session.unit.id, lesson=conversationFor(unit);
-      if (!lesson || !Array.isArray(lesson.turns)) return null;
-      const expected=lesson.turns.map((_,turn)=>({type:'conversation',id:unit,turn}));
-      const link=UNIFIED_UNIT_PRELUDES[unit], source=link && unifiedEpisodeLesson(link[0]);
-      if(source && source.episode.lvl===session.unit.lvl && source.episode.scenes[link[1]])
-        expected.unshift({type:'conversation',id:'abroad:'+link[0],episodeId:link[0],turn:link[1]});
-      return {actual:session.steps,expected,unitPrelude:session.unitPrelude,hasPrelude:!!(expected[0] && expected[0].episodeId)};
+      const unit=session.unit.id, lesson=conversationFor(unit),plan=unifiedCurriculumPlan(unit);
+      if (!lesson || !Array.isArray(lesson.turns) || !plan) return null;
+      const expected=plan.steps,unitTurns=session.steps.filter(s=>s.id===unit).map(s=>s.turn);
+      return {actual:session.steps,expected,unitTurns,unitPrelude:session.unitPrelude,hasPrelude:!!(expected[0] && expected[0].episodeId)};
     });
     ok('welcome_session_keeps_integrated_stages', !!check &&
-      JSON.stringify(check.actual)===JSON.stringify(check.expected) && check.unitPrelude===check.hasPrelude, check);
+      JSON.stringify(check.actual)===JSON.stringify(check.expected) && JSON.stringify(check.unitTurns)==='[0,1,2]' && check.unitPrelude===check.hasPrelude, check);
     await ctx.close(); }
 
   // 7) due reviews are visible in the home plan

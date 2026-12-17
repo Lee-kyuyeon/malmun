@@ -18,9 +18,12 @@ const assert=require('assert');
     S.pendingSession=null;S.words={};S.cards={};S.wordCache={};window.__sayCalls=[];
     let expected;
     if(item.type==='scene'){
-      const ep=EPISODES.find(e=>e.id===item.id);startUnifiedEpisode(ep);session.i=item.i;rememberSession(item.i);renderStep();expected=ep.scenes[item.i].lines.map(x=>x.en);
+      const ep=EPISODES.find(e=>e.id===item.id),owner=unifiedUnitForEpisode(item.id,item.i);
+      if(!owner)fail('original scene has no unit');S.level=ep.lvl;S.focusUnit=owner;session=buildConversationSession();session.resumable=true;
+      const index=session.steps.findIndex(x=>(x.episodeId===item.id && x.turn===item.i)||(x.sourceEpisode===item.id && x.sourceScene===item.i));
+      if(index<0)fail('original scene missing from its unit');session.i=index;rememberSession(index);renderStep();expected=ep.scenes[item.i].lines.map(x=>x.en);
     }else{
-      S.focusUnit=item.id;session=buildConversationSession();session.resumable=true;const unitIndex=session.steps.findIndex(x=>x.type==='conversation' && x.id===item.id && x.turn===item.i && !x.episodeId);
+      S.level=item.id.split('·')[0];S.focusUnit=item.id;session=buildConversationSession();session.resumable=true;const unitIndex=session.steps.findIndex(x=>x.type==='conversation' && x.id===item.id && x.turn===item.i && !x.episodeId);
       if(unitIndex<0)fail('unit turn missing');session.i=unitIndex;rememberSession(unitIndex);renderStep();
       const linked=unifiedUnitAudio(session.steps[unitIndex]);expected=linked?linked.lines.map(x=>x.en):[conversationFor(item.id).turns[item.i][0]];
     }
@@ -58,7 +61,7 @@ const assert=require('assert');
   for(const level of coverage.levels){
     const id=coverage.units.find(x=>x.startsWith(level+'·'));
     await p.evaluate(id=>{
-      S.pendingSession=null;S.words={};S.cards={};S.wordCache={};S.focusUnit=id;history.replaceState(null,'','#learn');
+      S.pendingSession=null;S.words={};S.cards={};S.wordCache={};S.level=id.split('·')[0];S.focusUnit=id;history.replaceState(null,'','#learn');
       session=buildConversationSession();session.resumable=true;rememberSession(0);renderStep();
       say=async()=>false;
     },id);
@@ -91,30 +94,39 @@ const assert=require('assert');
     assert.equal(await p.evaluate(()=>JSON.stringify(S).includes('Private answer again')),false,level+' submitted answer is private');
   }
   console.log('A1–C1: failure fallback, private answers, text participation and exit/resume PASS');
-  // Same-level curated prelude really continues into the separate unit task.
-  const preludeUnits=await p.evaluate(()=>Object.keys(UNIFIED_UNIT_PRELUDES));
+  // Every connected unit plays its assigned story scenes in sequence before the unit turns.
+  const preludeUnits=await p.evaluate(()=>Object.keys(UNIFIED_STORY_ASSIGNMENTS));
   assert(preludeUnits.length>0,'curated unit connections exist');
   for(const id of preludeUnits){
     const state=await p.evaluate(async id=>{
-      S.pendingSession=null;S.unifiedEpisodeProgress={};S.focusUnit=id;session=buildConversationSession();session.resumable=true;rememberSession(0);renderStep();say=async()=>true;
-      const first=session.steps[0];if(!first.episodeId)throw Error(id+' prelude missing');
-      const source=unifiedEpisodeLesson(first.episodeId)?.episode;
-      if(!source || !source.scenes[first.turn])throw Error(id+' prelude source missing');
-      window.__preludeCalls=[];say=async text=>{window.__preludeCalls.push(text);return true;};
-      document.querySelector('.conversation-task .conversation-controls .speak').click();await new Promise(r=>setTimeout(r,0));
-      if(JSON.stringify(window.__preludeCalls)!==JSON.stringify(source.scenes[first.turn].lines.map(line=>line.en)))throw Error(id+' prelude audio does not match source');
-      const box=document.querySelector('.conversation-task');const field=box.querySelector('textarea[aria-label="직접 답하기"]');
-      field.value='Yes, please.';field.dispatchEvent(new Event('input',{bubbles:true}));
-      [...box.querySelectorAll('button')].find(b=>b.textContent.trim()==='내 답 확인하기').click();await new Promise(r=>setTimeout(r,0));
-      const next=[...document.querySelectorAll('.actionbar button')].at(-1);const label=next.textContent.trim();next.click();
-      return {first:first.episodeId,level:unifiedEpisodeLesson(first.episodeId)?.episode.lvl,unit:session.steps[session.i].id,turn:session.steps[session.i].turn,label,
-        text:document.querySelector('.conversation-task').innerText,recorded:!!S.unifiedEpisodeProgress[first.episodeId]};
+      S.pendingSession=null;S.unifiedEpisodeProgress={};S.storyProgress=null;S.level=id.split('·')[0];S.focusUnit=id;
+      session=buildConversationSession();session.resumable=true;rememberSession(0);renderStep();
+      let count=0;
+      while(session.steps[session.i].episodeId){
+        const step=session.steps[session.i],source=unifiedEpisodeLesson(step.episodeId)?.episode;
+        if(!source || source.lvl!==S.level || !source.scenes[step.turn])throw Error(id+' invalid story source');
+        window.__preludeCalls=[];say=async text=>{window.__preludeCalls.push(text);return true;};
+        document.querySelector('.conversation-task .conversation-controls .speak').click();await new Promise(r=>setTimeout(r,0));
+        if(JSON.stringify(window.__preludeCalls)!==JSON.stringify(source.scenes[step.turn].lines.map(line=>line.en)))throw Error(id+' story audio does not match source');
+        const box=document.querySelector('.conversation-task'),field=box.querySelector('textarea[aria-label="직접 답하기"]');
+        field.value='Yes, please.';field.dispatchEvent(new Event('input',{bubbles:true}));
+        [...box.querySelectorAll('button')].find(b=>b.textContent.trim()==='내 답 확인하기').click();await new Promise(r=>setTimeout(r,0));
+        const next=[...document.querySelectorAll('.actionbar button')].at(-1);
+        if(next?.disabled){const intent=box.querySelector('[aria-label="대화 방향 선택"] button');if(intent)intent.click();}
+        if(!next || next.disabled || next.textContent.trim()!=='다음 대화')throw Error(id+' cannot continue story');
+        next.click();count++;
+      }
+      return {unit:session.steps[session.i].id,turn:session.steps[session.i].turn,count,
+        text:document.querySelector('.conversation-task').innerText,legacy:Object.keys(S.unifiedEpisodeProgress).length,
+        progress:getUnifiedUnitProgress(id)};
     },id);
-    assert.equal(state.level,id.split('·')[0],id+' same-level input');assert.equal(state.unit,id,id+' transitions to requested unit');assert.equal(state.turn,0,id+' starts first unit turn');
-    assert.equal(state.label,'다음 대화',id+' does not say finished early');assert.equal(state.recorded,false,id+' single scene does not complete episode');
+    assert.equal(state.unit,id,id+' transitions to requested unit');assert.equal(state.turn,0,id+' starts first unit turn');
+    assert(state.count>0,id+' includes story');assert.equal(state.legacy,0,id+' does not overwrite legacy episode progress');
     assert(state.text.includes('다른 대화'),id+' marks distinct transition');
+    assert.equal(state.progress.completed,false,id+' story prefix alone is not unit completion');
+    assert.equal(state.progress.completedSteps,state.count,id+' records each completed story scene');
   }
-  console.log('curated prelude-to-unit continuity and episode completion integrity PASS');
+  console.log('same-level story-to-unit continuity and partial progress integrity PASS');
   // An existing in-progress lesson must remain intact when entering an episode.
   await p.evaluate(()=>{
     S.pendingSession=null;S.focusUnit='A1·카페·식당';session=buildConversationSession();session.resumable=true;rememberSession(0);
@@ -129,23 +141,36 @@ const assert=require('assert');
   assert.equal(await p.evaluate(()=>session.unit.id),'A1·카페·식당');
   assert.equal(await p.evaluate(()=>JSON.stringify(S.ear)===window.__oldEar),true);
   console.log('pending lesson conflict and legacy episode history PASS');
-  // Complete each whole episode in sequence, including the final recap write.
-  for(const episodeId of [...new Set(coverage.scenes.map(x=>x.id))]){
+  // Complete connected unit journeys, preserving old listening records and avoiding episode-only completion.
+  const connectedUnits=await p.evaluate(()=>[...new Set([...Object.keys(UNIFIED_STORY_ASSIGNMENTS),...Object.keys(UNIFIED_STORY_EMBEDDED)])]);
+  await p.evaluate(()=>{S.storyProgress=null;S.unifiedEpisodeProgress={};S.scenePractice={'A1·카페·식당':{at:5,modes:['기존 기록']}};window.__sceneBefore=JSON.stringify(S.scenePractice);});
+  for(const unitId of connectedUnits){
     const done=await p.evaluate(async id=>{
-      S.pendingSession=null;S.unifiedEpisodeProgress={};window.__earBefore=JSON.stringify(S.ear);say=async()=>true;
-      const episode=EPISODES.find(e=>e.id===id);startUnifiedEpisode(episode);
-      for(let i=0;i<episode.scenes.length;i++){
+      S.pendingSession=null;window.__earBefore=JSON.stringify(S.ear);say=async()=>true;
+      S.level=id.split('·')[0];S.focusUnit=id;session=buildConversationSession();session.resumable=true;rememberSession(0);renderStep();
+      const total=session.steps.length;
+      for(let i=0;i<total;i++){
         const box=document.querySelector('.conversation-task'),field=box.querySelector('textarea[aria-label="직접 답하기"]');
         field.value='Yes, please.';field.dispatchEvent(new Event('input',{bubbles:true}));
         [...box.querySelectorAll('button')].find(b=>b.textContent.trim()==='내 답 확인하기').click();
         await new Promise(r=>setTimeout(r,0));
-        const next=[...document.querySelectorAll('.actionbar button')].at(-1);if(!next||next.disabled)throw Error(id+' cannot continue scene '+i);next.click();
+        const next=[...document.querySelectorAll('.actionbar button')].at(-1);
+        if(next?.disabled){const intent=box.querySelector('[aria-label="대화 방향 선택"] button');if(intent)intent.click();}
+        if(!next || next.disabled)throw Error(id+' cannot continue step '+i);next.click();
       }
-      return {plays:S.unifiedEpisodeProgress[id]?.plays,ear:JSON.stringify(S.ear)===window.__earBefore,recap:!!document.querySelector('#integrated-result'),saved:S.pendingSession===null};
-    },episodeId);
-    assert.deepStrictEqual(done,{plays:1,ear:true,recap:true,saved:true},episodeId+' full episode completion');
+      return {progress:getUnifiedUnitProgress(id),total,ear:JSON.stringify(S.ear)===window.__earBefore,
+        legacy:Object.keys(S.unifiedEpisodeProgress).length,oldUnits:JSON.stringify(S.scenePractice)===window.__sceneBefore,recap:!!document.querySelector('#integrated-result'),saved:S.pendingSession===null};
+    },unitId);
+    assert.equal(done.progress.completed,true,unitId+' completed unit');
+    assert.equal(done.progress.completedSteps,done.total,unitId+' records all steps');
+    assert.equal(done.ear,true,unitId+' preserves legacy listening history');
+    assert.equal(done.legacy,0,unitId+' does not rewrite old completion records');
+    assert.equal(done.oldUnits,true,unitId+' preserves legacy unit records');
+    assert.equal(done.recap,true,unitId+' shows recap');assert.equal(done.saved,true,unitId+' clears pending session');
   }
-  console.log('9 complete episode journeys preserve legacy listening history PASS');
+  const episodes=await p.evaluate(()=>EPISODES.map(e=>({id:e.id,...getUnifiedEpisodeProgress(e.id)})));
+  for(const e of episodes)assert.equal(e.completed,true,e.id+' scenes are recorded when all owning units are completed');
+  console.log('connected unit journeys preserve legacy histories and complete all original episodes PASS');
   assert.deepStrictEqual(errors,[]);await context.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
